@@ -1,0 +1,310 @@
+{
+  "composite_probe_route_flip_reproduction": {
+    "cause": "Live microsecond Instant::now() jitter in t_pc/t_jvp crossing static alpha_hat=0.85 cutoff",
+    "flip_rate": 0.001263,
+    "observed_flips": 1,
+    "problem": "osc_stiff_coupled_24@1e-6",
+    "remediation_target": "M43/M44 deterministic contraction-benefit abstention policy (0 flips)",
+    "total_composite_runs": 792
+  },
+  "frozen_preconfirmation_adjudication_rules": {
+    "g5_stiff_decomposition_rule": {
+      "must_report_separately": [
+        "classical_asymptotic_order_h_lambda_lt_1",
+        "stiff_slow_manifold_effective_order_h_lambda_gt_1",
+        "krylov_linear_residual_floor",
+        "dual_family_reference_agreement_floor"
+      ]
+    },
+    "g7_disambiguation_rule": {
+      "forbidden": [
+        "post_hoc_metric_switching",
+        "extrapolation_outside_overlap_band",
+        "hiding_unmatched_curves"
+      ],
+      "regime_conditional_classification_if": "historical_per_problem_max_geomean <= 1.20 AND exceeded_mesh_fraction > 0.0",
+      "required_reported_statistics": [
+        "historical_per_problem_max_geomean",
+        "all_mesh_points_geomean",
+        "pointwise_max_ratio_and_location",
+        "exceeded_mesh_fraction_k_over_N",
+        "unmatched_curve_count"
+      ],
+      "unqualified_single_solver_dominance_requires": [
+        "historical_per_problem_max_geomean <= 1.20",
+        "exceeded_mesh_fraction == 0.0 (pointwise_max_ratio <= 1.20)",
+        "unmatched_curve_count == 0"
+      ]
+    },
+    "mandatory_original_g0_gates": {
+      "G1_explicit_jacobian_builds": {
+        "op": "==",
+        "threshold": 0
+      },
+      "G2_newton_iterations": {
+        "op": "==",
+        "threshold": 0
+      },
+      "G3_median_critical_path_depth": {
+        "op": "<=",
+        "threshold": 8
+      },
+      "G4_protected_fallback_fraction": {
+        "op": "<=",
+        "threshold": 0.1
+      },
+      "G5_observed_global_order_classical": {
+        "op": ">=",
+        "threshold": 4.8
+      },
+      "G6_same_error_median_wall_speedup": {
+        "op": ">=",
+        "threshold": 1.15
+      },
+      "G7_same_error_accepted_steps_ratio": {
+        "op": "<=",
+        "threshold": 1.2
+      }
+    },
+    "oq6_locked_before_confirmation": true,
+    "probe_determinism_rule": {
+      "max_allowed_route_flips_in_deterministic_policy": 0,
+      "wall_clock_probe_jitter_must_be_disclosed_and_eliminated_in_v2": true
+    },
+    "reserved_homogeneous_controls": [
+      "DDD",
+      "RRR",
+      "AAA",
+      "protected_jf_rodas5p",
+      "frg_default"
+    ],
+    "schema": "vigilode.continuation.m41_preconfirmation_g0_adjudication_rules.v1",
+    "separate_preferred_goal": {
+      "P95_critical_depth": {
+        "op": "<=",
+        "threshold": 6
+      }
+    }
+  },
+  "frozen_rules_sha256": "e39d1c215e467be0c0fee26a9ba7d7600eec14fee47f638e3faa064ce700e755",
+  "g5_classical_vs_stiff_order_decomposition": {
+    "analytical_jvp_max_error": 1.22e-16,
+    "arms": {
+      "composite_portfolio_abstention": {
+        "classical_order_summary": null,
+        "dominant_degradation_mechanism": "krylov_exact_exit_true_residual_floor_1_22e_9_on_osc_stiff_1e_8",
+        "stiff_effective_order_summary": null
+      },
+      "frg_current_w_002a8c19": {
+        "classical_order_summary": null,
+        "dominant_degradation_mechanism": "none_matches_protected_jf_down_to_reference_floor",
+        "stiff_effective_order_summary": null
+      },
+      "frg_current_w_projection_only_poly1": {
+        "classical_order_summary": null,
+        "dominant_degradation_mechanism": "krylov_exact_exit_true_residual_floor_1_22e_9_on_osc_stiff_1e_8",
+        "stiff_effective_order_summary": null
+      },
+      "frg_current_w_projection_only_poly1_no_pc": {
+        "classical_order_summary": null,
+        "dominant_degradation_mechanism": "krylov_exact_exit_true_residual_floor_1_22e_9_on_osc_stiff_1e_8",
+        "stiff_effective_order_summary": null
+      },
+      "frg_default": {
+        "classical_order_summary": null,
+        "dominant_degradation_mechanism": "none_matches_protected_jf_down_to_reference_floor",
+        "stiff_effective_order_summary": null
+      },
+      "g3_composite_proj8_poly1": {
+        "classical_order_summary": null,
+        "dominant_degradation_mechanism": "none_matches_protected_jf_down_to_reference_floor",
+        "stiff_effective_order_summary": null
+      },
+      "low_depth_row_row54s6d5": {
+        "classical_order_summary": null,
+        "dominant_degradation_mechanism": "algebraic_stiff_order_reduction_PR_q2_nonzero",
+        "stiff_effective_order_summary": null
+      },
+      "protected_jf_rodas5p": {
+        "classical_order_summary": null,
+        "dominant_degradation_mechanism": "none_matches_protected_jf_down_to_reference_floor",
+        "stiff_effective_order_summary": null
+      }
+    },
+    "dual_reference_floor_max_rel_l2": 6.889e-14,
+    "implementation_error_count": 0
+  },
+  "m30_status_reproduction": {
+    "by_family": {
+      "chart_packet": {
+        "NATIVE_TESTED": 4,
+        "UNBOUND": 508
+      },
+      "coupled_trace": {
+        "NATIVE_TESTED": 4,
+        "UNBOUND": 1020
+      },
+      "dae_mol": {
+        "NATIVE_TESTED": 8,
+        "UNBOUND": 504
+      },
+      "generic_jvp": {
+        "NATIVE_TESTED": 20,
+        "UNBOUND": 108
+      },
+      "hybrid_events": {
+        "TYPE_REJECTED": 512,
+        "UNBOUND": 512
+      },
+      "imex_pencil": {
+        "NATIVE_TESTED": 10,
+        "UNBOUND": 502
+      },
+      "mass_index1": {
+        "NATIVE_TESTED": 12,
+        "UNBOUND": 500
+      },
+      "missing_bridge": {
+        "NATIVE_TESTED": 5,
+        "TYPE_REJECTED": 6,
+        "UNBOUND": 8
+      },
+      "mol_separable": {
+        "NATIVE_TESTED": 16,
+        "UNBOUND": 496
+      },
+      "packet_spatial": {
+        "UNBOUND": 1024
+      },
+      "retro_fourier": {
+        "UNBOUND": 1024
+      },
+      "spatial_adjoint": {
+        "NATIVE_TESTED": 24,
+        "UNBOUND": 488
+      }
+    },
+    "check_sh_status_vs_final_status_defect_remediated_by": "B01 verify_b01_schema.py",
+    "counts": {
+      "NATIVE_TESTED": 103,
+      "PENDING": 0,
+      "TYPE_REJECTED": 518,
+      "UNBOUND": 6694
+    },
+    "matches_audit_json": true,
+    "total_masks": 7315
+  },
+  "m40_g7_grid_reproduction": {
+    "composite_portfolio_abstention": {
+      "dev_warm_speedup": 14.98433759044934,
+      "exceeded_fraction": 0.074074,
+      "exceeded_points": 6,
+      "historical_g7_pass_le_1_20": true,
+      "historical_max_geomean": 1.1693547703020357,
+      "pointwise_g7_zero_exceeded": false,
+      "pointwise_max_error_level": 1.215425850477594e-09,
+      "pointwise_max_problem": "osc_stiff_coupled_64",
+      "pointwise_max_ratio": 2.3298322664651243,
+      "total_points": 81
+    },
+    "frg_current_w_002a8c19": {
+      "dev_warm_speedup": 16.44818731451865,
+      "exceeded_fraction": 0.0,
+      "exceeded_points": 0,
+      "historical_g7_pass_le_1_20": true,
+      "historical_max_geomean": 1.0076104783995388,
+      "pointwise_g7_zero_exceeded": true,
+      "pointwise_max_error_level": 6.580861925219353e-11,
+      "pointwise_max_problem": "osc_stiff_coupled_128",
+      "pointwise_max_ratio": 1.0273010503319127,
+      "total_points": 81
+    },
+    "frg_current_w_projection_only_poly1": {
+      "dev_warm_speedup": 14.518990648638813,
+      "exceeded_fraction": 0.074074,
+      "exceeded_points": 6,
+      "historical_g7_pass_le_1_20": true,
+      "historical_max_geomean": 1.1693547703020357,
+      "pointwise_g7_zero_exceeded": false,
+      "pointwise_max_error_level": 1.215425850477594e-09,
+      "pointwise_max_problem": "osc_stiff_coupled_64",
+      "pointwise_max_ratio": 2.3298322664651243,
+      "total_points": 81
+    },
+    "frg_current_w_projection_only_poly1_no_pc": {
+      "dev_warm_speedup": 9.185702189239418,
+      "exceeded_fraction": 0.049383,
+      "exceeded_points": 4,
+      "historical_g7_pass_le_1_20": true,
+      "historical_max_geomean": 1.156178112194389,
+      "pointwise_g7_zero_exceeded": false,
+      "pointwise_max_error_level": 3.355347817703985e-09,
+      "pointwise_max_problem": "osc_stiff_coupled_64",
+      "pointwise_max_ratio": 3.014788728189616,
+      "total_points": 81
+    },
+    "frg_default": {
+      "dev_warm_speedup": 14.97211614278973,
+      "exceeded_fraction": 0.0,
+      "exceeded_points": 0,
+      "historical_g7_pass_le_1_20": true,
+      "historical_max_geomean": 1.0445262050455772,
+      "pointwise_g7_zero_exceeded": true,
+      "pointwise_max_error_level": 7.584658043933432e-11,
+      "pointwise_max_problem": "osc_stiff_coupled_64",
+      "pointwise_max_ratio": 1.155131626959893,
+      "total_points": 81
+    },
+    "g3_composite_proj8_poly1": {
+      "dev_warm_speedup": 11.492008101906489,
+      "exceeded_fraction": 0.0,
+      "exceeded_points": 0,
+      "historical_g7_pass_le_1_20": true,
+      "historical_max_geomean": 1.0000354988664362,
+      "pointwise_g7_zero_exceeded": true,
+      "pointwise_max_error_level": 5.95403935547023e-11,
+      "pointwise_max_problem": "osc_stiff_coupled_128",
+      "pointwise_max_ratio": 1.0001268593444776,
+      "total_points": 81
+    },
+    "low_depth_row_row54s6d5": {
+      "dev_warm_speedup": 9.713409322561938,
+      "exceeded_fraction": 1.0,
+      "exceeded_points": 81,
+      "historical_g7_pass_le_1_20": false,
+      "historical_max_geomean": 3.1006224497324952,
+      "pointwise_g7_zero_exceeded": false,
+      "pointwise_max_error_level": 9.402066801252944e-10,
+      "pointwise_max_problem": "stiff_nl_coupled_64",
+      "pointwise_max_ratio": 4.978618556587407,
+      "total_points": 81
+    },
+    "protected_jf_rodas5p": {
+      "dev_warm_speedup": 1.0,
+      "exceeded_fraction": 0.0,
+      "exceeded_points": 0,
+      "historical_g7_pass_le_1_20": true,
+      "historical_max_geomean": 1.0,
+      "pointwise_g7_zero_exceeded": true,
+      "pointwise_max_error_level": 6.047174474794105e-07,
+      "pointwise_max_problem": "stiff_nl_coupled_64",
+      "pointwise_max_ratio": 1.0,
+      "total_points": 81
+    }
+  },
+  "m40_g7_sensitivity_finding": {
+    "exact_exit_false_g3_proj8_poly1_exceeded": "0/81",
+    "exact_exit_false_g3_proj8_poly1_pointwise_max": 1.0001268593444776,
+    "projection_only_poly1_exceeded": "6/81",
+    "projection_only_poly1_historical_max_geomean": 1.1693547703020357,
+    "projection_only_poly1_pointwise_max": 2.3298322664651243,
+    "root_cause": "exact_exit=true stops Krylov projection early at ~1.22e-9 linear residual on osc_stiff_coupled_64@1e-8 (~1000 steps), inflating local step ratio to 2.33x at 6/81 mesh points even though historical per-problem geomean stays 1.1694 <= 1.20."
+  },
+  "node": "M41",
+  "oq6_locked": true,
+  "original_G0_achieved": false,
+  "release_status": "HOLD",
+  "schema": "vigilode.continuation.m41_metrics.v1",
+  "source_commit": "5faee3a9020a9a99e57b24e13882ff03614af3d0",
+  "timing_authority": "diagnostic_only"
+}

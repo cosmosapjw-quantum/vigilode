@@ -1,0 +1,238 @@
+{
+  "crates_tree": "cef5ae9fac44b10b5835c0b3e8a5319049d4a29d",
+  "cross_grammar_refinement_candidates": {
+    "new_promoted_to_m45_m46_shortlist": [
+      "frg_current_w_exact_exit_false_proj16_poly1",
+      "composite_portfolio_v2_deterministic"
+    ],
+    "osc_stiff_64_rtol_1e8_comparison": {
+      "composite_portfolio_v2_deterministic": {
+        "accepted_steps": 167,
+        "candidate": "composite_portfolio_v2_deterministic",
+        "jvp_calls": 11406,
+        "max_err_vs_1e12_ref": 3.4351025357537424e-09,
+        "pc_apps": 1,
+        "rejected_steps": 1,
+        "selected_route": "abstain_pc_cost_exceeds_contraction_benefit",
+        "success": true
+      },
+      "frg_current_w_exact_exit_false_proj16_poly1": {
+        "accepted_steps": 167,
+        "candidate": "frg_current_w_exact_exit_false_proj16_poly1",
+        "jvp_calls": 8678,
+        "max_err_vs_1e12_ref": 2.4657189900967325e-09,
+        "pc_apps": 6163,
+        "rejected_steps": 1,
+        "selected_route": "frg_current_w_exact_exit_false_proj16_poly1",
+        "success": true
+      },
+      "frg_current_w_projection_only_poly1": {
+        "accepted_steps": 167,
+        "candidate": "frg_current_w_projection_only_poly1",
+        "jvp_calls": 8695,
+        "max_err_vs_1e12_ref": 7.361721232612695e-10,
+        "pc_apps": 6202,
+        "rejected_steps": 1,
+        "selected_route": "frg_current_w_projection_only_poly1",
+        "success": true
+      },
+      "g3_composite_proj8_poly1": {
+        "accepted_steps": 167,
+        "candidate": "g3_composite_proj8_poly1",
+        "jvp_calls": 10698,
+        "max_err_vs_1e12_ref": 3.862119825337462e-11,
+        "pc_apps": 9347,
+        "rejected_steps": 1,
+        "selected_route": "g3_composite_proj8_poly1",
+        "success": true
+      },
+      "protected_jf_rodas5p": {
+        "accepted_steps": 167,
+        "candidate": "protected_jf_rodas5p",
+        "jvp_calls": 56448,
+        "max_err_vs_1e12_ref": 3.855116746664944e-11,
+        "pc_apps": 0,
+        "rejected_steps": 1,
+        "selected_route": "protected_jf_rodas5p",
+        "success": true
+      }
+    },
+    "v2_deterministic_20rep_check": {
+      "bit_mismatches": 0,
+      "reps": 20,
+      "route_flips": 0,
+      "selected_route": "deterministic_contraction_beneficial_frg_exact_exit_false_pc"
+    }
+  },
+  "g2_and_rdi_regression_suite": {
+    "g2_false_positives": 0,
+    "g2_historical_perturbation_count": 186,
+    "g2_live_exact_screen_checks": {},
+    "rdi_4_blind_spots_rejected": {
+      "color-balanced": {
+        "imex_screen_passed": false,
+        "rejected": true,
+        "witness_detected_channels": [
+          "stages",
+          "main",
+          "embedded",
+          "dense_end",
+          "dense_half"
+        ]
+      },
+      "compose-blind-spots": {
+        "rejected": true,
+        "witness_detected_channels": [
+          "stages",
+          "main",
+          "embedded",
+          "dense_end",
+          "dense_half"
+        ]
+      },
+      "dense-interior": {
+        "imex_screen_passed": false,
+        "rejected": true,
+        "witness_detected_channels": [
+          "dense_half"
+        ]
+      },
+      "embedded": {
+        "imex_screen_passed": false,
+        "rejected": true,
+        "witness_detected_channels": [
+          "embedded"
+        ]
+      }
+    },
+    "rdi_false_positives": 0
+  },
+  "gark_cross_coupling_misuse_counterexample": {
+    "counterexample_id": "GARK_CROSS_COUPLING_1_AND_QUARTER",
+    "exact_rational_values": {
+      "bE_AE_1": "1/2",
+      "bE_AI_1": "1",
+      "bI_AE_1": "1/4",
+      "bI_AI_1": "1/2",
+      "defect_bE_AI": "1/2",
+      "defect_bI_AE": "-1/4"
+    },
+    "gark_order2_cross_coupling_satisfied": false,
+    "individual_order2_satisfied": true,
+    "rejected_by_gark_filter": true
+  },
+  "native_sequential_partition_verification": {
+    "all_passed": true,
+    "homogeneous_controls_reserved": [
+      "D..D",
+      "R..R",
+      "A..A"
+    ],
+    "max_error_across_all_runs": 2.7761348775356964e-11,
+    "regimes_tested": [
+      "constant",
+      "zero_split_decay",
+      "zero_split_decay_backward",
+      "noncommuting_linear",
+      "nonlinear_stiff"
+    ],
+    "total_regime_sequence_runs": 80
+  },
+  "node": "M44",
+  "oq6_locked": true,
+  "rational_sequential_partition_space": {
+    "by_length": {
+      "1": {
+        "dra_sequences": 3,
+        "reserved_homogeneous_controls": 3,
+        "unique_partitions": 1
+      },
+      "2": {
+        "dra_sequences": 99,
+        "reserved_homogeneous_controls": 33,
+        "unique_partitions": 11
+      },
+      "3": {
+        "dra_sequences": 837,
+        "reserved_homogeneous_controls": 93,
+        "unique_partitions": 31
+      },
+      "4": {
+        "dra_sequences": 3645,
+        "reserved_homogeneous_controls": 135,
+        "unique_partitions": 45
+      }
+    },
+    "dedup_examples": [
+      {
+        "canonical": [
+          "1/2",
+          "1/2"
+        ],
+        "deduplicated_duplicates": [
+          [
+            "2/4",
+            "2/4"
+          ],
+          [
+            "3/6",
+            "3/6"
+          ],
+          [
+            "4/8",
+            "4/8"
+          ]
+        ]
+      },
+      {
+        "canonical": [
+          "1/3",
+          "2/3"
+        ],
+        "deduplicated_duplicates": [
+          [
+            "2/6",
+            "4/6"
+          ]
+        ]
+      },
+      {
+        "canonical": [
+          "1/4",
+          "1/4",
+          "1/2"
+        ],
+        "deduplicated_duplicates": [
+          [
+            "2/8",
+            "2/8",
+            "4/8"
+          ]
+        ]
+      }
+    ],
+    "denominators": [
+      3,
+      4,
+      6,
+      8
+    ],
+    "total_dra_sequences": 4584,
+    "total_unique_partitions": 88
+  },
+  "release_status": "HOLD",
+  "schema": "vigilode.continuation.m44_mutations.v1",
+  "solver_commit": "a5aecab283b90dfe3716e65d79c729c12e7dff30",
+  "tableau_validity_filter_checklist": {
+    "bivariate_stability_and_stiff_limit": true,
+    "colored_rooted_trees": true,
+    "embedded_and_dense_independent_orders": true,
+    "gark_cross_coupling_b_p_A_q_1_eq_half": true,
+    "internal_stage_perturbation_amplification": true,
+    "nonautonomous_consistency": true,
+    "rounded_binary64_coefficient_defects": true,
+    "scalar_stability_alone_rejected": true,
+    "singular_mass_index1_compatibility": true,
+    "w_method_approximate_jacobian": true
+  }
+}
