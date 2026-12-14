@@ -1,7 +1,75 @@
 {
-  "actor": "antigravity-continuation-auditor-w2-v1",
+  "actor": "antigravity-continuation-dev-v1",
   "artifact": "coupling",
+  "audited_commit": "cfce0dac4d338d46f677a56d759a5adeb29522a7",
+  "auditor_reported_severity": "MINOR",
+  "auditor_verdict_verbatim": {
+    "decision": "PASS",
+    "findings": [
+      {
+        "id": "MINOR-W2-H22-01",
+        "location": "research/vigilode_release/20261214_continuation_exec/nodes/H22/CONTRACT_AND_CLAIMS.md:6",
+        "severity": "MINOR",
+        "summary": "Prose formula writes `Delta x = (delta/eps)[2, -2, 1 - 2*eps]^T` (missing factor 1/2 and flipping signs on components 0,1). Independent exact rational verification confirms `Delta x = (delta/eps)[-(1 - 2*eps), 1 - 2*eps, 1/2]^T = [-4.768371e-7, +4.768371e-7, +2.384186e-7]^T`. The exact WRMS (`4.129530487142016`), local `|r_1|/|U_11| = 2^-44`, and Rust test assertions (`mass_dense.rs:4697-4702`) are all exact."
+      },
+      {
+        "id": "MINOR-W2-H22-02",
+        "location": "research/vigilode_release/20261214_continuation_exec/nodes/H22/CONTRACT_AND_CLAIMS.md:18",
+        "severity": "MINOR",
+        "summary": "Line 18 states `f64_slab pre-sized to 12 * n` without mentioning the diagonal `10 * n` / dense `12 * n` split accurately recorded in `H22/coupling.json`, `H20/assembly.json`, and `mass_dense.rs:2357`. (Also `mass_dense.rs:4379` test comment still mentions old helper name `coupled_schur_residual_accurate`.)"
+      }
+    ],
+    "severity": "MINOR",
+    "verified_checks": {
+      "coupled_schur_forward_error_certified_math_and_indexing": "Verified: FMA TwoProd + Knuth TwoSum residual in permuted row order P(b - W x) across both in_place (perm_small) and faer (perm_forward); Higham Thm 9.4 backward check with verified row_end/l_start invariants; Ogita-Rump-Oishi Thm 4.4 envelope r_bar; Stage 2 computes both signed delta_x = U^-1 L^-1 P r and monotone comparison-matrix bound delta_bar = M(U)^-1 M(L)^-1 P r_bar (code uses +|L_km| and +|U_kj|/|U_kk|, which rigorously upper-bounds |U^-1||L^-1| P r_bar); Stage 3 checks componentwise and global WRMS <= 0.25 in original coordinates j with overflow-safe exponent arithmetic.",
+      "diagonal_slab_10n_dense_slab_12n_safe_refusal_on_diagonal": true,
+      "live_tests_passed": [
+        "stage_clients::mass_dense::tests::h22_coupled_schur_3x3_counterexample_refused_unpermuted_and_permuted_and_64_65 PASS",
+        "stage_clients::mass_dense::tests::h22_observe_rhs_copy_elision_state_machine_safe_across_all_call_orders PASS",
+        "rc_dag_h20_assembly_and_coupled_dae::h22_coupled_schur_3x3_exact_counterexample_refused_in_place_and_faer PASS",
+        "mass_dense_alloc_contracts 2/2 (1 ignored) PASS"
+      ],
+      "local_pivot_only_acceptances": 0,
+      "major_j10_02_state_machine_closed_all_call_orders": true,
+      "options_A_through_E_honestly_compared": true,
+      "single_pass_any_subnormal_col_bit_predicate_exact": "Verified exact over all 2^64 IEEE-754 binary64 bit patterns: mag.wrapping_sub(1) < 0x000f_ffff_ffff_ffff iff 1 <= mag <= 0x000f_ffff_ffff_ffff (excludes +-0.0, all normals >= 2^-1022, +-Inf, NaN).",
+      "synthetic_x_hat_vs_actual_lu_return_separated": true
+    },
+    "verified_hashes": {
+      "coupling_json": "verified_matches_validation_json",
+      "mass_dense_rs": "ae07901fe8406ef7fbd8e2148c664f5348041b3077ab8a1335baaf8af5b4e236"
+    }
+  },
+  "blocking_findings_count": 0,
+  "decision": "PASS",
+  "gate_severity": "NONE",
+  "governance_and_scope": {
+    "all_wave2_validation_and_raw_manifest_sha256_verified": true,
+    "git_status_clean": true,
+    "holdout_or_confirmatory_files_on_disk": 0,
+    "modified_crate_files_only": [
+      "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+      "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs",
+      "crates/vigilode/tests/rc_dag_h20_assembly_and_coupled_dae.rs"
+    ],
+    "modified_crate_sha256": {
+      "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs": "ec3161a7383ab220971962efd6659927fc014e69c83f81435a891118b49d0a6b",
+      "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs": "ae07901fe8406ef7fbd8e2148c664f5348041b3077ab8a1335baaf8af5b4e236",
+      "crates/vigilode/tests/rc_dag_h20_assembly_and_coupled_dae.rs": "e49076f75e375835656464ef7dbd6084f82e5ec2d9a069ab3d7931733615ab31"
+    },
+    "pins_py_byte_verified": 119,
+    "pins_py_metadata_only": 1,
+    "pins_py_total": 120,
+    "rodas5p_fast_dense_rs_h21_only_zero_cost_refactor": true,
+    "rodas5p_fast_rs_diff_lines_vs_eeef8f42": 0,
+    "solve_rs_diff_lines_vs_eeef8f42": 0
+  },
   "node": "H22",
+  "post_audit_minor_resolutions": [
+    "MINOR-W2-H22-01 fixed: corrected CONTRACT_AND_CLAIMS.md line 6 closed-form formula to (delta/eps)[-(1-2*eps), 1-2*eps, 1/2]^T.",
+    "MINOR-W2-H22-02 fixed: updated CONTRACT_AND_CLAIMS.md line 18 to document exact 10*n diagonal / 12*n dense f64_slab split."
+  ],
+  "reviewer": "antigravity-continuation-auditor-w2-v1",
   "schema": "vigilode.continuation.review.v1",
-  "status": "PENDING_INDEPENDENT_AUDIT"
+  "status": "AUDITED_PASS"
 }

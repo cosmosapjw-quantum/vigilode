@@ -1,7 +1,65 @@
 {
-  "actor": "antigravity-continuation-auditor-w2-v1",
+  "actor": "antigravity-continuation-dev-v1",
   "artifact": "dae",
+  "audited_commit": "cfce0dac4d338d46f677a56d759a5adeb29522a7",
+  "auditor_reported_severity": "NONE",
+  "auditor_verdict_verbatim": {
+    "decision": "PASS",
+    "findings": [],
+    "severity": "NONE",
+    "verified_hashes": {
+      "e3_independent_oracles_json": "76fe1603464533c3a63f60817814d0011baea3b459e4e9a66f59d03e0fac3aec",
+      "h23_e3_raw_json": "fa73662411ed572eece2caaba69ccd766bfae303d9358080c4162955d1447996",
+      "h40_replay_raw_jsonl": "56ccb75857a4ae8757ae0ae7ccf5284435fe5fdba3e4049503a7748a7927da71",
+      "upstream_adv_jsonl": "7f193eb0d474d1c436305b989de90544d396c55a203579690334db11170ab0d2",
+      "upstream_boundary_jsonl": "f36260c5100ef53fec6483cb280a9330bd74aae78aff8ba5f51db09e9b005805",
+      "upstream_mask_jsonl": "32a2669ba99f4744a2d3dbbfcc240a2d10f3a5509529021cf14f9ce593da1296",
+      "upstream_matrix_jsonl": "9a18c5d82959aaaf276e210958fa61be17a48fa4b5fb58ceeded6fdc03a6b607",
+      "upstream_oracle_jsonl": "f283b2e5cc2b9662f0d2d6aee93132dd282120f0f10e5c9ddcbd87f2b717ea77",
+      "upstream_producer_jsonl": "78641ab178fe221c892cefb1614c50d37886283c86a13a68774ee66fdecf5452"
+    },
+    "verified_metrics": {
+      "api_bit_mismatches": 0,
+      "comparator_cells": 20,
+      "factor_invalidation_ok": true,
+      "false_successes": 0,
+      "h40_negative_controls_rejected": "4/4",
+      "h40_rows_verified": 377,
+      "h40_steady_alloc_zero_verified": true,
+      "legacy_regressions": 0,
+      "public_accurate_successes": 18,
+      "public_api_cells": 30,
+      "public_safe_refusals": 12,
+      "upstream_6_probe_rows_bit_identical": "1202/1202 (0 diffs vs frozen RC-EXTENT/RC-MASS-COST)"
+    }
+  },
+  "blocking_findings_count": 0,
+  "decision": "PASS",
+  "gate_severity": "NONE",
+  "governance_and_scope": {
+    "all_wave2_validation_and_raw_manifest_sha256_verified": true,
+    "git_status_clean": true,
+    "holdout_or_confirmatory_files_on_disk": 0,
+    "modified_crate_files_only": [
+      "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+      "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs",
+      "crates/vigilode/tests/rc_dag_h20_assembly_and_coupled_dae.rs"
+    ],
+    "modified_crate_sha256": {
+      "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs": "ec3161a7383ab220971962efd6659927fc014e69c83f81435a891118b49d0a6b",
+      "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs": "ae07901fe8406ef7fbd8e2148c664f5348041b3077ab8a1335baaf8af5b4e236",
+      "crates/vigilode/tests/rc_dag_h20_assembly_and_coupled_dae.rs": "e49076f75e375835656464ef7dbd6084f82e5ec2d9a069ab3d7931733615ab31"
+    },
+    "pins_py_byte_verified": 119,
+    "pins_py_metadata_only": 1,
+    "pins_py_total": 120,
+    "rodas5p_fast_dense_rs_h21_only_zero_cost_refactor": true,
+    "rodas5p_fast_rs_diff_lines_vs_eeef8f42": 0,
+    "solve_rs_diff_lines_vs_eeef8f42": 0
+  },
   "node": "H23",
+  "post_audit_minor_resolutions": [],
+  "reviewer": "antigravity-continuation-auditor-w2-v1",
   "schema": "vigilode.continuation.review.v1",
-  "status": "PENDING_INDEPENDENT_AUDIT"
+  "status": "AUDITED_PASS"
 }

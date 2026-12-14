@@ -18,5 +18,5 @@
 | E3 `2.72e-8` historical dispute resolved via dual-family exact-manifold consensus (`Radau@1e-13` / `BDF@1e-13`) | `numerically_checked` | `e3_independent_oracles.json` + `Q10/reference.json` |
 | External timing authority is `diagnostic_only` (`admissible_registry_count = 0`); no official product superiority claim | `implementation_verified` | `Q20/timing.json` + `r2_timing_authority_contracts` 5/5 PASS |
 | `rodas5p-fair-ab` 17/21 targets 100% PASS; 4 targets fail solely on sparse-omitted historical fixtures (`NotFound`) | `implementation_verified` | `runs/Q31/fair_ab_tests.log` |
-| `0` formatting diffs (`cargo fmt --check`) and `0` incremental Clippy warnings in modified files | `implementation_verified` | `runs/Q31/clippy_integrators_clean.log` & `clippy_h20_test_clean.log` |
+| `0` formatting diffs (`cargo fmt --check`) and `0` incremental Clippy warnings in modified files | `implementation_verified` | `runs/Q31/clippy_integrators_clean.log` & `clippy_h20_test_zero.log` |
 | `Q30` `4,263` exact keys preserved; `69` `post_oq6_only` untouched (`OQ-6 LOCKED`) | `implementation_verified` | `Q30/coverage_plan.json` |

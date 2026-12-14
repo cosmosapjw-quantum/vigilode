@@ -1,7 +1,74 @@
 {
-  "actor": "antigravity-continuation-auditor-w2-v1",
+  "actor": "antigravity-continuation-dev-v1",
   "artifact": "build",
+  "audited_commit": "cfce0dac4d338d46f677a56d759a5adeb29522a7",
+  "auditor_reported_severity": "MINOR",
+  "auditor_verdict_verbatim": {
+    "decision": "PASS",
+    "findings": [
+      {
+        "id": "MINOR-W2-H24-01",
+        "location": "research/vigilode_release/20261214_continuation_exec/nodes/H24/build.json (build_manifest.*.rlib_sha256)",
+        "severity": "MINOR",
+        "summary": "`rlib_sha256` records placeholder note `reused clean-room binary built in same H24 session` because `--reuse-bins` was used on the timing run. Concrete `compile_inputs_sha256`, `cost_rs_sha256`, and `binary_sha256` are all verified on disk, so binary provenance is intact, but Wave 3 `H30`/`H31` should persist explicit `.rlib` SHA-256 hashes alongside the clean-room build."
+      },
+      {
+        "id": "MINOR-W2-H24-02",
+        "location": "research/vigilode_release/20261214_continuation_exec/nodes/H24/build.json (cpu_quiet_check & block 0 variance)",
+        "severity": "MINOR",
+        "summary": "`cpu_quiet_check` prints `busy_pct: 10.0, quiet_lt_10pct: true` because `100.0 * (1.0 - 45/50) = 9.999999999999998 < 10.0` in binary64, and block 0 shows host/warmup jitter (`guard` spike on n=65/180; `client_only` median 1.2065x on n=64 and 1.2153x on n=180). Acceptable for H24 diagnostic 6-block ablation, with authoritative 12-block Williams C8 timing properly deferred to Wave 3 `H30`/`H31`."
+      }
+    ],
+    "severity": "MINOR",
+    "verified_hashes": {
+      "final_arm_binary_sha256": "db612feb02ecabeb251b5ad825e6a90d79564ddc3da487945e205a259fb326b6",
+      "h24_6arm_raw_jsonl": "7911e153d23133d4be3f785a1dd82e3adad602ccbaef5e249996df5ce465221a",
+      "witness_sha256_n180": "8948641faa674dd8dcb0873f5acb4b788137b761f5600a0a6d6a4699c7e23030",
+      "witness_sha256_n64": "be075066b9e507eceded9d0a079131bdea8bfe3b490a1b167e3e6ddb6b37e0c3",
+      "witness_sha256_n65": "2aa393c98f879a50082041ea0333d3bdb169e4792d40b89f06e92fd5dda70235"
+    },
+    "verified_metrics": {
+      "all_6_arms_witness_and_counters_identical": true,
+      "all_final_ratios_lt_1_20": true,
+      "client_plus_dense_h21_final_ratios_over_guard": {
+        "n180": 1.051024,
+        "n64": 1.140277,
+        "n65": 1.117228
+      },
+      "compile_inputs_sha256_match_git_show_cfce0dac4": "8/8 exact match (and 0 mismatches across all 8 build_manifest arms + all 8 binaries verified on disk)",
+      "direct_and_steady_allocs_all_arms": "0 req / 0 B",
+      "total_runs_verified": 324
+    }
+  },
+  "blocking_findings_count": 0,
+  "decision": "PASS",
+  "gate_severity": "NONE",
+  "governance_and_scope": {
+    "all_wave2_validation_and_raw_manifest_sha256_verified": true,
+    "git_status_clean": true,
+    "holdout_or_confirmatory_files_on_disk": 0,
+    "modified_crate_files_only": [
+      "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs",
+      "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs",
+      "crates/vigilode/tests/rc_dag_h20_assembly_and_coupled_dae.rs"
+    ],
+    "modified_crate_sha256": {
+      "crates/rodas5p-integrators/src/rodas5p_fast_dense.rs": "ec3161a7383ab220971962efd6659927fc014e69c83f81435a891118b49d0a6b",
+      "crates/rodas5p-integrators/src/stage_clients/mass_dense.rs": "ae07901fe8406ef7fbd8e2148c664f5348041b3077ab8a1335baaf8af5b4e236",
+      "crates/vigilode/tests/rc_dag_h20_assembly_and_coupled_dae.rs": "e49076f75e375835656464ef7dbd6084f82e5ec2d9a069ab3d7931733615ab31"
+    },
+    "pins_py_byte_verified": 119,
+    "pins_py_metadata_only": 1,
+    "pins_py_total": 120,
+    "rodas5p_fast_dense_rs_h21_only_zero_cost_refactor": true,
+    "rodas5p_fast_rs_diff_lines_vs_eeef8f42": 0,
+    "solve_rs_diff_lines_vs_eeef8f42": 0
+  },
   "node": "H24",
+  "post_audit_minor_resolutions": [
+    "MINOR-W2-H24-01 & MINOR-W2-H24-02 tracked into Wave 3 H30/H31 clean-room build manifest (explicit .rlib SHA-256s and quiet CPU verification)."
+  ],
+  "reviewer": "antigravity-continuation-auditor-w2-v1",
   "schema": "vigilode.continuation.review.v1",
-  "status": "PENDING_INDEPENDENT_AUDIT"
+  "status": "AUDITED_PASS"
 }
