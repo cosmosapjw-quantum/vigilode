@@ -1,7 +1,58 @@
 {
   "actor": "antigravity-continuation-dev-v1",
   "artifact": "frontier",
+  "audit_attempt": 2,
+  "audit_verified": true,
+  "audited_commit": "8150cc6faf60064e37a444edbfb88366b9d08fce",
+  "audited_crates_tree": "cef5ae9fac44b10b5835c0b3e8a5319049d4a29d",
+  "decision": "PASS",
+  "governance_and_scope": {
+    "all_sha256_bindings_m45_m46_p21_verified": true,
+    "crates_diff_vs_attempt1_75ace802": 0,
+    "diff_75ace802_to_head_scope": "10 files strictly under nodes/{M45,M46}/",
+    "head_commit": "8150cc6faf60064e37a444edbfb88366b9d08fce",
+    "head_crates_tree": "cef5ae9fac44b10b5835c0b3e8a5319049d4a29d",
+    "oq6_holdout_confirmatory_checked_out_on_disk": 0,
+    "p21_diff_vs_attempt1_75ace802": 0,
+    "status": "PASS",
+    "worktree_git_status_clean": true
+  },
   "node": "M45",
+  "node_audit": {
+    "audit_verified": true,
+    "decision": "PASS",
+    "findings": [],
+    "resolved_attempt1_findings": [
+      "MAJOR-W4-M45-01",
+      "MAJOR-W4-M45-02",
+      "MINOR-W4-M45-03"
+    ],
+    "severity": "NONE",
+    "verified_checks": {
+      "advisor_py_native_reverified": {
+        "exit_code": 0,
+        "native_records": 6,
+        "release_authority": "NONE"
+      },
+      "exact_conservation_sum": "1462314 + 44496 + 18897162 + 3 + 246270 == 20650245",
+      "execution_jobs_tracked_separately": {
+        "breakdown": {
+          "M43": 11,
+          "M44": 5,
+          "M45": 6
+        },
+        "total": 22
+      },
+      "matched_same_error_median_I_AB": -0.14071,
+      "raw_tol_1e8_I_AB": 0.042429,
+      "raw_tol_1e8_jvp_ratio_over_cell3": 8.431,
+      "same_error_matched_median_jvp_ratio_over_cell3": 3.991,
+      "typed_native_tested_at_head": 3,
+      "typed_pending": 246270
+    }
+  },
+  "reviewer": "antigravity-continuation-auditor-w4-v1",
+  "reviewer_conversation_id": "0810aac2-180d-42a0-a10c-c466fcfe6713",
   "schema": "vigilode.continuation.review.v1",
-  "status": "PENDING_WAVE4_ATTEMPT2_REAUDIT"
+  "severity": "NONE"
 }
