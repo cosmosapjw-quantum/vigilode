@@ -1,0 +1,12 @@
+{
+  "decision": "PASS",
+  "node": "H30",
+  "notes": [
+    "Official 432-run Williams 12-block CPU-8 C8 benchmark passed strict <1.20 gate on all three required dimensions: n=64 1.1074x, n=65 1.1119x, n=180 1.0627x (and supplementary n=63..66 all 1.0916x..1.1208x).",
+    "Direct and observed steady-state allocations are strictly 0 req / 0 B across all 432 runs, with full setup allocations separated explicitly (n=64: 86 req/313134 B vs guard 84 req/270374 B).",
+    "All 6 accuracy/safety/oracle replay probes (matrix 765, adv 201, mask 108, producer 108, boundary 2, oracle 18) matched dev==measurement byte-for-byte and frozen RC-EXTENT/RC-MASS-COST references verbatim, and hardened_verify passed 20/20 negative controls."
+  ],
+  "open_major_or_blocker": 0,
+  "schema": "vigilode-post-h00-review-v1",
+  "severity": "NONE"
+}
