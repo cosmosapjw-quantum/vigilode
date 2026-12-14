@@ -1,0 +1,245 @@
+{
+  "schema": "vigilode-continuation-v1",
+  "authority": "NONE",
+  "base": "eeef8f42141296a608c1843a7a0bb7646af6f7e2",
+  "original_plan": "81805a1e38386ffaf54327467d7fbdf2ceb0eef5b371df565876ebe7d80460af",
+  "checkpoint": "817f24403d49e83790625c58a5aa7bba035af19aef5afd936459447382fedb41",
+  "records": 21,
+  "extra": [
+    {
+      "id": "B00",
+      "deps": [
+        "H10"
+      ],
+      "work": "원장 21건의 공통 접두사, 원격·로컬 부모, 작업 중인 diff 및 미추적 파일을 별도 보존한다.",
+      "gate": "원본 불변, 영수증·핀·활성 작업 소유자와 현재 SHA 확인",
+      "artifact": "snapshot",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "B01",
+      "deps": [
+        "B00"
+      ],
+      "work": "final_status, 전체 ID, 소비 증거, PENDING/누락/오타/중복/합성 성공을 검사한다.",
+      "gate": "역사 103/518/6694 재현, native 판정에 빈 증거나 0 활성 불허",
+      "artifact": "schema",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "B02",
+      "deps": [
+        "B00"
+      ],
+      "work": "H00 범위와 미커밋 변경을 대조한다. client 단독과 RHS/dense 확장을 격리한다.",
+      "gate": "서면 확장 승인 또는 원래 허용 범위의 후보만 사용",
+      "artifact": "scope",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "H21",
+      "deps": [
+        "B02"
+      ],
+      "work": "중간점 생성 시 finite를 검사하고 finite 상수 RHS와 비유한 midpoint, 실패 우선순위·카운터를 시험한다.",
+      "gate": "호출 전 거부 또는 동등한 차단 증명, 기존 의미 차이는 명시, 거짓 성공 0",
+      "artifact": "midpoint",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "H22",
+      "deps": [
+        "B02"
+      ],
+      "work": "결합 DAE에서 원 좌표 residual 및 오차 증폭을 평가한다. 3×3 반례, 피벗 교환, 64/65, 극단 척도를 시험한다.",
+      "gate": "국소 pivot 단독 승인 0, 근거 부족 시 안전 거부, 모의·실제 반환 분리",
+      "artifact": "coupling",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "H23",
+      "deps": [
+        "H21",
+        "H22",
+        "B01"
+      ],
+      "work": "E3 양 진폭과 rtol=1e-6,1e-8,1e-10,1e-11,1e-12에서 3 API, LegacyGuard, 독립 2계열과 원 H40 회귀를 실행한다.",
+      "gate": "모든 30개 API 셀 원인 판정, 허위 성공·기존 정상 회귀 0, 필수 유효 셀 복구",
+      "artifact": "dae",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "H24",
+      "deps": [
+        "H23"
+      ],
+      "work": "승인된 최소 조립본으로 client/RHS/dense 제거 대조를 준비한다.",
+      "gate": "승인 범위·build 입력 SHA와 실제 소스 일치, 동결본과 출력/실패/할당 계약 유지",
+      "artifact": "build",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "H31",
+      "deps": [
+        "H30"
+      ],
+      "work": "guard, H1, client, final의 원시 12블록을 재집계하고 다른 CPU/재빌드의 민감도를 별도 기록한다.",
+      "gate": "3차원 strict <1.20, 모든 witness·할당·실패 규칙 충족, 출처 불명 시간 0",
+      "artifact": "cost",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "P21",
+      "deps": [
+        "B00",
+        "P20"
+      ],
+      "work": "r=1 c1/c7/c2를 서로 분리하여 기존 격자와 독립 제조해에 재현·수정한다.",
+      "gate": "세 원계약과 정상 보조 계약 통과. 진단 완료·r2 대체·문서 수정만으로 통과 불가",
+      "artifact": "spatial",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "Q31",
+      "deps": [
+        "B01",
+        "Q30"
+      ],
+      "work": "Q10 기준해 불일치, Q20 timing 권한, Q30 실행 키와 Clippy 원인을 분리하고 재시험한다.",
+      "gate": "공통 오차 기준과 무누락 키, 공개 가능한 주장 범위·경고 증분 명시",
+      "artifact": "external",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M41",
+      "deps": [
+        "B01",
+        "M40"
+      ],
+      "work": "원 M30 상태, M40 오차격자·stiff slope·실패·경로 불일치와 강한 대조군을 재구성한다.",
+      "gate": "과거 수치 재현, 점별 및 집계 통계 분리, 경로 flip 실증, 동결 규칙 digest",
+      "artifact": "metrics",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M42",
+      "deps": [
+        "M41"
+      ],
+      "work": "26개 모듈과 기존 398개 소스의 실제 소비자·활성화·불가 조건을 새 SHA에 맞춰 갱신한다.",
+      "gate": "두 유한 공간과 G2/RDI 확장 명세 및 타입 조인 규칙 동결",
+      "artifact": "bindings",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M43",
+      "deps": [
+        "M42"
+      ],
+      "work": "미연결 어댑터를 구현한다. 연결 전후 같은 입력과 counter 대조, 각 모듈 제거로 활성 검증한다.",
+      "gate": "우선 문제군 전체 ID마다 소비자 또는 기각 증거. 미구현은 명시적 부채",
+      "artifact": "adapters",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M44",
+      "deps": [
+        "M42"
+      ],
+      "work": "계수·stage graph·Krylov·resolvent·공간·사건·정책 변형을 생성하고 유효성 필터를 반증한다.",
+      "gate": "유색 차수·W·시간항·안정성과 근거별 기각 ID 보존, 원형과 단독 대조 예약",
+      "artifact": "mutations",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M45",
+      "deps": [
+        "M43",
+        "M44"
+      ],
+      "work": "유효 조합 전개, 전수 smoke, 실패 비용, 동일오차 다목적 순위 및 평가기 4셀 교차 재생을 수행한다.",
+      "gate": "선언 범위 전수 결산, 누락·중복 0, 미실행에는 최적성 주장 금지, 새 독립 개발 패널 재현",
+      "artifact": "frontier",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "M46",
+      "deps": [
+        "M45",
+        "Q31"
+      ],
+      "work": "범용과 특화 후보를 분리하고 G0 개발 리허설을 새 빌드로 반복한다.",
+      "gate": "승인 전 고정한 집계와 동일오차·stiff·cold/warm·비용 계약 통과, 확인 데이터 사용 0",
+      "artifact": "candidate",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "J01",
+      "deps": [
+        "J00"
+      ],
+      "work": "최종 조립 트리 하나에서 비용·정확성·공간·API·안전과 모든 보완 사항을 독립 재검증한다.",
+      "gate": "실제 조립 SHA 일치, 숨은 실패 0, 독립 검토용 원자료와 미결 목록 제공",
+      "artifact": "integration",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "J31",
+      "deps": [
+        "J30"
+      ],
+      "work": "동결 RC의 빌드 입력과 모든 변경 영향 범위를 재평가하고 실제 배포물과 대응한다.",
+      "gate": "심사본 대비 차이 전부 승인·재검증, RC digest와 release inventory 동결",
+      "artifact": "freeze",
+      "mode": "supplement",
+      "attempt_cap": 3
+    },
+    {
+      "id": "V21",
+      "deps": [
+        "V20"
+      ],
+      "work": "확인 자료 소비 기록·검증 범위·배포 대상·복구 절차가 최종 후보에 대응하는지 확인한다.",
+      "gate": "독립 검토 및 소유자 제출 자료 완성, 이 행 자체로 출시는 불가",
+      "artifact": "release_review",
+      "mode": "supplement",
+      "attempt_cap": 3
+    }
+  ],
+  "additional_dependencies": {
+    "H20": [
+      "H24"
+    ],
+    "J00": [
+      "H31",
+      "P21",
+      "M46"
+    ],
+    "J10": [
+      "J01"
+    ],
+    "J40": [
+      "J31"
+    ],
+    "R00": [
+      "V21"
+    ]
+  }
+}
