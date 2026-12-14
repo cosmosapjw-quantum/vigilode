@@ -1,0 +1,41 @@
+# VIGILODE-RC-PRODUCTION-DAG Rev2 인계문 (Post-`H00` `J10 HALT / MAJOR` 이후)
+
+2026-12-14 KST
+
+## 1. 기준 정본 및 직전 종결 상태
+- Repository: `cosmosapjw-quantum/vigilode`
+- Branch: `research/vigilode-rc-post-h00-20261214`
+- Audited `J00` Commit / `crates` Tree: `b734598e758a33c9037c804bf977a60eb69b6dae` / `6d084f84df811423396573dea694608b158b1e1b`
+- `J10 HALT` Commit: `080a0435fe193c0fc5f368c43ed58dcf5f3df818`
+- Packet Directory: `research/vigilode_release/20261214_rc_post_h00`
+- External Preservation Root: `/home/cosmosapjw/vigilode-preserved/20261214-post-h00-exec`
+- External Authoritative Receipt: `/home/cosmosapjw/vigilode-preserved/20261214-post-h00-exec/PUBLISHED_CLOSEOUT.json`
+- Halted External Ledger: `/home/cosmosapjw/vigilode-preserved/20261213-production-ledger`
+  - Records: `25` (`H00..J00` `PASS`, `J10` `HALT / MAJOR`)
+  - Final Ledger Head Digest (MUST be pinned in Rev2 plan): `c7d260adac163a242ca4fcbbb3a328f85d332b8bea8a632a5d21bc520a9bdbb5`
+  - Trust Pin (`H00`): `0133b030b84636b93a9a81749b4340c413004ebda7f4fec226430ea156074c9e`
+  - Stopped Status: `OWNER_REVIEW_OR_NEW_REVISION`
+- `ctxc` Release Active: `ctxc-20261214-6733b7bb-7145af17` (PTY hang resolved, fail-closed `rc=2`)
+
+## 2. 불변 거버넌스 제약 (유지 필수)
+- 공식 `0.3.0-exp.2` = `HOLD` (자동 배포·태그·기본 라우팅 변경 금지)
+- `OQ-6` = `LOCKED` (`protected_on_disk == 0`, holdout/confirmatory 열람·생성·빌드 금지)
+- `original_G0_achieved = false`, `timing_authority = "diagnostic_only"`, `no_wave07 = true`
+- `crates/vigilode/src/solve.rs` 0줄 변경 및 Epoch v3 `120/120` 핀 유지
+- 기존 원장(`/home/cosmosapjw/vigilode-preserved/20261213-production-ledger`)을 덮어쓰거나 삭제하지 말 것 (`PLAN_KO.md` 57행에 따라 직전 정지 digest `c7d260adac163a242ca4fcbbb3a328f85d332b8bea8a632a5d21bc520a9bdbb5`를 새 Rev2 계획에 포함).
+
+## 3. 소유자 Rev2 승인 후 즉시 실행 범위 (~12줄 수리 + 재검증)
+1. `MAJOR-J10-01` 수리 (`crates/rodas5p-integrators/src/rodas5p_fast.rs:1171-1274`):
+   - `MassStore::Diagonal` 분기: `in0..in3`에 `midpoint[k] * 0.0` 포함.
+   - 비대각 분기: `!crate::stage_clients::mass_dense::slice_all_finite_simd(midpoint) ||` 추가.
+   - `rc_dag_h20_assembly_and_coupled_dae.rs`에 2D 대각/밀집 `WFilteredEnforce` 회귀 테스트 추가.
+2. `MAJOR-J10-02` & `MINOR-J10-04` 수리 (`crates/rodas5p-integrators/src/stage_clients/mass_dense.rs:2910-3075`):
+   - `observe_stage_rhs_assembly`에서 항상 `rhs_abs_bound_quarter`를 `self.f64_slab[5 * n..6 * n]`에 복사 (`rhs_bq_all_safe_base` 정상 순서 고속 경로는 유지).
+   - `configure_step_scales` 및 `b.len() != n` 오류 분기에서 `self.rhs_bq_all_safe_base = false` 초기화.
+   - Repro 2A-i, 2A-ii, 2B 회귀 테스트 추가.
+3. `MINOR-J10-01..03` 수리:
+   - `crates/vigilode/src/composite_portfolio.rs`: `!alpha_hat.is_finite() || alpha_hat < 0.0` 가드, `(1.0 / shift).is_finite()` 검증, `t_span.1 >= t_span.0` 및 `adaptive.validate()` 선행 검사, `Err(_)` 폴백 카운터 정합화.
+   - `crates/rodas5p-integrators/src/stage_clients/mass_dense.rs:385`: `RESIDUAL_TOL_FACTOR = 1024.0` (여유 `0.5 + 2/1024 ≈ 0.502 < 1.0`) 주석 정정.
+4. 재검증 루프:
+   - 신규 Rev2 원장/브랜치에서 `H20` 테스트 → `H30` 432회 CPU 8 Williams C8 (`< 1.20x` 전 차원 및 `20/20` 음성 대조) → `J00` 단일 트리 통합 확인 → 독립 `J10` 재감사 (`0` open `MAJOR`/`BLOCKER`).
+   - `J10 PASS` 이후 `J20` 소유자 결정 관문으로 진행.

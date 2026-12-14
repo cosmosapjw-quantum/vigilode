@@ -1,0 +1,215 @@
+{
+  "schema": "vigilode.rc.post_h00.summary.v1",
+  "campaign": "VIGILODE-RC-PRODUCTION-DAG",
+  "unit": "POST-H00-CLOSEOUT-J10-HALT",
+  "date_kst": "2026-12-14",
+  "base_branch": "research/vigilode-rc-production-dag-20261213",
+  "base_commit": "168888608966eb1bddd6c5ad11644bfd26196a7c",
+  "pre_h00_branch": "research/vigilode-rc-dag-exec-20261213",
+  "pre_h00_commit": "eeef8f42141296a608c1843a7a0bb7646af6f7e2",
+  "branch": "research/vigilode-rc-post-h00-20261214",
+  "canonical_dag_digest": "81805a1e38386ffaf54327467d7fbdf2ceb0eef5b371df565876ebe7d80460af",
+  "audited_j00_commit": "b734598e758a33c9037c804bf977a60eb69b6dae",
+  "audited_j00_crates_tree": "6d084f84df811423396573dea694608b158b1e1b",
+  "j10_halt_commit": "080a0435fe193c0fc5f368c43ed58dcf5f3df818",
+  "ctxc_workstream": {
+    "status": "COMPLETED",
+    "release_id": "ctxc-20261214-6733b7bb-7145af17",
+    "source_sha256": "6733b7bb5d8d3881816bb6a5b535d1b060d9347ce615191cea94490a70aec19d",
+    "pytest_passed": 51,
+    "real_pty_fail_closed_rc": 2,
+    "real_pty_fail_closed_seconds": 0.05
+  },
+  "release_posture": "0.3.0-exp.2 HOLD",
+  "oq6_locked": true,
+  "protected_files_on_disk": 0,
+  "original_G0_achieved": false,
+  "timing_authority": "diagnostic_only",
+  "production_default_changed": false,
+  "epoch_changed": false,
+  "epoch_v3_120_pins_intact": true,
+  "solve_rs_diff_lines": 0,
+  "open_major_findings": [
+    "MAJOR-J10-01",
+    "MAJOR-J10-02"
+  ],
+  "open_minor_findings": [
+    "MINOR-J10-01",
+    "MINOR-J10-02",
+    "MINOR-J10-03",
+    "MINOR-J10-04"
+  ],
+  "open_note_findings": [
+    "NOTE-J10-01"
+  ],
+  "open_blocker_findings": [],
+  "evidence_or_provenance_defects": 0,
+  "h30_c8_results": {
+    "design": "4-build Williams 12-block x 3 cyclic dims x 3 reps = 432 runs solo CPU 8",
+    "speed_target_threshold": 1.2,
+    "speed_target_met_all_dims": true,
+    "final_over_guard_medians": {
+      "64": 1.107408682591576,
+      "65": 1.1119088843568123,
+      "180": 1.0627247536531361
+    },
+    "final_over_rc_extent_medians": {
+      "64": 0.41267753057333645,
+      "65": 0.7275432589908237,
+      "180": 0.7737210464727852
+    },
+    "direct_and_steady_alloc_req": 0,
+    "direct_and_steady_alloc_bytes": 0,
+    "replay_6_probes_dev_eq_meas": true,
+    "negative_controls_rejected": 20
+  },
+  "j00_single_tree_results": {
+    "mass_c8_confirmation_final_over_guard": {
+      "64": 1.085062,
+      "65": 1.113788,
+      "180": 1.103788
+    },
+    "generic_dev_g0_rehearsal": {
+      "development_rehearsal_only": true,
+      "original_G0_achieved": false,
+      "composite_portfolio_abstention_speedup": 19.12549162369769,
+      "frg_poly1_speedup": 18.967830699406054,
+      "g3_proj8_poly1_speedup": 13.879517484049796,
+      "observed_order": 5.205628823637248,
+      "dev_g0_gates": "7/7"
+    }
+  },
+  "ledger_final": {
+    "closed": false,
+    "complete": [
+      "S00",
+      "S01",
+      "S02",
+      "H40",
+      "M00",
+      "P10",
+      "P11",
+      "P12",
+      "Q10",
+      "Q30",
+      "P20",
+      "M10",
+      "M20",
+      "M21",
+      "M22",
+      "M23",
+      "Q20",
+      "M30",
+      "M40",
+      "H00",
+      "H10",
+      "H20",
+      "H30",
+      "J00"
+    ],
+    "findings": {
+      "J10": "J10 HALT (MAJOR): independent audit verified 39/39 evidence SHAs, 120/120 Epoch v3 pins, OQ-6 lock, and band_active LU/Higham Thm 9.4 proofs, but live-reproduced 2 fixable MAJOR code defects (MAJOR-J10-01 midpoint finiteness in assemble_mass_interior_defect_into; MAJOR-J10-02 observe_stage_rhs_assembly bq copy-elision stale read/bypass) + 4 MINOR; escalated to owner for rev2 authorization."
+    },
+    "frozen": null,
+    "head": "c7d260adac163a242ca4fcbbb3a328f85d332b8bea8a632a5d21bc520a9bdbb5",
+    "plan": "81805a1e38386ffaf54327467d7fbdf2ceb0eef5b371df565876ebe7d80460af",
+    "ready_development": [],
+    "records": 25,
+    "release_authority": "NONE_FROM_THIS_TOOL",
+    "requires_action": [],
+    "stopped": "OWNER_REVIEW_OR_NEW_REVISION",
+    "trust_pin_h00": "0133b030b84636b93a9a81749b4340c413004ebda7f4fec226430ea156074c9e"
+  },
+  "post_h00_nodes": {
+    "H00": {
+      "ledger_index": 19,
+      "decision": "PASS",
+      "severity": "NONE",
+      "actor": "owner-cosmosapjw-approved-20261214",
+      "commit": "06513577d428e7639548a6b9f74d545bd676f0ce",
+      "event_digest": "0133b030b84636b93a9a81749b4340c413004ebda7f4fec226430ea156074c9e",
+      "artifact_key": "cost_scope",
+      "evidence": {
+        "cost_scope": "7e6d6501407d9cf9c10389a73b36a391c360c02d373c922e1fed0b81f73d82f8",
+        "raw_manifest": "1adc0060da4b94d7b201ca4d3239a2e1d0d1668e167341fcc43987d4e0e10562",
+        "review": "b652f966e42494bde4653fb314b857ccc90cb7ecf85a4e805bd258dc7e992b73",
+        "validation": "71d74efe6e575dfd7fdaeb4bf9db2f5c43cdabde7490db0eb067aa10405180df"
+      }
+    },
+    "H10": {
+      "ledger_index": 20,
+      "decision": "PASS",
+      "severity": "NONE",
+      "actor": "antigravity-dag-dev-v1",
+      "commit": "20c0e739ab49ce86be74bc7aeb474f918f7022f6",
+      "event_digest": "817f24403d49e83790625c58a5aa7bba035af19aef5afd936459447382fedb41",
+      "artifact_key": "alias_panel",
+      "evidence": {
+        "alias_panel": "509159f7e05255fddbbd1fe34642ca0797eb47d4d540ba73f4ccaa7be8822c49",
+        "raw_manifest": "f747ca7b972efe901b3a2527573d93338562ba0aadfaaa830b21af3f16165a36",
+        "review": "c1dce6c04d75121774c0dce2cc566aa106b9e4801cd598e3c3dbd47219471a01",
+        "validation": "1b19e6e10084f16a774e2b835d68115ad010a08e6e30d711fa9fab3516b370c0"
+      }
+    },
+    "H20": {
+      "ledger_index": 21,
+      "decision": "PASS",
+      "severity": "NONE",
+      "actor": "antigravity-dag-dev-v1",
+      "commit": "307bf62322aa13bc2ac9d84ecd0b00c88b3f93c0",
+      "event_digest": "324c3018d6f4616aae8db4dccf6dd4d5ef7c881e328762392c997a083f24f8e2",
+      "artifact_key": "assembly",
+      "evidence": {
+        "assembly": "10f40b68940d301a744cf7d4c9b33cde3bfb3ed8ff15997fb5602c79832c0256",
+        "raw_manifest": "8b7c88e34cb0abb236a87ddc8001fe296215ab660d8a6f5059afdb8aad78c231",
+        "review": "4d5fbb1b7a4f9ba2c521aace85888d9f2fa78eb2254570d4daaea6cc99a1f737",
+        "validation": "c19ee15adfd40bb053d5492c47fd2782401744daed0ec2434d1faa6a9e2a85d8"
+      }
+    },
+    "H30": {
+      "ledger_index": 22,
+      "decision": "PASS",
+      "severity": "NONE",
+      "actor": "antigravity-dag-dev-v1",
+      "commit": "7ef636bf105cdd07945e42f3132f5054410d0099",
+      "event_digest": "412eab83ab8782d263205558c389e7697863fe3fb8d101f5f97bd45f194f453a",
+      "artifact_key": "mass_cost",
+      "evidence": {
+        "mass_cost": "fc57646c30d71a67694b1ed833e5de436e2c0c9b06640627ffaf3b62a457bfb8",
+        "raw_manifest": "8998c800da4804eb042fee3b51f22a815a226bffeb064ca994258d19060e4cde",
+        "review": "40454b9fd141e447db24a058494de66de28602423ec321b2757f139f32afe9ab",
+        "validation": "5b8a18a0b022213223b458e47d801d3eb28517023cd0a3126c052a5316faa29c"
+      }
+    },
+    "J00": {
+      "ledger_index": 23,
+      "decision": "PASS",
+      "severity": "NONE",
+      "actor": "antigravity-dag-dev-v1",
+      "commit": "b734598e758a33c9037c804bf977a60eb69b6dae",
+      "event_digest": "cfd29954da04cf25e75703a26a65fef66f8ca094f081a756bfc1224126eed6b8",
+      "artifact_key": "integrated",
+      "evidence": {
+        "integrated": "840f2167269a860a2e4eeb80ea53dbe519233f9c9ecd90b2ee9631b916991c53",
+        "raw_manifest": "e6bed98a35569f18f09cf2e07812f94e6061d31de5facb82d7f69ff4e2b732ac",
+        "review": "0ac990889521b35c18ce350042fc09154bb6dfbda89b2d6eeef25bc55398f8ed",
+        "validation": "fa6f5131ac357d291c01a15737533846762d096d3b8a13efc7915b03e082049c"
+      }
+    },
+    "J10": {
+      "ledger_index": 24,
+      "decision": "HALT",
+      "severity": "MAJOR",
+      "actor": "antigravity-independent-reviewer-j10-v1",
+      "commit": "080a0435fe193c0fc5f368c43ed58dcf5f3df818",
+      "event_digest": "c7d260adac163a242ca4fcbbb3a328f85d332b8bea8a632a5d21bc520a9bdbb5",
+      "artifact_key": "adversarial_audit",
+      "evidence": {
+        "adversarial_audit": "e0826a8fc4abc7cf7e7c9ad49592ff29c037b4c1a69248b2608a280d761e8db1",
+        "raw_manifest": "843d6d66ef8cf52643416b19e78692c23506f9fb590a50ac2fe2a9a4217d6efb",
+        "review": "7353188569ef3d65df70ed80a2dbdf04b683c7dda95b3633796307d3528d939f",
+        "validation": "340f40d1bfc2d06f77b3f29dcd85f550a15d09f24c764e6bde720b975a87cfde"
+      }
+    }
+  }
+}
