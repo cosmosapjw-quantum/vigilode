@@ -961,30 +961,7 @@ impl DenseSink<'_> {
         // (h/2) (M u'(t_m) - f), with M u' formed in the midpoint buffer
         // (free after the right-hand side above).
         if work.has_mass() {
-            if !midpoint.iter().all(|v| v.is_finite())
-                || !defect.iter().all(|v| v.is_finite())
-                || !work.stage_rhs.iter().all(|v| v.is_finite())
-            {
-                return Err(CoreError::NonFinite(
-                    "RODAS5P mass interior midpoint or RHS produced NaN/Inf".into(),
-                ));
-            }
-            work.mass_product_with_bound_quarter_into(defect, midpoint);
-            defect.copy_from_slice(midpoint);
-            let half_h_abs = (0.5 * h).abs();
-            for ((d, bq), f) in defect
-                .iter_mut()
-                .zip(work.rhs_abs_bound_quarter.iter_mut())
-                .zip(&work.stage_rhs)
-            {
-                *d = 0.5 * h * (*d - f);
-                *bq = half_h_abs * (*bq + 0.25 * f.abs());
-            }
-            if !defect.iter().all(|v| v.is_finite()) {
-                return Err(CoreError::NonFinite(
-                    "RODAS5P mass interior defect assembly produced NaN/Inf".into(),
-                ));
-            }
+            work.assemble_mass_interior_defect_into(defect, midpoint, h)?;
             self.interior.back_solves += 1;
             let shift_abs = (h * work.gamma).abs();
             work.set_client_auxiliary_rhs_scale(shift_abs);

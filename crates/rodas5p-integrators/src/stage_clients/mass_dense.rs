@@ -153,6 +153,96 @@ fn frexp_pos(x: f64) -> (f64, i32) {
     }
 }
 
+/// Branchless FP-SIMD finiteness check: returns `true` iff every entry of `xs`
+/// is finite (neither `NaN` nor `±Inf`).
+///
+/// Exact in IEEE-754 binary64: for any finite `x` (including `±0.0`, subnormals,
+/// and `±f64::MAX`), `x * 0.0 == ±0.0`; for `±Inf` or `NaN`, `x * 0.0` is `NaN`,
+/// which propagates through addition so `acc == 0.0` is `false`. Stays 100% in
+/// SSE2/AVX2 FP registers with zero FP-to-integer domain crossings and zero
+/// `clippy::eq_op` warnings.
+#[inline]
+pub(crate) fn slice_all_finite_simd(xs: &[f64]) -> bool {
+    let mut a0 = 0.0_f64;
+    let mut a1 = 0.0_f64;
+    let mut a2 = 0.0_f64;
+    let mut a3 = 0.0_f64;
+    let chunks = xs.chunks_exact(4);
+    let rem = chunks.remainder();
+    for c in chunks {
+        a0 += c[0] * 0.0;
+        a1 += c[1] * 0.0;
+        a2 += c[2] * 0.0;
+        a3 += c[3] * 0.0;
+    }
+    let mut acc = (a0 + a1) + (a2 + a3);
+    for &v in rem {
+        acc += v * 0.0;
+    }
+    acc == 0.0
+}
+
+/// Fused copy + branchless 4-lane FP-SIMD finiteness check: copies `src` into `dst`
+/// and returns `true` iff every entry of `src` is finite.
+#[inline]
+fn copy_and_check_finite_simd(dst: &mut [f64], src: &[f64]) -> bool {
+    debug_assert_eq!(dst.len(), src.len());
+    let mut a0 = 0.0_f64;
+    let mut a1 = 0.0_f64;
+    let mut a2 = 0.0_f64;
+    let mut a3 = 0.0_f64;
+    let mut dc = dst.chunks_exact_mut(4);
+    let mut sc = src.chunks_exact(4);
+    for (d, s) in (&mut dc).zip(&mut sc) {
+        let v0 = s[0];
+        let v1 = s[1];
+        let v2 = s[2];
+        let v3 = s[3];
+        d[0] = v0;
+        d[1] = v1;
+        d[2] = v2;
+        d[3] = v3;
+        a0 += v0 * 0.0;
+        a1 += v1 * 0.0;
+        a2 += v2 * 0.0;
+        a3 += v3 * 0.0;
+    }
+    let mut acc = (a0 + a1) + (a2 + a3);
+    for (d, &v) in dc.into_remainder().iter_mut().zip(sc.remainder().iter()) {
+        *d = v;
+        acc += v * 0.0;
+    }
+    acc == 0.0
+}
+
+#[cold]
+#[inline(never)]
+fn find_first_nonfinite(xs: &[f64]) -> Option<(usize, f64)> {
+    xs.iter()
+        .enumerate()
+        .find(|(_, v)| !v.is_finite())
+        .map(|(idx, &val)| (idx, val))
+}
+
+#[cold]
+#[inline(never)]
+fn col_nonfinite_defect(
+    col: &[f64],
+    j: usize,
+    kind: MassArithmeticDefectKind,
+    perm_forward: Option<&[usize]>,
+) -> MassArithmeticDefect {
+    let (i, val) = find_first_nonfinite(col).expect("nonfinite entry guaranteed by SIMD check");
+    let row = perm_forward.map_or(i, |p| p[i]);
+    MassArithmeticDefect {
+        kind,
+        row: Some(row),
+        col: Some(j),
+        metric: val,
+        threshold: f64::MAX,
+    }
+}
+
 #[inline]
 fn normal_pow2(exp: i32) -> f64 {
     debug_assert!((-1022..=1023).contains(&exp));
@@ -249,6 +339,94 @@ fn normal_cancellation_passes(
 /// threshold weakening); every row above `0.5 * eta_tol` or outside normal range
 /// returns `Some(eta)` for the exact unchanged `eta > eta_tol` gate.
 /// Caller guarantees all entries of `w_row`, `x`, and `bi` are finite.
+/// Minimum positive `rhs_abs_bound_quarter` value `2^-972` so that
+/// `16 * U_MACH * bq = 2^-49 * bq >= 2^-1021 = NORMAL_FAST_FLOOR`.
+const MIN_BQ_NORMAL: f64 = f64::from_bits(((1023 - 972) as u64) << 52);
+/// Exact power-of-two multiplier `1 / (4 * U_MACH) = 2^51`.
+const INV_FOUR_U_MACH: f64 = f64::from_bits(((1023 + 51) as u64) << 52);
+/// Exact power-of-two multiplier `1 / (16 * U_MACH) = 2^49`.
+const INV_SIXTEEN_U_MACH: f64 = f64::from_bits(((1023 + 49) as u64) << 52);
+
+#[inline]
+fn dot_and_abs_sum(w_row: &[f64], x: &[f64]) -> (f64, f64) {
+    match w_row.len() {
+        3 => {
+            let p0 = w_row[0] * x[0];
+            let p1 = w_row[1] * x[1];
+            let p2 = w_row[2] * x[2];
+            (
+                ((0.0_f64 + p0) + p1) + p2,
+                ((0.0_f64 + p0.abs()) + p1.abs()) + p2.abs(),
+            )
+        }
+        2 => {
+            let p0 = w_row[0] * x[0];
+            let p1 = w_row[1] * x[1];
+            ((0.0_f64 + p0) + p1, (0.0_f64 + p0.abs()) + p1.abs())
+        }
+        1 => {
+            let p0 = w_row[0] * x[0];
+            (0.0_f64 + p0, 0.0_f64 + p0.abs())
+        }
+        _ => {
+            let mut sum = 0.0_f64;
+            let mut abs_sum = 0.0_f64;
+            for (&w_ij, &x_j) in w_row.iter().zip(x.iter()) {
+                let p = w_ij * x_j;
+                sum += p;
+                abs_sum += p.abs();
+            }
+            (sum, abs_sum)
+        }
+    }
+}
+
+/// 4-way vectorized `(sum_j w_j x_j, sum_j |w_j x_j|)` used strictly on the `0.5 * eta_tol`
+/// fast post-solve gate (`RESIDUAL_TOL_FACTOR = 64.0`, so `|sum4 - sum_seq| <= (n+1)*u*abs_sum
+/// <= (1/64)*eta_tol*den_comp`, guaranteeing `|bi - sum_seq| <= 0.515625*eta_tol*den_comp < eta_tol`).
+/// Exact sequential `dot_and_abs_sum` remains the authority inside `check_row_slow`.
+#[inline]
+fn dot_and_abs_sum_fast4(w_row: &[f64], x: &[f64]) -> (f64, f64) {
+    let len = w_row.len();
+    if len < 4 {
+        return dot_and_abs_sum(w_row, x);
+    }
+    let mut s0 = 0.0_f64;
+    let mut s1 = 0.0_f64;
+    let mut s2 = 0.0_f64;
+    let mut s3 = 0.0_f64;
+    let mut a0 = 0.0_f64;
+    let mut a1 = 0.0_f64;
+    let mut a2 = 0.0_f64;
+    let mut a3 = 0.0_f64;
+    let wc = w_row.chunks_exact(4);
+    let xc = x.chunks_exact(4);
+    let wr = wc.remainder();
+    let xr = xc.remainder();
+    for (w, xv) in wc.zip(xc) {
+        let p0 = w[0] * xv[0];
+        let p1 = w[1] * xv[1];
+        let p2 = w[2] * xv[2];
+        let p3 = w[3] * xv[3];
+        s0 += p0;
+        s1 += p1;
+        s2 += p2;
+        s3 += p3;
+        a0 += p0.abs();
+        a1 += p1.abs();
+        a2 += p2.abs();
+        a3 += p3.abs();
+    }
+    let mut sum = (s0 + s1) + (s2 + s3);
+    let mut abs_sum = (a0 + a1) + (a2 + a3);
+    for (&w_ij, &x_j) in wr.iter().zip(xr.iter()) {
+        let p = w_ij * x_j;
+        sum += p;
+        abs_sum += p.abs();
+    }
+    (sum, abs_sum)
+}
+
 #[inline]
 fn row_componentwise_residual_fast(
     w_row: &[f64],
@@ -256,13 +434,7 @@ fn row_componentwise_residual_fast(
     bi: f64,
     fast_eta_tol: f64,
 ) -> (Option<f64>, RowDenom) {
-    let mut sum = 0.0_f64;
-    let mut abs_sum = 0.0_f64;
-    for (&w_ij, &x_j) in w_row.iter().zip(x.iter()) {
-        let p = w_ij * x_j;
-        sum += p;
-        abs_sum += p.abs();
-    }
+    let (sum, abs_sum) = dot_and_abs_sum(w_row, x);
     let den_comp = bi.abs() + abs_sum;
     if sum.is_finite() && den_comp.is_finite() {
         if den_comp >= MIN_SAFE_SCALE {
@@ -395,9 +567,95 @@ fn schur_update_significant(
     lhs_m * normal_pow2(diff) > rhs_m
 }
 
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
+fn safe_lu_eliminate_row(
+    i: usize,
+    k: usize,
+    row: &mut [f64],
+    pivot: f64,
+    pivot_end: usize,
+    pivot_row: &[f64],
+    u_off_max_cached: &mut Option<f64>,
+    perm_small: &[usize],
+    w_row_norm: &[f64],
+    l_start: &mut [usize],
+    row_end: &mut [usize],
+) -> Result<(), MassArithmeticDefect> {
+    let aik = row[k];
+    if aik == 0.0 {
+        return Ok(());
+    }
+    let orig_row = perm_small[i];
+    let l = aik / pivot;
+    if !l.is_finite() {
+        return Err(MassArithmeticDefect {
+            kind: MassArithmeticDefectKind::EliminationNonFinite,
+            row: Some(orig_row),
+            col: Some(k),
+            metric: l,
+            threshold: f64::MAX,
+        });
+    }
+    if l == 0.0 {
+        let u_off_max = *u_off_max_cached.get_or_insert_with(|| {
+            pivot_row[1..]
+                .iter()
+                .fold(0.0_f64, |acc, v| acc.max(v.abs()))
+        });
+        if schur_update_significant(aik.abs(), u_off_max, pivot.abs(), w_row_norm[orig_row]) {
+            return Err(MassArithmeticDefect {
+                kind: MassArithmeticDefectKind::EliminationMultiplierLoss,
+                row: Some(orig_row),
+                col: Some(k),
+                metric: 0.0,
+                threshold: f64::MIN_POSITIVE,
+            });
+        }
+    } else if l.abs() < f64::MIN_POSITIVE {
+        // `|l| < 2^-1022` implies `|l * pivot| < 4.0`, so reconstruction cannot overflow.
+        let recon_err = (l * pivot - aik).abs();
+        let limit = 4.0 * U_MACH * aik.abs();
+        let u_off_max = *u_off_max_cached.get_or_insert_with(|| {
+            pivot_row[1..]
+                .iter()
+                .fold(0.0_f64, |acc, v| acc.max(v.abs()))
+        });
+        if (!recon_err.is_finite() || recon_err > limit)
+            && schur_update_significant(aik.abs(), u_off_max, pivot.abs(), w_row_norm[orig_row])
+        {
+            return Err(MassArithmeticDefect {
+                kind: MassArithmeticDefectKind::EliminationMultiplierLoss,
+                row: Some(orig_row),
+                col: Some(k),
+                metric: recon_err / aik.abs(),
+                threshold: 4.0 * U_MACH,
+            });
+        }
+    }
+    row[k] = l;
+    l_start[i] = l_start[i].min(k);
+    for (x, r) in row[k + 1..=pivot_end].iter_mut().zip(&pivot_row[1..]) {
+        *x -= l * r;
+        if !x.is_finite() {
+            return Err(MassArithmeticDefect {
+                kind: MassArithmeticDefectKind::EliminationNonFinite,
+                row: Some(perm_small[i]),
+                col: Some(k),
+                metric: *x,
+                threshold: f64::MAX,
+            });
+        }
+    }
+    row_end[i] = row_end[i].max(pivot_end);
+    Ok(())
+}
+
 /// Bit-identical partial-pivoting LU for `n <= RODAS5P_FAST_SMALL_LU_MAX` with
-/// explicit Candidate A checks (non-finite, underflow pivot, multiplier loss) and
-/// row-permutation tracking `perm_small`.
+/// explicit Candidate A checks (non-finite, underflow pivot, multiplier loss),
+/// row-permutation tracking `perm_small`, and exact induction-proven zero-skipping
+/// over any leading tridiagonal prefix `0..prefix_len` (`lo_i >= i.saturating_sub(1)`).
+#[allow(clippy::too_many_arguments)]
 fn safe_lu_in_place(
     a: &mut [f64],
     n: usize,
@@ -406,38 +664,42 @@ fn safe_lu_in_place(
     row_end: &mut [usize],
     l_start: &mut [usize],
     w_row_norm: &[f64],
+    prefix_len: usize,
 ) -> Result<(), MassArithmeticDefect> {
     for (i, slot) in perm_small.iter_mut().enumerate() {
         *slot = i;
     }
+    let mut band_active = prefix_len >= 3;
     for k in 0..n {
+        // Induction invariant:
+        // 1. `a` passed `AssemblyNonFinite` on entry, swaps permute finite entries, and every
+        //    write checks finiteness, so every entry in column `k` is provably finite.
+        // 2. While `band_active` holds, every row `i in (k + 2)..prefix_len` satisfies
+        //    `a[i * n + k] == ±0.0` (never swapped or modified in steps `0..k`), so strict
+        //    `v > max` never selects it and `if aik == 0.0` skips it identically.
         let mut p = k;
-        let first = a[k * n + k];
-        if !first.is_finite() {
-            return Err(MassArithmeticDefect {
-                kind: MassArithmeticDefectKind::EliminationNonFinite,
-                row: Some(perm_small[k]),
-                col: Some(k),
-                metric: first,
-                threshold: f64::MAX,
-            });
-        }
-        let mut max = first.abs();
-        for i in k + 1..n {
-            let entry = a[i * n + k];
-            if !entry.is_finite() {
-                return Err(MassArithmeticDefect {
-                    kind: MassArithmeticDefectKind::EliminationNonFinite,
-                    row: Some(perm_small[i]),
-                    col: Some(k),
-                    metric: entry,
-                    threshold: f64::MAX,
-                });
+        let mut max = a[k * n + k].abs();
+        if band_active && k + 2 < prefix_len {
+            let i1 = k + 1;
+            let v1 = a[i1 * n + k].abs();
+            if v1 > max {
+                max = v1;
+                p = i1;
             }
-            let v = entry.abs();
-            if v > max {
-                max = v;
-                p = i;
+            for i in prefix_len..n {
+                let v = a[i * n + k].abs();
+                if v > max {
+                    max = v;
+                    p = i;
+                }
+            }
+        } else {
+            for i in k + 1..n {
+                let v = a[i * n + k].abs();
+                if v > max {
+                    max = v;
+                    p = i;
+                }
             }
         }
         if !(max > 0.0 && max.is_finite()) || max < MIN_SAFE_SCALE {
@@ -458,78 +720,61 @@ fn safe_lu_in_place(
             row_end.swap(k, p);
             l_start.swap(k, p);
             perm_small.swap(k, p);
+            if p >= prefix_len {
+                band_active = false;
+            }
         }
         let pivot_end = row_end[k];
         let (top, bottom) = a.split_at_mut((k + 1) * n);
         let pivot_row = &top[k * n + k..k * n + pivot_end + 1];
         let pivot = pivot_row[0];
-        let u_off_max = pivot_row[1..]
-            .iter()
-            .fold(0.0_f64, |acc, v| acc.max(v.abs()));
-        for (offset, row) in bottom.chunks_exact_mut(n).enumerate() {
-            let aik = row[k];
-            if aik == 0.0 {
-                continue;
+        let mut u_off_max_cached: Option<f64> = None;
+        if band_active && k + 2 < prefix_len {
+            safe_lu_eliminate_row(
+                k + 1,
+                k,
+                &mut bottom[0..n],
+                pivot,
+                pivot_end,
+                pivot_row,
+                &mut u_off_max_cached,
+                perm_small,
+                w_row_norm,
+                l_start,
+                row_end,
+            )?;
+            for i in prefix_len..n {
+                let off = i - (k + 1);
+                safe_lu_eliminate_row(
+                    i,
+                    k,
+                    &mut bottom[off * n..(off + 1) * n],
+                    pivot,
+                    pivot_end,
+                    pivot_row,
+                    &mut u_off_max_cached,
+                    perm_small,
+                    w_row_norm,
+                    l_start,
+                    row_end,
+                )?;
             }
-            let i = k + 1 + offset;
-            let orig_row = perm_small[i];
-            let l = aik / pivot;
-            if !l.is_finite() {
-                return Err(MassArithmeticDefect {
-                    kind: MassArithmeticDefectKind::EliminationNonFinite,
-                    row: Some(orig_row),
-                    col: Some(k),
-                    metric: l,
-                    threshold: f64::MAX,
-                });
+        } else {
+            for (offset, row) in bottom.chunks_exact_mut(n).enumerate() {
+                safe_lu_eliminate_row(
+                    k + 1 + offset,
+                    k,
+                    row,
+                    pivot,
+                    pivot_end,
+                    pivot_row,
+                    &mut u_off_max_cached,
+                    perm_small,
+                    w_row_norm,
+                    l_start,
+                    row_end,
+                )?;
             }
-            if l == 0.0 {
-                if schur_update_significant(aik.abs(), u_off_max, pivot.abs(), w_row_norm[orig_row])
-                {
-                    return Err(MassArithmeticDefect {
-                        kind: MassArithmeticDefectKind::EliminationMultiplierLoss,
-                        row: Some(orig_row),
-                        col: Some(k),
-                        metric: 0.0,
-                        threshold: f64::MIN_POSITIVE,
-                    });
-                }
-            } else if l.abs() < f64::MIN_POSITIVE {
-                // `|l| < 2^-1022` implies `|l * pivot| < 4.0`, so reconstruction cannot overflow.
-                let recon_err = (l * pivot - aik).abs();
-                let limit = 4.0 * U_MACH * aik.abs();
-                if (!recon_err.is_finite() || recon_err > limit)
-                    && schur_update_significant(
-                        aik.abs(),
-                        u_off_max,
-                        pivot.abs(),
-                        w_row_norm[orig_row],
-                    )
-                {
-                    return Err(MassArithmeticDefect {
-                        kind: MassArithmeticDefectKind::EliminationMultiplierLoss,
-                        row: Some(orig_row),
-                        col: Some(k),
-                        metric: recon_err / aik.abs(),
-                        threshold: 4.0 * U_MACH,
-                    });
-                }
-            }
-            row[k] = l;
-            l_start[i] = l_start[i].min(k);
-            for (x, r) in row[k + 1..=pivot_end].iter_mut().zip(&pivot_row[1..]) {
-                *x -= l * r;
-                if !x.is_finite() {
-                    return Err(MassArithmeticDefect {
-                        kind: MassArithmeticDefectKind::EliminationNonFinite,
-                        row: Some(perm_small[i]),
-                        col: Some(k),
-                        metric: *x,
-                        threshold: f64::MAX,
-                    });
-                }
-            }
-            row_end[i] = row_end[i].max(pivot_end);
         }
     }
     Ok(())
@@ -821,7 +1066,7 @@ impl MassStore {
                 for (((o, bq), m), v) in out.iter_mut().zip(bound_q.iter_mut()).zip(d).zip(x) {
                     let prod = m * v;
                     *o = prod;
-                    *bq = (0.25 * m.abs()) * v.abs();
+                    *bq = 0.25 * prod.abs();
                 }
             }
             Self::Dense(m) => {
@@ -898,8 +1143,9 @@ impl MassStore {
         match self {
             Self::Diagonal(d) => {
                 for (((o, bq), m), v) in out.iter_mut().zip(bound_q.iter_mut()).zip(d).zip(x) {
-                    *o += m * v;
-                    *bq += (0.25 * m.abs()) * v.abs();
+                    let prod = m * v;
+                    *o += prod;
+                    *bq += 0.25 * prod.abs();
                 }
             }
             Self::Dense(m) => {
@@ -1050,29 +1296,57 @@ impl FaerInPlaceLu {
         jacobian: &DenseMatrix,
         inv_h_gamma: f64,
         safety_mode: MassSafetyMode,
-        w_assembled: &mut [f64],
+        jac_metadata_valid: bool,
+        j_extent: &[(usize, usize)],
+        w_packed: &mut Vec<f64>,
         w_row_norm: &mut [f64],
-        span: &mut [(usize, usize)],
+        packed_span: &mut [(usize, usize, usize)],
+        perm_packed_span: &mut [(usize, usize, usize)],
+        u_diag: &mut [f64],
     ) -> Result<(), MassArithmeticDefect> {
         self.factored = false;
         let jac = jacobian.as_slice();
+        const TILE: usize = 16;
         match mass {
             MassStore::Diagonal(d) => {
-                for (j, &diag_m) in d.iter().enumerate() {
-                    let col = self.lu.col_as_slice_mut(j);
-                    for (i, w_ij) in col.iter_mut().enumerate() {
-                        *w_ij = -jac[i * n + j];
+                // 16x16 cache-tiled transpose of -J into column-major faer storage + diagonal shift.
+                let mut jj = 0;
+                while jj < n {
+                    let j_end = (jj + TILE).min(n);
+                    let mut ii = 0;
+                    while ii < n {
+                        let i_end = (ii + TILE).min(n);
+                        for j in jj..j_end {
+                            let col = self.lu.col_as_slice_mut(j);
+                            for i in ii..i_end {
+                                col[i] = -jac[i * n + j];
+                            }
+                        }
+                        ii += TILE;
                     }
-                    col[j] += diag_m * inv_h_gamma;
+                    for (j, &diag_m) in d.iter().enumerate().take(j_end).skip(jj) {
+                        self.lu.col_as_slice_mut(j)[j] += diag_m * inv_h_gamma;
+                    }
+                    jj += TILE;
                 }
             }
             MassStore::Dense(m) => {
-                for j in 0..n {
-                    let col = self.lu.col_as_slice_mut(j);
-                    for (i, w_ij) in col.iter_mut().enumerate() {
-                        let idx = i * n + j;
-                        *w_ij = m[idx] * inv_h_gamma - jac[idx];
+                let mut jj = 0;
+                while jj < n {
+                    let j_end = (jj + TILE).min(n);
+                    let mut ii = 0;
+                    while ii < n {
+                        let i_end = (ii + TILE).min(n);
+                        for j in jj..j_end {
+                            let col = self.lu.col_as_slice_mut(j);
+                            for (i, slot) in col.iter_mut().enumerate().take(i_end).skip(ii) {
+                                let idx = i * n + j;
+                                *slot = m[idx] * inv_h_gamma - jac[idx];
+                            }
+                        }
+                        ii += TILE;
                     }
+                    jj += TILE;
                 }
             }
             MassStore::Banded { .. } | MassStore::SparseCsc { .. } => {
@@ -1080,38 +1354,50 @@ impl FaerInPlaceLu {
             }
         }
 
-        if safety_mode == MassSafetyMode::SafeDefault {
-            // Copy assembled W into row-major storage and run entry/row range checks.
+        // Global finiteness check BEFORE per-row validation preserves AssemblyNonFinite
+        // priority over earlier-row defects. When mass is Diagonal and linearize() already
+        // proved all J entries finite, off-diagonal W_ij = -J_ij is mathematically finite,
+        // so only the n diagonal entries W_ii can ever become non-finite.
+        if jac_metadata_valid && matches!(mass, MassStore::Diagonal(_)) {
             for j in 0..n {
-                let col = self.lu.col_as_slice(j);
-                for (i, &w_ij) in col.iter().enumerate() {
-                    if !w_ij.is_finite() {
-                        return Err(MassArithmeticDefect {
-                            kind: MassArithmeticDefectKind::AssemblyNonFinite,
-                            row: Some(i),
-                            col: Some(j),
-                            metric: w_ij,
-                            threshold: f64::MAX,
-                        });
-                    }
-                    w_assembled[i * n + j] = w_ij;
+                let w_jj = self.lu[(j, j)];
+                if !w_jj.is_finite() {
+                    return Err(MassArithmeticDefect {
+                        kind: MassArithmeticDefectKind::AssemblyNonFinite,
+                        row: Some(j),
+                        col: Some(j),
+                        metric: w_jj,
+                        threshold: f64::MAX,
+                    });
                 }
             }
-            validate_assembled_rows(n, mass, jac, inv_h_gamma, w_assembled, w_row_norm, span)?;
         } else {
             for j in 0..n {
-                for (i, &x) in self.lu.col_as_slice(j).iter().enumerate() {
-                    if !x.is_finite() {
-                        return Err(MassArithmeticDefect {
-                            kind: MassArithmeticDefectKind::AssemblyNonFinite,
-                            row: Some(i),
-                            col: Some(j),
-                            metric: x,
-                            threshold: f64::MAX,
-                        });
-                    }
+                let col = self.lu.col_as_slice(j);
+                if !slice_all_finite_simd(col) {
+                    return Err(col_nonfinite_defect(
+                        col,
+                        j,
+                        MassArithmeticDefectKind::AssemblyNonFinite,
+                        None,
+                    ));
                 }
             }
+        }
+
+        if safety_mode == MassSafetyMode::SafeDefault {
+            validate_and_pack_rows_faer(
+                n,
+                mass,
+                jac,
+                inv_h_gamma,
+                &self.lu,
+                jac_metadata_valid,
+                j_extent,
+                w_packed,
+                w_row_norm,
+                packed_span,
+            )?;
         }
 
         faer_lu_factor::lu_in_place(
@@ -1123,26 +1409,20 @@ impl FaerInPlaceLu {
             Default::default(),
         );
 
+        let safe = safety_mode == MassSafetyMode::SafeDefault;
+        let min_piv = if safe { MIN_SAFE_SCALE } else { 0.0 };
         for j in 0..n {
             let col = self.lu.col_as_slice(j);
-            for (i, &x) in col.iter().enumerate() {
-                if !x.is_finite() {
-                    return Err(MassArithmeticDefect {
-                        kind: MassArithmeticDefectKind::EliminationNonFinite,
-                        row: Some(self.perm_forward[i]),
-                        col: Some(j),
-                        metric: x,
-                        threshold: f64::MAX,
-                    });
-                }
+            if !slice_all_finite_simd(col) {
+                return Err(col_nonfinite_defect(
+                    col,
+                    j,
+                    MassArithmeticDefectKind::EliminationNonFinite,
+                    Some(&self.perm_forward),
+                ));
             }
             let piv = col[j].abs();
-            let min_piv = if safety_mode == MassSafetyMode::SafeDefault {
-                MIN_SAFE_SCALE
-            } else {
-                0.0
-            };
-            if piv == 0.0 || (safety_mode == MassSafetyMode::SafeDefault && piv < min_piv) {
+            if piv == 0.0 || (safe && piv < min_piv) {
                 return Err(MassArithmeticDefect {
                     kind: MassArithmeticDefectKind::ZeroOrUnderflowPivot,
                     row: Some(self.perm_forward[j]),
@@ -1151,9 +1431,15 @@ impl FaerInPlaceLu {
                     threshold: min_piv,
                 });
             }
+            if safe {
+                u_diag[j] = piv;
+            }
         }
 
-        if safety_mode == MassSafetyMode::SafeDefault {
+        if safe {
+            for (k, &orig_row) in self.perm_forward.iter().enumerate() {
+                perm_packed_span[k] = packed_span[orig_row];
+            }
             // Check column-0 elimination multipliers directly against assembled W,
             // gated by Higham's Schur-complement significance condition.
             let pivot0 = self.lu[(0, 0)];
@@ -1163,7 +1449,12 @@ impl FaerInPlaceLu {
             }
             for i in 1..n {
                 let orig_row = self.perm_forward[i];
-                let w_i0 = w_assembled[orig_row * n];
+                let (pack_off, lo, hi) = packed_span[orig_row];
+                let w_i0 = if lo == 0 && hi > 0 {
+                    w_packed[pack_off]
+                } else {
+                    0.0
+                };
                 if w_i0 == 0.0 {
                     continue;
                 }
@@ -1248,12 +1539,14 @@ impl FaerInPlaceLu {
         Ok(())
     }
 
-    fn solve_in_place(&mut self, n: usize, b: &mut [f64]) -> CoreResult<()> {
+    fn solve_in_place(
+        &mut self,
+        n: usize,
+        b: &mut [f64],
+        check_output_finite: bool,
+    ) -> CoreResult<()> {
         if !self.factored {
             return Err(not_factored());
-        }
-        if !b.iter().all(|x| x.is_finite()) {
-            return Err(CoreError::NonFinite("LU RHS contains NaN/Inf".into()));
         }
         self.rhs.col_as_slice_mut(0).copy_from_slice(b);
         let perm = PermRef::new_checked(&self.perm_forward, &self.perm_inverse, n);
@@ -1267,7 +1560,7 @@ impl FaerInPlaceLu {
             MemStack::new(&mut self.solve_scratch),
         );
         b.copy_from_slice(self.rhs.col_as_slice(0));
-        if b.iter().all(|v| v.is_finite()) {
+        if !check_output_finite || slice_all_finite_simd(b) {
             Ok(())
         } else {
             Err(CoreError::LinearSolve("LU produced NaN/Inf".into()))
@@ -1298,17 +1591,240 @@ fn residual_extent(row: &[f64]) -> (usize, usize) {
     (lo, hi)
 }
 
-/// Validate mass entry range, shifted mass range, and row cancellation on assembled `W`,
-/// recording `w_row_norm[i] = max_j |W_ij|`.
-fn validate_assembled_rows(
+/// Compute exact nonzero half-open interval `(lo, hi)` of a diagonal-mass pencil row `i`
+/// given the Jacobian row's nonzero interval `(j_lo, j_hi)` and assembled diagonal `w_ii`.
+#[inline]
+fn diagonal_pencil_extent(
+    j_row: &[f64],
+    i: usize,
+    j_lo: usize,
+    j_hi: usize,
+    w_ii: f64,
+) -> (usize, usize) {
+    if w_ii != 0.0 {
+        if j_lo < j_hi {
+            (j_lo.min(i), j_hi.max(i + 1))
+        } else {
+            (i, i + 1)
+        }
+    } else if j_lo >= j_hi {
+        (0, 0)
+    } else {
+        let lo = if j_lo == i {
+            match j_row[i + 1..j_hi].iter().position(|v| *v != 0.0) {
+                Some(off) => i + 1 + off,
+                None => return (0, 0),
+            }
+        } else {
+            j_lo
+        };
+        let hi = if j_hi == i + 1 {
+            match j_row[lo..i].iter().rposition(|v| *v != 0.0) {
+                Some(off) => lo + off + 1,
+                None => return (0, 0),
+            }
+        } else {
+            j_hi
+        };
+        if hi <= lo { (0, 0) } else { (lo, hi) }
+    }
+}
+
+/// Single-pass fused finiteness + exact per-row nonzero extent scan over `jac`
+/// executed inside `linearize()`.
+///
+/// For `n_chunks <= 64` (`n < 520`), computes `nz_bits` branchlessly across all
+/// 8-wide chunks (eliminating branch mispredictions on sparse/banded zero regions)
+/// and checks finiteness only on `first_nz_chunk..=last_nz_chunk` using the exact
+/// bitwise necessary condition `((b0 | ... | b7) & EXP_MASK) == EXP_MASK`.
+#[inline]
+fn scan_jacobian_finite_and_extents(
+    n: usize,
+    jac: &[f64],
+    j_extent: &mut [(usize, usize)],
+) -> bool {
+    const EXP_MASK: u64 = 0x7ff0_0000_0000_0000;
+    let mut bad = 0u64;
+    let n_chunks = n / 8;
+    let base_rem = n_chunks * 8;
+    if n_chunks <= 64 {
+        for (i, row) in jac.chunks_exact(n).enumerate() {
+            let chunks = row.chunks_exact(8);
+            let rem = chunks.remainder();
+            let mut nz_bits = 0u64;
+            let mut bit = 1u64;
+            for c in chunks {
+                let chunk_or = (c[0].to_bits() | c[1].to_bits())
+                    | (c[2].to_bits() | c[3].to_bits())
+                    | (c[4].to_bits() | c[5].to_bits())
+                    | (c[6].to_bits() | c[7].to_bits());
+                if (chunk_or << 1) != 0 {
+                    nz_bits |= bit;
+                }
+                bit <<= 1;
+            }
+            let mut rem_lo = usize::MAX;
+            let mut rem_hi = 0usize;
+            for (ri, &v) in rem.iter().enumerate() {
+                let b = v.to_bits();
+                if (b << 1) != 0 {
+                    bad |= (((b >> 52) & 0x7ff) + 1) & 0x800;
+                    if rem_lo == usize::MAX {
+                        rem_lo = base_rem + ri;
+                    }
+                    rem_hi = base_rem + ri + 1;
+                }
+            }
+            let (lo, hi) = if nz_bits != 0 {
+                let first_nz_chunk = nz_bits.trailing_zeros() as usize;
+                let last_nz_chunk = 63 - nz_bits.leading_zeros() as usize;
+                for ci in first_nz_chunk..=last_nz_chunk {
+                    let s = ci * 8;
+                    let c = &row[s..s + 8];
+                    let b0 = c[0].to_bits();
+                    let b1 = c[1].to_bits();
+                    let b2 = c[2].to_bits();
+                    let b3 = c[3].to_bits();
+                    let b4 = c[4].to_bits();
+                    let b5 = c[5].to_bits();
+                    let b6 = c[6].to_bits();
+                    let b7 = c[7].to_bits();
+                    if ((b0 | b1 | b2 | b3 | b4 | b5 | b6 | b7) & EXP_MASK) == EXP_MASK {
+                        bad |= ((((b0 >> 52) & 0x7ff) + 1)
+                            | (((b1 >> 52) & 0x7ff) + 1)
+                            | (((b2 >> 52) & 0x7ff) + 1)
+                            | (((b3 >> 52) & 0x7ff) + 1)
+                            | (((b4 >> 52) & 0x7ff) + 1)
+                            | (((b5 >> 52) & 0x7ff) + 1)
+                            | (((b6 >> 52) & 0x7ff) + 1)
+                            | (((b7 >> 52) & 0x7ff) + 1))
+                            & 0x800;
+                    }
+                }
+                let start = first_nz_chunk * 8;
+                let lo = start
+                    + row[start..start + 8]
+                        .iter()
+                        .position(|v| (v.to_bits() << 1) != 0)
+                        .expect("nonzero chunk");
+                let hi = if rem_hi > 0 {
+                    rem_hi
+                } else {
+                    let end_start = last_nz_chunk * 8;
+                    end_start
+                        + row[end_start..end_start + 8]
+                            .iter()
+                            .rposition(|v| (v.to_bits() << 1) != 0)
+                            .expect("nonzero chunk")
+                        + 1
+                };
+                (lo, hi)
+            } else if rem_hi > 0 {
+                (rem_lo, rem_hi)
+            } else {
+                (0, 0)
+            };
+            j_extent[i] = (lo, hi);
+        }
+        return bad == 0;
+    }
+
+    for (i, row) in jac.chunks_exact(n).enumerate() {
+        let mut first_nz_chunk = usize::MAX;
+        let mut last_nz_chunk = 0usize;
+        let chunks = row.chunks_exact(8);
+        let rem = chunks.remainder();
+        for (ci, c) in chunks.enumerate() {
+            let b0 = c[0].to_bits();
+            let b1 = c[1].to_bits();
+            let b2 = c[2].to_bits();
+            let b3 = c[3].to_bits();
+            let b4 = c[4].to_bits();
+            let b5 = c[5].to_bits();
+            let b6 = c[6].to_bits();
+            let b7 = c[7].to_bits();
+            if ((b0 | b1 | b2 | b3 | b4 | b5 | b6 | b7) << 1) != 0 {
+                bad |= ((((b0 >> 52) & 0x7ff) + 1)
+                    | (((b1 >> 52) & 0x7ff) + 1)
+                    | (((b2 >> 52) & 0x7ff) + 1)
+                    | (((b3 >> 52) & 0x7ff) + 1)
+                    | (((b4 >> 52) & 0x7ff) + 1)
+                    | (((b5 >> 52) & 0x7ff) + 1)
+                    | (((b6 >> 52) & 0x7ff) + 1)
+                    | (((b7 >> 52) & 0x7ff) + 1))
+                    & 0x800;
+                if first_nz_chunk == usize::MAX {
+                    first_nz_chunk = ci;
+                }
+                last_nz_chunk = ci;
+            }
+        }
+        let mut rem_lo = usize::MAX;
+        let mut rem_hi = 0usize;
+        for (ri, &v) in rem.iter().enumerate() {
+            let b = v.to_bits();
+            if (b << 1) != 0 {
+                bad |= (((b >> 52) & 0x7ff) + 1) & 0x800;
+                if rem_lo == usize::MAX {
+                    rem_lo = base_rem + ri;
+                }
+                rem_hi = base_rem + ri + 1;
+            }
+        }
+        let (lo, hi) = if first_nz_chunk != usize::MAX {
+            let start = first_nz_chunk * 8;
+            let lo = start
+                + row[start..start + 8]
+                    .iter()
+                    .position(|v| (v.to_bits() << 1) != 0)
+                    .expect("nonzero chunk");
+            let hi = if rem_hi > 0 {
+                rem_hi
+            } else {
+                let end_start = last_nz_chunk * 8;
+                end_start
+                    + row[end_start..end_start + 8]
+                        .iter()
+                        .rposition(|v| (v.to_bits() << 1) != 0)
+                        .expect("nonzero chunk")
+                    + 1
+            };
+            (lo, hi)
+        } else if rem_hi > 0 {
+            (rem_lo, rem_hi)
+        } else {
+            (0, 0)
+        };
+        j_extent[i] = (lo, hi);
+    }
+    bad == 0
+}
+
+/// Validate mass entry range, shifted mass range, and row cancellation on row-major
+/// assembled `W` (`in_place` orders `n <= RODAS5P_FAST_SMALL_LU_MAX`), packing only
+/// each row's active `[lo..hi)` support contiguously into `w_packed` and fusing exact
+/// tridiagonal prefix extraction (`w_sub`, `w_dia`, `w_sup`) while `w_row` is hot in L1D.
+#[allow(clippy::too_many_arguments)]
+fn validate_and_pack_rows_in_place(
     n: usize,
     mass: &MassStore,
     jac: &[f64],
     inv_h_gamma: f64,
-    w_assembled: &[f64],
+    w_target: &[f64],
+    jac_metadata_valid: bool,
+    j_extent: &[(usize, usize)],
+    w_packed: &mut Vec<f64>,
     w_row_norm: &mut [f64],
-    span: &mut [(usize, usize)],
-) -> Result<(), MassArithmeticDefect> {
+    packed_span: &mut [(usize, usize, usize)],
+    row_end: &mut [usize],
+    l_start: &mut [usize],
+    w_sub: &mut [f64],
+    w_dia: &mut [f64],
+    w_sup: &mut [f64],
+) -> Result<usize, MassArithmeticDefect> {
+    w_packed.clear();
+    let mut prefix_open = n >= 3;
+    let mut prefix_len = 0usize;
     match mass {
         MassStore::Diagonal(d) => {
             for i in 0..n {
@@ -1346,20 +1862,33 @@ fn validate_assembled_rows(
                     row_max_op = row_max_op.max(ms.abs());
                 }
                 let j_row = &jac[i * n..(i + 1) * n];
-                let w_row = &w_assembled[i * n..(i + 1) * n];
-                let mut row_max_w = 0.0_f64;
-                // Only the diagonal can cancel J for diagonal M. Elsewhere
-                // W = -J, so zeros outside this interval cannot change either max.
-                let (lo, hi) = residual_extent(w_row);
-                span[i] = (lo, hi);
+                let w_row = &w_target[i * n..(i + 1) * n];
+                let (lo, hi) = if jac_metadata_valid {
+                    let (j_lo, j_hi) = j_extent[i];
+                    diagonal_pencil_extent(j_row, i, j_lo, j_hi, w_row[i])
+                } else {
+                    residual_extent(w_row)
+                };
+                // For diagonal mass, `w_row[j] == -j_row[j]` bit-for-bit on every off-diagonal
+                // column `j != i`, so a single pass over `w_row[lo..hi]` yields both exact
+                // `row_max_w` and exact off-diagonal `row_max_op` without reading `j_row` off-diag.
                 row_max_op = row_max_op.max(j_row[i].abs());
-                for &v in &w_row[lo..hi] {
-                    row_max_w = row_max_w.max(v.abs());
-                }
-                // Off-diagonal magnitudes are identical in J and W.
-                for &v in &j_row[lo..hi] {
-                    row_max_op = row_max_op.max(v.abs());
-                }
+                let mut off_max = 0.0_f64;
+                let row_max_w = if i >= lo && i < hi {
+                    for &v in &w_row[lo..i] {
+                        off_max = off_max.max(v.abs());
+                    }
+                    for &v in &w_row[i + 1..hi] {
+                        off_max = off_max.max(v.abs());
+                    }
+                    off_max.max(w_row[i].abs())
+                } else {
+                    for &v in &w_row[lo..hi] {
+                        off_max = off_max.max(v.abs());
+                    }
+                    off_max
+                };
+                row_max_op = row_max_op.max(off_max);
                 if row_max_w == 0.0 {
                     return Err(MassArithmeticDefect {
                         kind: MassArithmeticDefectKind::ZeroPencilRow,
@@ -1387,6 +1916,21 @@ fn validate_assembled_rows(
                         threshold: 4.0 * U_MACH,
                     });
                 }
+                let pack_pos = w_packed.len();
+                w_packed.extend_from_slice(&w_row[lo..hi]);
+                packed_span[i] = (pack_pos, lo, hi);
+                if prefix_open {
+                    if lo >= i.saturating_sub(1) && hi <= (i + 2).min(n) {
+                        w_sub[i] = if i > 0 { w_row[i - 1] } else { 0.0 };
+                        w_dia[i] = w_row[i];
+                        w_sup[i] = if i + 1 < n { w_row[i + 1] } else { 0.0 };
+                        prefix_len = i + 1;
+                    } else {
+                        prefix_open = false;
+                    }
+                }
+                row_end[i] = (hi - 1).max(i);
+                l_start[i] = n;
                 w_row_norm[i] = row_max_w;
             }
         }
@@ -1394,7 +1938,7 @@ fn validate_assembled_rows(
             for i in 0..n {
                 let m_row = &m[i * n..(i + 1) * n];
                 let j_row = &jac[i * n..(i + 1) * n];
-                let w_row = &w_assembled[i * n..(i + 1) * n];
+                let w_row = &w_target[i * n..(i + 1) * n];
                 let mut row_max_op = 0.0_f64;
                 let mut row_max_w = 0.0_f64;
                 for j in 0..n {
@@ -1460,7 +2004,234 @@ fn validate_assembled_rows(
                         threshold: 4.0 * U_MACH,
                     });
                 }
-                span[i] = residual_extent(w_row);
+                let (lo, hi) = residual_extent(w_row);
+                let pack_pos = w_packed.len();
+                w_packed.extend_from_slice(&w_row[lo..hi]);
+                packed_span[i] = (pack_pos, lo, hi);
+                if prefix_open {
+                    if lo >= i.saturating_sub(1) && hi <= (i + 2).min(n) {
+                        w_sub[i] = if i > 0 { w_row[i - 1] } else { 0.0 };
+                        w_dia[i] = w_row[i];
+                        w_sup[i] = if i + 1 < n { w_row[i + 1] } else { 0.0 };
+                        prefix_len = i + 1;
+                    } else {
+                        prefix_open = false;
+                    }
+                }
+                row_end[i] = (hi - 1).max(i);
+                l_start[i] = n;
+                w_row_norm[i] = row_max_w;
+            }
+        }
+        MassStore::Banded { .. } | MassStore::SparseCsc { .. } => {
+            unreachable!("MassDenseLuClient stores Diagonal or Dense mass only");
+        }
+    }
+    Ok(prefix_len)
+}
+
+/// Validate mass entry range, shifted mass range, and row cancellation sequentially in
+/// row-major order for `FaerInPlaceLu` (`n > RODAS5P_FAST_SMALL_LU_MAX`), packing only
+/// each row's active `[lo..hi)` support into `w_packed` without any full `n x n`
+/// column-to-row scatter copy.
+#[allow(clippy::too_many_arguments)]
+fn validate_and_pack_rows_faer(
+    n: usize,
+    mass: &MassStore,
+    jac: &[f64],
+    inv_h_gamma: f64,
+    lu: &Mat<f64>,
+    jac_metadata_valid: bool,
+    j_extent: &[(usize, usize)],
+    w_packed: &mut Vec<f64>,
+    w_row_norm: &mut [f64],
+    packed_span: &mut [(usize, usize, usize)],
+) -> Result<(), MassArithmeticDefect> {
+    w_packed.clear();
+    match mass {
+        MassStore::Diagonal(d) => {
+            for i in 0..n {
+                let m_ii = d[i];
+                let mut row_max_op = 0.0_f64;
+                if m_ii != 0.0 {
+                    if m_ii.abs() < MIN_SAFE_SCALE {
+                        return Err(MassArithmeticDefect {
+                            kind: MassArithmeticDefectKind::MassEntryUnderflow,
+                            row: Some(i),
+                            col: Some(i),
+                            metric: m_ii.abs(),
+                            threshold: MIN_SAFE_SCALE,
+                        });
+                    }
+                    let ms = m_ii * inv_h_gamma;
+                    if !ms.is_finite() {
+                        return Err(MassArithmeticDefect {
+                            kind: MassArithmeticDefectKind::MassShiftOverflow,
+                            row: Some(i),
+                            col: Some(i),
+                            metric: ms,
+                            threshold: f64::MAX,
+                        });
+                    }
+                    if ms.abs() < MIN_SAFE_SCALE {
+                        return Err(MassArithmeticDefect {
+                            kind: MassArithmeticDefectKind::MassShiftUnderflow,
+                            row: Some(i),
+                            col: Some(i),
+                            metric: ms.abs(),
+                            threshold: MIN_SAFE_SCALE,
+                        });
+                    }
+                    row_max_op = row_max_op.max(ms.abs());
+                }
+                let j_row = &jac[i * n..(i + 1) * n];
+                let w_ii = lu[(i, i)];
+                let (j_lo, j_hi) = if jac_metadata_valid {
+                    j_extent[i]
+                } else {
+                    residual_extent(j_row)
+                };
+                let (lo, hi) = diagonal_pencil_extent(j_row, i, j_lo, j_hi, w_ii);
+                row_max_op = row_max_op.max(j_row[i].abs());
+                let pack_pos = w_packed.len();
+                let mut off_max = 0.0_f64;
+                if i >= lo && i < hi {
+                    for &jv in &j_row[lo..i] {
+                        w_packed.push(-jv);
+                        off_max = off_max.max(jv.abs());
+                    }
+                    w_packed.push(w_ii);
+                    for &jv in &j_row[i + 1..hi] {
+                        w_packed.push(-jv);
+                        off_max = off_max.max(jv.abs());
+                    }
+                } else {
+                    for &jv in &j_row[lo..hi] {
+                        w_packed.push(-jv);
+                        off_max = off_max.max(jv.abs());
+                    }
+                }
+                let row_max_w = if i >= lo && i < hi {
+                    off_max.max(w_ii.abs())
+                } else {
+                    off_max
+                };
+                row_max_op = row_max_op.max(off_max);
+                if row_max_w == 0.0 {
+                    return Err(MassArithmeticDefect {
+                        kind: MassArithmeticDefectKind::ZeroPencilRow,
+                        row: Some(i),
+                        col: None,
+                        metric: 0.0,
+                        threshold: MIN_SAFE_SCALE,
+                    });
+                }
+                if row_max_w < MIN_SAFE_SCALE {
+                    return Err(MassArithmeticDefect {
+                        kind: MassArithmeticDefectKind::RowScaleUnderflow,
+                        row: Some(i),
+                        col: None,
+                        metric: row_max_w,
+                        threshold: MIN_SAFE_SCALE,
+                    });
+                }
+                if row_max_op > 0.0 && row_max_w <= 4.0 * U_MACH * row_max_op {
+                    return Err(MassArithmeticDefect {
+                        kind: MassArithmeticDefectKind::PencilRowCancellation,
+                        row: Some(i),
+                        col: None,
+                        metric: row_max_w / row_max_op,
+                        threshold: 4.0 * U_MACH,
+                    });
+                }
+                packed_span[i] = (pack_pos, lo, hi);
+                w_row_norm[i] = row_max_w;
+            }
+        }
+        MassStore::Dense(m) => {
+            for i in 0..n {
+                let m_row = &m[i * n..(i + 1) * n];
+                let j_row = &jac[i * n..(i + 1) * n];
+                let mut row_max_op = 0.0_f64;
+                let mut row_max_w = 0.0_f64;
+                let mut lo = n;
+                let mut hi = 0usize;
+                for j in 0..n {
+                    let m_ij = m_row[j];
+                    if m_ij != 0.0 {
+                        if m_ij.abs() < MIN_SAFE_SCALE {
+                            return Err(MassArithmeticDefect {
+                                kind: MassArithmeticDefectKind::MassEntryUnderflow,
+                                row: Some(i),
+                                col: Some(j),
+                                metric: m_ij.abs(),
+                                threshold: MIN_SAFE_SCALE,
+                            });
+                        }
+                        let ms = m_ij * inv_h_gamma;
+                        if !ms.is_finite() {
+                            return Err(MassArithmeticDefect {
+                                kind: MassArithmeticDefectKind::MassShiftOverflow,
+                                row: Some(i),
+                                col: Some(j),
+                                metric: ms,
+                                threshold: f64::MAX,
+                            });
+                        }
+                        if ms.abs() < MIN_SAFE_SCALE {
+                            return Err(MassArithmeticDefect {
+                                kind: MassArithmeticDefectKind::MassShiftUnderflow,
+                                row: Some(i),
+                                col: Some(j),
+                                metric: ms.abs(),
+                                threshold: MIN_SAFE_SCALE,
+                            });
+                        }
+                        row_max_op = row_max_op.max(ms.abs());
+                    }
+                    let j_ij = j_row[j];
+                    row_max_op = row_max_op.max(j_ij.abs());
+                    let w_ij = m_ij * inv_h_gamma - j_ij;
+                    if w_ij != 0.0 {
+                        if lo == n {
+                            lo = j;
+                        }
+                        hi = j + 1;
+                        row_max_w = row_max_w.max(w_ij.abs());
+                    }
+                }
+                if row_max_w == 0.0 {
+                    return Err(MassArithmeticDefect {
+                        kind: MassArithmeticDefectKind::ZeroPencilRow,
+                        row: Some(i),
+                        col: None,
+                        metric: 0.0,
+                        threshold: MIN_SAFE_SCALE,
+                    });
+                }
+                if row_max_w < MIN_SAFE_SCALE {
+                    return Err(MassArithmeticDefect {
+                        kind: MassArithmeticDefectKind::RowScaleUnderflow,
+                        row: Some(i),
+                        col: None,
+                        metric: row_max_w,
+                        threshold: MIN_SAFE_SCALE,
+                    });
+                }
+                if row_max_op > 0.0 && row_max_w <= 4.0 * U_MACH * row_max_op {
+                    return Err(MassArithmeticDefect {
+                        kind: MassArithmeticDefectKind::PencilRowCancellation,
+                        row: Some(i),
+                        col: None,
+                        metric: row_max_w / row_max_op,
+                        threshold: 4.0 * U_MACH,
+                    });
+                }
+                let pack_pos = w_packed.len();
+                for j in lo..hi {
+                    w_packed.push(m_row[j] * inv_h_gamma - j_row[j]);
+                }
+                packed_span[i] = (pack_pos, lo, hi);
                 w_row_norm[i] = row_max_w;
             }
         }
@@ -1481,26 +2252,44 @@ pub struct MassDenseLuClient {
     jacobian: DenseMatrix,
     /// Row-major `W` and in-place factors for small orders (`n <= RODAS5P_FAST_SMALL_LU_MAX`).
     w: DenseMatrix,
-    pivots: Vec<usize>,
-    row_end: Vec<usize>,
-    l_start: Vec<usize>,
+    /// Unified index slab for in-place LU (`extents = if in_place { n } else { 0 }`):
+    /// `[0..extents)` `pivots`, `[extents..2*extents)` `row_end`,
+    /// `[2*extents..3*extents)` `l_start`, and (when `safe && in_place`)
+    /// `[3*extents..4*extents)` `perm_small`.
+    idx_slab: Vec<usize>,
     in_place: bool,
     in_place_factored: bool,
     faer_in_place: Option<FaerInPlaceLu>,
     /// Preallocated Candidate A buffers (zero hot-loop heap allocations).
-    w_assembled: Vec<f64>,
-    w_row_norm: Vec<f64>,
-    // Half-open bounds in original (not LU-permuted) row order. Rebuilt on
-    // every successful factor, independent of the Jacobian's advertised band.
-    residual_span: Vec<(usize, usize)>,
-    perm_small: Vec<usize>,
-    rhs_saved: Vec<f64>,
-    rhs_abs_bound_quarter: Vec<f64>,
-    step_base_scale: Vec<f64>,
+    /// Active row supports `[lo..hi)` packed contiguously row-by-row for L1D locality;
+    /// initialized via `Vec::with_capacity(n * n + 16)` to avoid zero-filling unused bytes.
+    w_packed: Vec<f64>,
+    /// Unified `10 * n` `f64` scratch slab for SafeDefault (one allocation, L1D-contiguous):
+    /// `[0..n)` `w_row_norm`, `[n..2n)` `u_diag`, `[2n..3n)` `max_safe_den`,
+    /// `[3n..4n)` `max_safe_bq`, `[4n..5n)` `step_base_scale`, `[5n..6n)` `rhs_abs_bound_quarter`,
+    /// `[6n..7n)` `w_sub`, `[7n..8n)` `w_dia`, `[8n..9n)` `w_sup`, `[9n..10n)` `rhs_saved`.
+    f64_slab: Vec<f64>,
+    /// Unified `2 * n` span slab: `[0..n)` `packed_span` (original row order, rebuilt
+    /// on every factor independent of Jacobian band) and `[n..2n)` `perm_packed_span`
+    /// (LU-permuted pivot order `k` for sequential post-solve reads).
+    span_slab: Vec<(usize, usize, usize)>,
+    // Exact per-row nonzero interval of `self.jacobian` cached by `linearize()`.
+    j_extent: Vec<(usize, usize)>,
+    jac_metadata_valid: bool,
+    perm_is_identity: bool,
+    /// Leading count `tridiag_prefix` (`0..=n`) of rows in identity-permutation order whose
+    /// exact nonzero support in `W` lies within `[k.saturating_sub(1)..(k+2).min(n))`;
+    /// recomputed from exact `W` on every `factor()`. Handles both pure tridiagonal matrices
+    /// (`tridiag_prefix == n`) and bordered PDE-DAEs with trailing global constraint rows
+    /// (`tridiag_prefix == n - 1`, etc.) without any band assumptions.
+    tridiag_prefix: usize,
+    all_step_eff_normal: bool,
     step_rtol: f64,
     step_scale_configured: bool,
     aux_rhs_scale: f64,
     rhs_bound_valid: bool,
+    rhs_bq_all_safe_base: bool,
+    thresholds_dirty: bool,
     last_defect: Option<MassArithmeticDefect>,
 }
 
@@ -1537,45 +2326,177 @@ impl MassDenseLuClient {
             .enumerate()
             .all(|(k, v)| k / n == k % n || *v == 0.0);
         let store = if diagonal {
-            MassStore::from_report(
-                n,
-                StageMass::Diagonal(&(0..n).map(|i| mass[i * n + i]).collect::<Vec<_>>()),
-            )?
+            if n <= RODAS5P_FAST_SMALL_LU_MAX {
+                let mut diag_buf = [0.0_f64; RODAS5P_FAST_SMALL_LU_MAX];
+                for (i, slot) in diag_buf[..n].iter_mut().enumerate() {
+                    *slot = mass[i * n + i];
+                }
+                MassStore::from_report(n, StageMass::Diagonal(&diag_buf[..n]))?
+            } else {
+                MassStore::from_report(
+                    n,
+                    StageMass::Diagonal(&(0..n).map(|i| mass[i * n + i]).collect::<Vec<_>>()),
+                )?
+            }
         } else {
             MassStore::from_report(n, StageMass::Dense(mass))?
         };
         let in_place = n <= RODAS5P_FAST_SMALL_LU_MAX;
         let extents = if in_place { n } else { 0 };
         let safe = safety_mode == MassSafetyMode::SafeDefault;
+        let mut f64_slab = if safe { vec![0.0; 10 * n] } else { Vec::new() };
+        if safe {
+            // Initialize `max_safe_den` (`2n..3n`) and `max_safe_bq` (`3n..4n`) to `-1.0`
+            // so any direct check before `refresh_safe_thresholds` enters the cold path.
+            f64_slab[2 * n..4 * n].fill(-1.0);
+        }
+        let mut idx_slab = if in_place {
+            vec![0usize; if safe { 4 * extents } else { 3 * extents }]
+        } else {
+            Vec::new()
+        };
+        if in_place {
+            idx_slab[2 * extents..3 * extents].fill(n);
+            if safe {
+                for (i, slot) in idx_slab[3 * extents..4 * extents].iter_mut().enumerate() {
+                    *slot = i;
+                }
+            }
+        }
         Ok(Self {
             n,
             mass: store,
             safety_mode,
             jacobian: DenseMatrix::zeros(n, n),
             w: DenseMatrix::zeros(extents, extents),
-            pivots: vec![0; extents],
-            row_end: vec![0; extents],
-            l_start: vec![n; extents],
+            idx_slab,
             in_place,
             in_place_factored: false,
             faer_in_place: (!in_place).then(|| FaerInPlaceLu::new(n)),
-            w_assembled: if safe { vec![0.0; n * n] } else { Vec::new() },
-            w_row_norm: if safe { vec![0.0; n] } else { Vec::new() },
-            residual_span: if safe { vec![(0, 0); n] } else { Vec::new() },
-            perm_small: if safe && in_place {
-                (0..n).collect()
+            w_packed: if safe {
+                Vec::with_capacity(n * n + 16)
             } else {
                 Vec::new()
             },
-            rhs_saved: if safe { vec![0.0; n] } else { Vec::new() },
-            rhs_abs_bound_quarter: if safe { vec![0.0; n] } else { Vec::new() },
-            step_base_scale: if safe { vec![0.0; n] } else { Vec::new() },
+            f64_slab,
+            span_slab: if safe {
+                vec![(0, 0, 0); 2 * n]
+            } else {
+                Vec::new()
+            },
+            j_extent: if safe { vec![(0, 0); n] } else { Vec::new() },
+            jac_metadata_valid: false,
+            perm_is_identity: false,
+            tridiag_prefix: 0,
+            all_step_eff_normal: false,
             step_rtol: 0.0,
             step_scale_configured: false,
             aux_rhs_scale: 1.0,
             rhs_bound_valid: false,
+            rhs_bq_all_safe_base: false,
+            thresholds_dirty: true,
             last_defect: None,
         })
+    }
+
+    #[inline]
+    fn u_diag(&self) -> &[f64] {
+        &self.f64_slab[self.n..2 * self.n]
+    }
+
+    #[inline]
+    fn max_safe_den(&self) -> &[f64] {
+        &self.f64_slab[2 * self.n..3 * self.n]
+    }
+
+    #[inline]
+    fn max_safe_bq(&self) -> &[f64] {
+        &self.f64_slab[3 * self.n..4 * self.n]
+    }
+
+    #[inline]
+    fn step_base_scale(&self) -> &[f64] {
+        &self.f64_slab[4 * self.n..5 * self.n]
+    }
+
+    #[inline]
+    fn rhs_abs_bound_quarter(&self) -> &[f64] {
+        &self.f64_slab[5 * self.n..6 * self.n]
+    }
+
+    #[inline]
+    fn rhs_saved(&self) -> &[f64] {
+        &self.f64_slab[9 * self.n..10 * self.n]
+    }
+
+    #[inline]
+    fn pivots(&self) -> &[usize] {
+        &self.idx_slab[..self.n]
+    }
+
+    #[inline]
+    fn row_end(&self) -> &[usize] {
+        &self.idx_slab[self.n..2 * self.n]
+    }
+
+    #[inline]
+    fn l_start(&self) -> &[usize] {
+        &self.idx_slab[2 * self.n..3 * self.n]
+    }
+
+    #[inline]
+    fn perm_small(&self) -> &[usize] {
+        &self.idx_slab[3 * self.n..4 * self.n]
+    }
+
+    #[inline]
+    fn perm_packed_span(&self) -> &[(usize, usize, usize)] {
+        &self.span_slab[self.n..2 * self.n]
+    }
+
+    /// Populate exact tridiagonal diagonal vectors (`w_sub`, `w_dia`, `w_sup`) for the
+    /// longest leading prefix `0..tridiag_prefix` in identity-permutation order whose exact
+    /// nonzero support in `W` lies within `[k.saturating_sub(1)..(k + 2).min(n))`.
+    /// Recomputed from exact `W` on every `factor()`.
+    #[inline]
+    fn update_tridiag_exact_cache(&mut self) {
+        let n = self.n;
+        if !self.perm_is_identity || n < 3 {
+            self.tridiag_prefix = 0;
+            return;
+        }
+        let perm_span = &self.span_slab[n..2 * n];
+        let mut prefix = 0usize;
+        while prefix < n {
+            let (_, lo, hi) = perm_span[prefix];
+            if lo < prefix.saturating_sub(1) || hi > (prefix + 2).min(n) {
+                break;
+            }
+            prefix += 1;
+        }
+        if prefix < 3 {
+            self.tridiag_prefix = 0;
+            return;
+        }
+        self.tridiag_prefix = prefix;
+        let (_, w_tridiag) = self.f64_slab.split_at_mut(6 * n);
+        let (w_sub, w_ds) = w_tridiag.split_at_mut(n);
+        let (w_dia, w_sup) = w_ds.split_at_mut(n);
+        let w_packed = self.w_packed.as_slice();
+        for (k, &(pack_off, lo, hi)) in self.span_slab[n..n + prefix].iter().enumerate() {
+            let row = &w_packed[pack_off..pack_off + (hi - lo)];
+            w_sub[k] = if k > 0 && lo < k && k - 1 < hi {
+                row[k - 1 - lo]
+            } else {
+                0.0
+            };
+            w_dia[k] = if lo <= k && k < hi { row[k - lo] } else { 0.0 };
+            w_sup[k] = if k + 1 < n && lo <= k + 1 && k + 1 < hi {
+                row[k + 1 - lo]
+            } else {
+                0.0
+            };
+        }
     }
 
     /// Active arithmetic safety policy of this client.
@@ -1594,8 +2515,58 @@ impl MassDenseLuClient {
         if let Some(faer) = self.faer_in_place.as_mut() {
             faer.factored = false;
         }
+        self.tridiag_prefix = 0;
         self.rhs_bound_valid = false;
+        self.rhs_bq_all_safe_base = false;
         self.aux_rhs_scale = 1.0;
+        self.thresholds_dirty = true;
+    }
+
+    /// Recompute exact normal-range power-of-two unit-scale (`aux == 1.0`) thresholds
+    /// `max_safe_den[k]` and `max_safe_bq[k]` lazily once per `(factor, step_scale)` pair.
+    /// Auxiliary solves (`aux_rhs_scale != 1.0`) scale these unit thresholds conservatively
+    /// without invalidating or recomputing them.
+    #[inline]
+    fn refresh_safe_thresholds(&mut self) {
+        self.thresholds_dirty = false;
+        self.rhs_bq_all_safe_base = false;
+        if self.safety_mode != MassSafetyMode::SafeDefault {
+            return;
+        }
+        let n = self.n;
+        let factored = if self.in_place {
+            self.in_place_factored
+        } else {
+            self.faer_in_place.as_ref().is_some_and(|f| f.factored)
+        };
+        if !(factored && self.step_scale_configured) {
+            self.all_step_eff_normal = false;
+            self.f64_slab[2 * n..4 * n].fill(-1.0);
+            return;
+        }
+        let mut all_norm = true;
+        let (_, tail) = self.f64_slab.split_at_mut(n);
+        let (u_diag, tail) = tail.split_at_mut(n);
+        let (max_safe_den, tail) = tail.split_at_mut(n);
+        let (max_safe_bq, tail) = tail.split_at_mut(n);
+        let step_base_scale = &tail[..n];
+        for k in 0..n {
+            let s1 = step_base_scale[k];
+            let s1_ok = s1 >= NORMAL_FAST_FLOOR && s1.is_finite();
+            all_norm &= s1_ok;
+            let u_kk = u_diag[k];
+            let prod = u_kk * s1;
+            if s1_ok && prod >= NORMAL_FAST_FLOOR && prod.is_finite() {
+                let d_lim = prod * INV_FOUR_U_MACH;
+                let b_lim = prod * INV_SIXTEEN_U_MACH;
+                max_safe_den[k] = if d_lim.is_finite() { d_lim } else { -1.0 };
+                max_safe_bq[k] = if b_lim.is_finite() { b_lim } else { -1.0 };
+            } else {
+                max_safe_den[k] = -1.0;
+                max_safe_bq[k] = -1.0;
+            }
+        }
+        self.all_step_eff_normal = all_norm;
     }
 
     fn record_defect(&mut self, defect: MassArithmeticDefect, non_finite: bool) -> CoreError {
@@ -1650,6 +2621,7 @@ impl StageLinearSystem for MassDenseLuClient {
         counters: &mut WorkCounters,
     ) -> CoreResult<()> {
         self.invalidate_factors();
+        self.jac_metadata_valid = false;
         let charged_by_driver = counters.jacobian_builds;
         let built = problem.dense_jacobian_into(t, y, &mut self.jacobian, counters);
         counters.jacobian_builds = charged_by_driver;
@@ -1670,13 +2642,9 @@ impl StageLinearSystem for MassDenseLuClient {
         }
         if self.safety_mode == MassSafetyMode::SafeDefault {
             let n = self.n;
-            if let Some((idx, &val)) = self
-                .jacobian
-                .as_slice()
-                .iter()
-                .enumerate()
-                .find(|(_, v)| !v.is_finite())
-            {
+            if !scan_jacobian_finite_and_extents(n, self.jacobian.as_slice(), &mut self.j_extent) {
+                let (idx, val) = find_first_nonfinite(self.jacobian.as_slice())
+                    .expect("nonfinite entry guaranteed by SIMD check");
                 self.jacobian.as_mut_slice().fill(0.0);
                 return Err(self.record_defect(
                     MassArithmeticDefect {
@@ -1689,6 +2657,7 @@ impl StageLinearSystem for MassDenseLuClient {
                     true,
                 ));
             }
+            self.jac_metadata_valid = true;
         }
         Ok(())
     }
@@ -1737,7 +2706,25 @@ impl StageLinearSystem for MassDenseLuClient {
                 }
             }
             if self.safety_mode == MassSafetyMode::SafeDefault {
-                if let Some((idx, &val)) = target.iter().enumerate().find(|(_, v)| !v.is_finite()) {
+                if self.jac_metadata_valid && matches!(&self.mass, MassStore::Diagonal(_)) {
+                    for i in 0..n {
+                        let w_ii = target[i * n + i];
+                        if !w_ii.is_finite() {
+                            return Err(self.record_defect(
+                                MassArithmeticDefect {
+                                    kind: MassArithmeticDefectKind::AssemblyNonFinite,
+                                    row: Some(i),
+                                    col: Some(i),
+                                    metric: w_ii,
+                                    threshold: f64::MAX,
+                                },
+                                false,
+                            ));
+                        }
+                    }
+                } else if !slice_all_finite_simd(target) {
+                    let (idx, val) = find_first_nonfinite(target)
+                        .expect("nonfinite entry guaranteed by SIMD check");
                     return Err(self.record_defect(
                         MassArithmeticDefect {
                             kind: MassArithmeticDefectKind::AssemblyNonFinite,
@@ -1749,52 +2736,70 @@ impl StageLinearSystem for MassDenseLuClient {
                         false,
                     ));
                 }
-                self.w_assembled.copy_from_slice(target);
-                if let Err(defect) = validate_assembled_rows(
+                let (w_row_norm, slab_rest) = self.f64_slab.split_at_mut(n);
+                let (u_diag, slab_rest2) = slab_rest.split_at_mut(n);
+                let (_, w_tridiag) = slab_rest2.split_at_mut(4 * n);
+                let (w_sub, w_ds) = w_tridiag.split_at_mut(n);
+                let (w_dia, w_sup_tail) = w_ds.split_at_mut(n);
+                let w_sup = &mut w_sup_tail[..n];
+                let (packed_span, perm_packed_span) = self.span_slab.split_at_mut(n);
+                let (pivots, idx_rest) = self.idx_slab.split_at_mut(n);
+                let (row_end, idx_rest) = idx_rest.split_at_mut(n);
+                let (l_start, perm_small) = idx_rest.split_at_mut(n);
+                let prefix_len = match validate_and_pack_rows_in_place(
                     n,
                     &self.mass,
                     self.jacobian.as_slice(),
                     inv_h_gamma,
-                    &self.w_assembled,
-                    &mut self.w_row_norm,
-                    &mut self.residual_span,
-                ) {
-                    return Err(self.record_defect(defect, false));
-                }
-                for (i, &(_, end)) in self.residual_span.iter().enumerate() {
-                    let last = end - 1; // zero rows were rejected above
-                    self.row_end[i] = last.max(i);
-                    self.l_start[i] = n;
-                }
-                if let Err(defect) = safe_lu_in_place(
                     target,
-                    n,
-                    &mut self.pivots,
-                    &mut self.perm_small,
-                    &mut self.row_end,
-                    &mut self.l_start,
-                    &self.w_row_norm,
+                    self.jac_metadata_valid,
+                    &self.j_extent,
+                    &mut self.w_packed,
+                    w_row_norm,
+                    packed_span,
+                    row_end,
+                    l_start,
+                    w_sub,
+                    w_dia,
+                    w_sup,
+                ) {
+                    Ok(p) => p,
+                    Err(defect) => return Err(self.record_defect(defect, false)),
+                };
+                if let Err(defect) = safe_lu_in_place(
+                    target, n, pivots, perm_small, row_end, l_start, w_row_norm, prefix_len,
                 ) {
                     return Err(self.record_defect(defect, false));
                 }
+                for (k, slot) in u_diag.iter_mut().enumerate() {
+                    *slot = target[k * n + k].abs();
+                }
+                let mut id_perm = true;
+                for (k, &orig_row) in perm_small.iter().enumerate() {
+                    perm_packed_span[k] = packed_span[orig_row];
+                    id_perm &= orig_row == k;
+                }
+                self.perm_is_identity = id_perm;
+                self.tridiag_prefix = if id_perm && n >= 3 && prefix_len >= 3 {
+                    prefix_len
+                } else {
+                    0
+                };
             } else {
+                let (pivots, idx_rest) = self.idx_slab.split_at_mut(n);
+                let (row_end, l_start_tail) = idx_rest.split_at_mut(n);
+                let l_start = &mut l_start_tail[..n];
                 for (i, row) in target.chunks_exact(n).enumerate() {
                     let last = row.iter().rposition(|v| *v != 0.0).unwrap_or(0);
-                    self.row_end[i] = last.max(i);
-                    self.l_start[i] = n;
+                    row_end[i] = last.max(i);
+                    l_start[i] = n;
                 }
-                lu_research::zero_skipping(
-                    target,
-                    n,
-                    &mut self.pivots,
-                    &mut self.row_end,
-                    &mut self.l_start,
-                )?;
+                lu_research::zero_skipping(target, n, pivots, row_end, l_start)?;
             }
             if self.safety_mode == MassSafetyMode::SafeDefault && self.step_scale_configured {
                 for k in 0..n {
-                    let u_kk = self.w.as_slice()[k * n + k].abs();
-                    let s_k = self.step_base_scale[k];
+                    let u_kk = self.u_diag()[k];
+                    let s_k = self.step_base_scale()[k];
                     if u_kk > 0.0 && u_kk.is_finite() && s_k > 0.0 && s_k.is_finite() {
                         let (_, eu) = frexp_pos(u_kk);
                         let (_, es) = frexp_pos(s_k);
@@ -1802,7 +2807,7 @@ impl StageLinearSystem for MassDenseLuClient {
                             return Err(self.record_defect(
                                 MassArithmeticDefect {
                                     kind: MassArithmeticDefectKind::StageRhsQuantizationRisk,
-                                    row: Some(self.perm_small[k]),
+                                    row: Some(self.perm_small()[k]),
                                     col: Some(k),
                                     metric: (eu + es) as f64,
                                     threshold: MIN_SAFE_EXP as f64,
@@ -1814,42 +2819,87 @@ impl StageLinearSystem for MassDenseLuClient {
                 }
             }
             self.in_place_factored = true;
+            if self.safety_mode == MassSafetyMode::SafeDefault {
+                self.thresholds_dirty = true;
+            }
         } else if let Some(faer) = self.faer_in_place.as_mut() {
-            if let Err(defect) = faer.assemble_and_factor(
-                n,
-                &self.mass,
-                &self.jacobian,
-                inv_h_gamma,
-                self.safety_mode,
-                &mut self.w_assembled,
-                &mut self.w_row_norm,
-                &mut self.residual_span,
-            ) {
+            let safe = self.safety_mode == MassSafetyMode::SafeDefault;
+            let res = if safe {
+                let (w_row_norm, slab_rest) = self.f64_slab.split_at_mut(n);
+                let u_diag = &mut slab_rest[..n];
+                let (packed_span, perm_packed_span) = self.span_slab.split_at_mut(n);
+                faer.assemble_and_factor(
+                    n,
+                    &self.mass,
+                    &self.jacobian,
+                    inv_h_gamma,
+                    self.safety_mode,
+                    self.jac_metadata_valid,
+                    &self.j_extent,
+                    &mut self.w_packed,
+                    w_row_norm,
+                    packed_span,
+                    perm_packed_span,
+                    u_diag,
+                )
+            } else {
+                faer.assemble_and_factor(
+                    n,
+                    &self.mass,
+                    &self.jacobian,
+                    inv_h_gamma,
+                    self.safety_mode,
+                    self.jac_metadata_valid,
+                    &self.j_extent,
+                    &mut self.w_packed,
+                    &mut [],
+                    &mut [],
+                    &mut [],
+                    &mut [],
+                )
+            };
+            if let Err(defect) = res {
                 return Err(self.record_defect(defect, false));
             }
-            if self.safety_mode == MassSafetyMode::SafeDefault && self.step_scale_configured {
-                for k in 0..n {
-                    let u_kk = faer.lu[(k, k)].abs();
-                    let s_k = self.step_base_scale[k];
-                    if u_kk > 0.0 && u_kk.is_finite() && s_k > 0.0 && s_k.is_finite() {
-                        let (_, eu) = frexp_pos(u_kk);
-                        let (_, es) = frexp_pos(s_k);
-                        if eu + es < MIN_SAFE_EXP {
-                            faer.factored = false;
-                            let orig_row = faer.perm_forward[k];
-                            return Err(self.record_defect(
-                                MassArithmeticDefect {
-                                    kind: MassArithmeticDefectKind::StageRhsQuantizationRisk,
-                                    row: Some(orig_row),
-                                    col: Some(k),
-                                    metric: (eu + es) as f64,
-                                    threshold: MIN_SAFE_EXP as f64,
-                                },
-                                false,
-                            ));
+            if safe {
+                let mut id_perm = true;
+                for (k, &orig_row) in faer.perm_forward.iter().enumerate() {
+                    id_perm &= orig_row == k;
+                }
+                self.perm_is_identity = id_perm;
+                self.update_tridiag_exact_cache();
+                if self.step_scale_configured {
+                    for k in 0..n {
+                        let u_kk = self.u_diag()[k];
+                        let s_k = self.step_base_scale()[k];
+                        if u_kk > 0.0 && u_kk.is_finite() && s_k > 0.0 && s_k.is_finite() {
+                            let (_, eu) = frexp_pos(u_kk);
+                            let (_, es) = frexp_pos(s_k);
+                            if eu + es < MIN_SAFE_EXP {
+                                let orig_row = self
+                                    .faer_in_place
+                                    .as_mut()
+                                    .map(|f| {
+                                        f.factored = false;
+                                        f.perm_forward[k]
+                                    })
+                                    .expect("faer");
+                                self.tridiag_prefix = 0;
+                                return Err(self.record_defect(
+                                    MassArithmeticDefect {
+                                        kind: MassArithmeticDefectKind::StageRhsQuantizationRisk,
+                                        row: Some(orig_row),
+                                        col: Some(k),
+                                        metric: (eu + es) as f64,
+                                        threshold: MIN_SAFE_EXP as f64,
+                                    },
+                                    false,
+                                ));
+                            }
                         }
                     }
                 }
+                self.thresholds_dirty = true;
             }
         }
         Ok(())
@@ -1865,7 +2915,9 @@ impl StageLinearSystem for MassDenseLuClient {
         }
         counters.direct_solve_calls += 1;
         let rhs_bound_valid = self.rhs_bound_valid;
+        let rhs_bq_all_safe_base = self.rhs_bq_all_safe_base;
         self.rhs_bound_valid = false;
+        self.rhs_bq_all_safe_base = false;
 
         let factored = if self.in_place {
             self.in_place_factored
@@ -1876,8 +2928,10 @@ impl StageLinearSystem for MassDenseLuClient {
             return Err(not_factored());
         }
 
-        if let Some((i, &val)) = b.iter().enumerate().find(|(_, v)| !v.is_finite()) {
-            if self.safety_mode == MassSafetyMode::SafeDefault {
+        let safe = self.safety_mode == MassSafetyMode::SafeDefault;
+        if safe {
+            if !copy_and_check_finite_simd(&mut self.f64_slab[9 * n..10 * n], b) {
+                let (i, val) = find_first_nonfinite(b).expect("nonfinite entry guaranteed by SIMD");
                 return Err(self.record_defect(
                     MassArithmeticDefect {
                         kind: MassArithmeticDefectKind::RhsNonFinite,
@@ -1889,61 +2943,39 @@ impl StageLinearSystem for MassDenseLuClient {
                     true,
                 ));
             }
+        } else if !slice_all_finite_simd(b) {
             return Err(CoreError::NonFinite("LU RHS contains NaN/Inf".into()));
-        }
-
-        let safe = self.safety_mode == MassSafetyMode::SafeDefault;
-        if safe {
-            self.rhs_saved.copy_from_slice(b);
         }
 
         if self.in_place {
             lu_research::solve(
                 self.w.as_slice(),
                 n,
-                &self.pivots,
-                &self.row_end,
-                &self.l_start,
+                self.pivots(),
+                self.row_end(),
+                self.l_start(),
                 b,
             );
-            if let Some((i, &val)) = b.iter().enumerate().find(|(_, v)| !v.is_finite()) {
-                if safe {
-                    return Err(self.record_defect(
-                        MassArithmeticDefect {
-                            kind: MassArithmeticDefectKind::SolveNonFinite,
-                            row: Some(i),
-                            col: Some(i),
-                            metric: val,
-                            threshold: f64::MAX,
-                        },
-                        false,
-                    ));
-                }
+            if !safe && !slice_all_finite_simd(b) {
                 return Err(CoreError::LinearSolve("LU produced NaN/Inf".into()));
             }
         } else {
             let Some(faer) = self.faer_in_place.as_mut() else {
                 return Err(not_factored());
             };
-            if let Err(err) = faer.solve_in_place(n, b) {
-                if safe {
-                    self.last_defect = Some(MassArithmeticDefect {
-                        kind: MassArithmeticDefectKind::SolveNonFinite,
-                        row: None,
-                        col: None,
-                        metric: f64::INFINITY,
-                        threshold: f64::MAX,
-                    });
-                }
-                return Err(err);
-            }
+            faer.solve_in_place(n, b, !safe)?;
         }
 
         if !safe {
             return Ok(());
         }
 
-        if let Err((defect, invalidate)) = self.check_post_solve_safety(b, rhs_bound_valid) {
+        if self.thresholds_dirty {
+            self.refresh_safe_thresholds();
+        }
+        if let Err((defect, invalidate)) =
+            self.check_post_solve_safety_with_base(b, rhs_bound_valid, rhs_bq_all_safe_base)
+        {
             if invalidate {
                 self.invalidate_factors();
             }
@@ -1965,146 +2997,730 @@ impl StageLinearSystem for MassDenseLuClient {
         } else {
             0.0
         };
-        if atol_vector.len() == self.n {
-            for (slot, (&ai, &yi)) in self
-                .step_base_scale
+        let n = self.n;
+        if atol_vector.len() == n {
+            for (slot, (&ai, &yi)) in self.f64_slab[4 * n..5 * n]
                 .iter_mut()
                 .zip(atol_vector.iter().zip(y.iter()))
             {
                 *slot = ai + self.step_rtol * yi.abs();
             }
         } else {
-            for (slot, &yi) in self.step_base_scale.iter_mut().zip(y.iter()) {
+            for (slot, &yi) in self.f64_slab[4 * n..5 * n].iter_mut().zip(y.iter()) {
                 *slot = atol + self.step_rtol * yi.abs();
             }
         }
         self.step_scale_configured = true;
+        self.thresholds_dirty = true;
     }
 
     fn set_auxiliary_rhs_scale(&mut self, scale: f64) {
-        self.aux_rhs_scale = if scale.is_finite() && scale > 0.0 {
+        let next = if scale.is_finite() && scale > 0.0 {
             scale
         } else {
             1.0
         };
-    }
-
-    fn observe_stage_rhs_assembly(&mut self, rhs_abs_bound_quarter: &[f64]) {
-        if self.safety_mode != MassSafetyMode::SafeDefault || rhs_abs_bound_quarter.len() != self.n
-        {
-            self.rhs_bound_valid = false;
+        if next.to_bits() == self.aux_rhs_scale.to_bits() {
             return;
         }
-        self.rhs_abs_bound_quarter
-            .copy_from_slice(rhs_abs_bound_quarter);
+        self.aux_rhs_scale = next;
+        // Unit thresholds remain valid across single auxiliary dense solves (`aux != 1.0`).
+        self.rhs_bq_all_safe_base = false;
+    }
+
+    #[allow(clippy::manual_range_contains)]
+    fn observe_stage_rhs_assembly(&mut self, rhs_abs_bound_quarter: &[f64]) {
+        let n = self.n;
+        if self.safety_mode != MassSafetyMode::SafeDefault || rhs_abs_bound_quarter.len() != n {
+            self.rhs_bound_valid = false;
+            self.rhs_bq_all_safe_base = false;
+            return;
+        }
+        if self.thresholds_dirty {
+            self.refresh_safe_thresholds();
+        }
+        if self.perm_is_identity && self.step_scale_configured {
+            let max_safe_bq = &self.f64_slab[3 * n..4 * n];
+            let mut all_ok = true;
+            if self.aux_rhs_scale == 1.0 {
+                for (&bq, &lim) in rhs_abs_bound_quarter.iter().zip(max_safe_bq.iter()) {
+                    all_ok &= (bq == 0.0) | ((bq >= MIN_BQ_NORMAL) & (bq <= lim));
+                }
+            } else {
+                let aux_half = 0.5 * self.aux_rhs_scale;
+                for (&bq, &lim_u) in rhs_abs_bound_quarter.iter().zip(max_safe_bq.iter()) {
+                    let lim = lim_u * aux_half;
+                    all_ok &= (bq == 0.0)
+                        | ((lim_u > 0.0)
+                            & (lim >= MIN_BQ_NORMAL)
+                            & (lim <= f64::MAX)
+                            & (bq >= MIN_BQ_NORMAL)
+                            & (bq <= lim));
+                }
+            }
+            if all_ok {
+                // Every row's RHS bound is already proven safe against `u_kk * (base * aux)`;
+                // monotonic WRMS `eff >= base * aux` guarantees `StageRhsCancellationLoss`
+                // cannot fire for any finite solution `b`, so skip the `n`-element copy.
+                self.rhs_bq_all_safe_base = true;
+            } else {
+                self.f64_slab[5 * n..6 * n].copy_from_slice(rhs_abs_bound_quarter);
+                self.rhs_bq_all_safe_base = false;
+            }
+        } else {
+            self.f64_slab[5 * n..6 * n].copy_from_slice(rhs_abs_bound_quarter);
+            self.rhs_bq_all_safe_base = false;
+        }
         self.rhs_bound_valid = true;
     }
 }
 
 impl MassDenseLuClient {
+    #[allow(dead_code)]
     fn check_post_solve_safety(
         &self,
         b: &[f64],
         rhs_bound_valid: bool,
     ) -> Result<(), (MassArithmeticDefect, bool)> {
+        self.check_post_solve_safety_with_base(b, rhs_bound_valid, false)
+    }
+
+    #[allow(clippy::manual_range_contains)]
+    fn check_post_solve_safety_with_base(
+        &self,
+        b: &[f64],
+        rhs_bound_valid: bool,
+        rhs_bq_all_safe_base: bool,
+    ) -> Result<(), (MassArithmeticDefect, bool)> {
         let n = self.n;
         let eta_tol = RESIDUAL_TOL_FACTOR * ((n + 1) as f64) * U_MACH;
         let fast_eta_tol = 0.5 * eta_tol;
         let check_cancel = self.step_scale_configured;
-        let w_assembled = self.w_assembled.as_slice();
-        let residual_span = self.residual_span.as_slice();
-        let rhs_saved = self.rhs_saved.as_slice();
-        let step_base = self.step_base_scale.as_slice();
-        let rhs_bq = self.rhs_abs_bound_quarter.as_slice();
-        let aux = self.aux_rhs_scale;
-        let rtol = self.step_rtol;
-        let mut cached_x_max: Option<f64> = None;
+        let w_packed = self.w_packed.as_slice();
+        let perm_packed_span = self.perm_packed_span();
+        let rhs_saved = self.rhs_saved();
+        let rhs_bq = self.rhs_abs_bound_quarter();
+        let max_safe_den = self.max_safe_den();
+        let max_safe_bq = self.max_safe_bq();
 
-        let (perm, w_small, faer) = if self.in_place {
-            (self.perm_small.as_slice(), Some(self.w.as_slice()), None)
+        // Fast path 1: verified exact tridiagonal leading prefix `0..tp` (`tp >= 3`,
+        // `perm_is_identity`, recomputed from exact `W` on every `factor()`), plus exact
+        // `w_packed` tail rows `tp..n` (e.g. bordered PDE-DAE constraint rows).
+        // Straight-line branchless AVX2 loop over interior rows `1..interior_end`.
+        // Soundness for folded `SolveNonFinite`: nonsingular `W` has >=1 nonzero entry
+        // in every column `j`, so any non-finite `b[j]` makes `den` NaN/+Inf on that
+        // row, forcing `den <= lim` false and `zero_i` false -> `all_ok == false` ->
+        // cold scan checks `slice_all_finite_simd(b)` first and returns `SolveNonFinite`.
+        let tp = self.tridiag_prefix;
+        let aux_is_unit = self.aux_rhs_scale == 1.0;
+        let effective_rhs_bound_valid = rhs_bound_valid && !rhs_bq_all_safe_base;
+        if tp >= 3 && check_cancel {
+            let w_sub = &self.f64_slab[6 * n..7 * n];
+            let w_dia = &self.f64_slab[7 * n..8 * n];
+            let w_sup = &self.f64_slab[8 * n..9 * n];
+            let need_bq = effective_rhs_bound_valid;
+
+            if aux_is_unit && !need_bq {
+                let p0_1 = w_dia[0] * b[0];
+                let p0_2 = w_sup[0] * b[1];
+                let sum0 = p0_1 + p0_2;
+                let den0 = rhs_saved[0].abs() + (p0_1.abs() + p0_2.abs());
+                let mut all_ok = (den0 >= MIN_SAFE_SCALE)
+                    & (den0 <= max_safe_den[0])
+                    & ((rhs_saved[0] - sum0).abs() <= fast_eta_tol * den0);
+
+                let interior_end = tp.min(n - 1);
+                let m = interior_end - 1;
+                let b_prev = &b[..m];
+                let b_curr = &b[1..interior_end];
+                let b_next = &b[2..interior_end + 1];
+                let ws = &w_sub[1..interior_end];
+                let wd = &w_dia[1..interior_end];
+                let wu = &w_sup[1..interior_end];
+                let rs = &rhs_saved[1..interior_end];
+                let msd = &max_safe_den[1..interior_end];
+                for i in 0..m {
+                    let p0 = ws[i] * b_prev[i];
+                    let p1 = wd[i] * b_curr[i];
+                    let p2 = wu[i] * b_next[i];
+                    let sum = (p0 + p1) + p2;
+                    let den = rs[i].abs() + ((p0.abs() + p1.abs()) + p2.abs());
+                    all_ok &= (den >= MIN_SAFE_SCALE)
+                        & (den <= msd[i])
+                        & ((rs[i] - sum).abs() <= fast_eta_tol * den);
+                }
+
+                if tp == n {
+                    let last = n - 1;
+                    let pn_0 = w_sub[last] * b[last - 1];
+                    let pn_1 = w_dia[last] * b[last];
+                    let sumn = pn_0 + pn_1;
+                    let denn = rhs_saved[last].abs() + (pn_0.abs() + pn_1.abs());
+                    all_ok &= (denn >= MIN_SAFE_SCALE)
+                        & (denn <= max_safe_den[last])
+                        & ((rhs_saved[last] - sumn).abs() <= fast_eta_tol * denn);
+                } else {
+                    for k in tp..n {
+                        let (pack_off, start, end) = perm_packed_span[k];
+                        let w_row = &w_packed[pack_off..pack_off + (end - start)];
+                        let bi = rhs_saved[k];
+                        let (sum, abs_sum) = dot_and_abs_sum_fast4(w_row, &b[start..end]);
+                        let den_comp = bi.abs() + abs_sum;
+                        all_ok &= (den_comp >= MIN_SAFE_SCALE)
+                            & (den_comp <= max_safe_den[k])
+                            & ((bi - sum).abs() <= fast_eta_tol * den_comp);
+                    }
+                }
+
+                if all_ok {
+                    return Ok(());
+                }
+                return self.check_post_solve_slow_scan(
+                    b,
+                    effective_rhs_bound_valid,
+                    eta_tol,
+                    fast_eta_tol,
+                );
+            }
+
+            // Auxiliary (`aux != 1.0`) or unverified-bq fast path staying inside `tridiag_prefix`:
+            // multiplies unit threshold by `0.5 * aux` (2^52-ULP safety margin against 1-ULP associative rounding).
+            let aux_half = if aux_is_unit {
+                1.0
+            } else {
+                0.5 * self.aux_rhs_scale
+            };
+            let den_lim = |u_lim: f64| -> f64 {
+                if aux_is_unit {
+                    u_lim
+                } else {
+                    let s = u_lim * aux_half;
+                    if u_lim > 0.0 && s >= MIN_SAFE_SCALE && s.is_finite() {
+                        s
+                    } else {
+                        -1.0
+                    }
+                }
+            };
+            let bq_lim = |u_lim: f64| -> f64 {
+                if aux_is_unit {
+                    u_lim
+                } else {
+                    let s = u_lim * aux_half;
+                    if u_lim > 0.0 && s >= MIN_BQ_NORMAL && s.is_finite() {
+                        s
+                    } else {
+                        -1.0
+                    }
+                }
+            };
+
+            let p0_1 = w_dia[0] * b[0];
+            let p0_2 = w_sup[0] * b[1];
+            let sum0 = p0_1 + p0_2;
+            let den0 = rhs_saved[0].abs() + (p0_1.abs() + p0_2.abs());
+            let mut all_ok = (den0 >= MIN_SAFE_SCALE)
+                & (den0 <= den_lim(max_safe_den[0]))
+                & ((rhs_saved[0] - sum0).abs() <= fast_eta_tol * den0);
+            if need_bq {
+                let bq0 = rhs_bq[0];
+                all_ok &= (bq0 == 0.0) | ((bq0 >= MIN_BQ_NORMAL) & (bq0 <= bq_lim(max_safe_bq[0])));
+            }
+
+            let interior_end = tp.min(n - 1);
+            let m = interior_end - 1;
+            let b_prev = &b[..m];
+            let b_curr = &b[1..interior_end];
+            let b_next = &b[2..interior_end + 1];
+            let ws = &w_sub[1..interior_end];
+            let wd = &w_dia[1..interior_end];
+            let wu = &w_sup[1..interior_end];
+            let rs = &rhs_saved[1..interior_end];
+            let msd = &max_safe_den[1..interior_end];
+            let msb = &max_safe_bq[1..interior_end];
+            let rbq = &rhs_bq[1..interior_end];
+            for i in 0..m {
+                let p0 = ws[i] * b_prev[i];
+                let p1 = wd[i] * b_curr[i];
+                let p2 = wu[i] * b_next[i];
+                let sum = (p0 + p1) + p2;
+                let den = rs[i].abs() + ((p0.abs() + p1.abs()) + p2.abs());
+                all_ok &= (den >= MIN_SAFE_SCALE)
+                    & (den <= den_lim(msd[i]))
+                    & ((rs[i] - sum).abs() <= fast_eta_tol * den);
+                if need_bq {
+                    let bqi = rbq[i];
+                    all_ok &= (bqi == 0.0) | ((bqi >= MIN_BQ_NORMAL) & (bqi <= bq_lim(msb[i])));
+                }
+            }
+
+            if tp == n {
+                let last = n - 1;
+                let pn_0 = w_sub[last] * b[last - 1];
+                let pn_1 = w_dia[last] * b[last];
+                let sumn = pn_0 + pn_1;
+                let denn = rhs_saved[last].abs() + (pn_0.abs() + pn_1.abs());
+                all_ok &= (denn >= MIN_SAFE_SCALE)
+                    & (denn <= den_lim(max_safe_den[last]))
+                    & ((rhs_saved[last] - sumn).abs() <= fast_eta_tol * denn);
+                if need_bq {
+                    let bqn = rhs_bq[last];
+                    all_ok &= (bqn == 0.0)
+                        | ((bqn >= MIN_BQ_NORMAL) & (bqn <= bq_lim(max_safe_bq[last])));
+                }
+            } else {
+                for k in tp..n {
+                    let (pack_off, start, end) = perm_packed_span[k];
+                    let w_row = &w_packed[pack_off..pack_off + (end - start)];
+                    let bi = rhs_saved[k];
+                    let (sum, abs_sum) = dot_and_abs_sum_fast4(w_row, &b[start..end]);
+                    let den_comp = bi.abs() + abs_sum;
+                    all_ok &= (den_comp >= MIN_SAFE_SCALE)
+                        & (den_comp <= den_lim(max_safe_den[k]))
+                        & ((bi - sum).abs() <= fast_eta_tol * den_comp);
+                    if need_bq {
+                        let bqk = rhs_bq[k];
+                        all_ok &= (bqk == 0.0)
+                            | ((bqk >= MIN_BQ_NORMAL) & (bqk <= bq_lim(max_safe_bq[k])));
+                    }
+                }
+            }
+
+            if all_ok {
+                return Ok(());
+            }
+            return self.check_post_solve_slow_scan(
+                b,
+                effective_rhs_bound_valid,
+                eta_tol,
+                fast_eta_tol,
+            );
+        }
+
+        // Fast path 1b: verified exact tridiagonal prefix for direct calls (`!check_cancel`).
+        if tp >= 3 && !check_cancel {
+            const SAFE_FINITE_CAP: f64 = f64::MAX * 0.25;
+            let w_sub = &self.f64_slab[6 * n..7 * n];
+            let w_dia = &self.f64_slab[7 * n..8 * n];
+            let w_sup = &self.f64_slab[8 * n..9 * n];
+
+            let p0_1 = w_dia[0] * b[0];
+            let p0_2 = w_sup[0] * b[1];
+            let sum0 = p0_1 + p0_2;
+            let den0 = rhs_saved[0].abs() + (p0_1.abs() + p0_2.abs());
+            let mut all_ok = (den0 >= MIN_SAFE_SCALE)
+                & (den0 <= SAFE_FINITE_CAP)
+                & ((rhs_saved[0] - sum0).abs() <= fast_eta_tol * den0);
+
+            let interior_end = tp.min(n - 1);
+            let m = interior_end - 1;
+            let b_prev = &b[..m];
+            let b_curr = &b[1..interior_end];
+            let b_next = &b[2..interior_end + 1];
+            let ws = &w_sub[1..interior_end];
+            let wd = &w_dia[1..interior_end];
+            let wu = &w_sup[1..interior_end];
+            let rs = &rhs_saved[1..interior_end];
+            for i in 0..m {
+                let p0 = ws[i] * b_prev[i];
+                let p1 = wd[i] * b_curr[i];
+                let p2 = wu[i] * b_next[i];
+                let sum = (p0 + p1) + p2;
+                let den = rs[i].abs() + ((p0.abs() + p1.abs()) + p2.abs());
+                all_ok &= (den >= MIN_SAFE_SCALE)
+                    & (den <= SAFE_FINITE_CAP)
+                    & ((rs[i] - sum).abs() <= fast_eta_tol * den);
+            }
+
+            if tp == n {
+                let last = n - 1;
+                let pn_0 = w_sub[last] * b[last - 1];
+                let pn_1 = w_dia[last] * b[last];
+                let sumn = pn_0 + pn_1;
+                let denn = rhs_saved[last].abs() + (pn_0.abs() + pn_1.abs());
+                all_ok &= (denn >= MIN_SAFE_SCALE)
+                    & (denn <= SAFE_FINITE_CAP)
+                    & ((rhs_saved[last] - sumn).abs() <= fast_eta_tol * denn);
+            } else {
+                for k in tp..n {
+                    let (pack_off, start, end) = perm_packed_span[k];
+                    let w_row = &w_packed[pack_off..pack_off + (end - start)];
+                    let bi = rhs_saved[k];
+                    let (sum, abs_sum) = dot_and_abs_sum_fast4(w_row, &b[start..end]);
+                    let den_comp = bi.abs() + abs_sum;
+                    all_ok &= (den_comp >= MIN_SAFE_SCALE)
+                        & (den_comp <= SAFE_FINITE_CAP)
+                        & ((bi - sum).abs() <= fast_eta_tol * den_comp);
+                }
+            }
+
+            if all_ok {
+                return Ok(());
+            }
+            return self.check_post_solve_slow_scan(
+                b,
+                effective_rhs_bound_valid,
+                eta_tol,
+                fast_eta_tol,
+            );
+        }
+
+        // Fast path 2: general identity-permutation support (`tp < 3`, unit scale).
+        if self.perm_is_identity && check_cancel && aux_is_unit {
+            if !effective_rhs_bound_valid {
+                for k in 0..n {
+                    let (pack_off, start, end) = perm_packed_span[k];
+                    let w_row = &w_packed[pack_off..pack_off + (end - start)];
+                    let bi = rhs_saved[k];
+                    let (sum, abs_sum) = dot_and_abs_sum_fast4(w_row, &b[start..end]);
+                    let den_comp = bi.abs() + abs_sum;
+                    let fast_ok = (den_comp >= MIN_SAFE_SCALE)
+                        & (den_comp <= max_safe_den[k])
+                        & ((bi - sum).abs() <= fast_eta_tol * den_comp);
+                    if !fast_ok {
+                        return self.check_post_solve_slow_scan(b, false, eta_tol, fast_eta_tol);
+                    }
+                }
+            } else {
+                for k in 0..n {
+                    let (pack_off, start, end) = perm_packed_span[k];
+                    let w_row = &w_packed[pack_off..pack_off + (end - start)];
+                    let bi = rhs_saved[k];
+                    let (sum, abs_sum) = dot_and_abs_sum_fast4(w_row, &b[start..end]);
+                    let den_comp = bi.abs() + abs_sum;
+                    let bq = rhs_bq[k];
+                    let fast_ok = (den_comp >= MIN_SAFE_SCALE)
+                        & (den_comp <= max_safe_den[k])
+                        & ((bi - sum).abs() <= fast_eta_tol * den_comp)
+                        & ((bq == 0.0) | ((bq >= MIN_BQ_NORMAL) & (bq <= max_safe_bq[k])));
+                    if !fast_ok {
+                        return self.check_post_solve_slow_scan(b, true, eta_tol, fast_eta_tol);
+                    }
+                }
+            }
+            return Ok(());
+        }
+
+        // Fast path 3: pivoted permutation, `!aux_is_unit`, or direct `!check_cancel` call.
+        const SAFE_FINITE_CAP: f64 = f64::MAX * 0.25;
+        let perm = if self.in_place {
+            self.perm_small()
         } else {
-            let f = self.faer_in_place.as_ref().expect("faer");
-            (f.perm_forward.as_slice(), None, Some(f))
+            self.faer_in_place
+                .as_ref()
+                .expect("faer")
+                .perm_forward
+                .as_slice()
         };
 
         for k in 0..n {
             let orig_row = perm[k];
-            let u_kk = if let Some(w_s) = w_small {
-                w_s[k * n + k].abs()
+            let (pack_off, start, end) = perm_packed_span[k];
+            let w_row = &w_packed[pack_off..pack_off + (end - start)];
+            let bi = rhs_saved[orig_row];
+            let (sum, abs_sum) = dot_and_abs_sum_fast4(w_row, &b[start..end]);
+            let den_comp = bi.abs() + abs_sum;
+            let fast_ok = if check_cancel {
+                if aux_is_unit {
+                    let bq_ok = !effective_rhs_bound_valid || {
+                        let bq = rhs_bq[orig_row];
+                        (bq == 0.0) | ((bq >= MIN_BQ_NORMAL) & (bq <= max_safe_bq[k]))
+                    };
+                    (den_comp >= MIN_SAFE_SCALE)
+                        & (den_comp <= max_safe_den[k])
+                        & ((bi - sum).abs() <= fast_eta_tol * den_comp)
+                        & bq_ok
+                } else {
+                    false
+                }
             } else {
-                faer.expect("faer").lu[(k, k)].abs()
+                (den_comp >= MIN_SAFE_SCALE)
+                    & (den_comp <= SAFE_FINITE_CAP)
+                    & ((bi - sum).abs() <= fast_eta_tol * den_comp)
             };
-            let (start, end) = residual_span[orig_row];
-            let w_row = &w_assembled[orig_row * n + start..orig_row * n + end];
-            let (eta_opt, den) = row_componentwise_residual_fast(
-                w_row,
-                &b[start..end],
-                rhs_saved[orig_row],
-                fast_eta_tol,
-            );
-            if let Some(eta) = eta_opt {
-                // A singleton algebraic equation has a direct solution. Near a
-                // zero boundary a tiny absolute LU error can have unit relative
-                // residual. Require BOTH the old normwise gate and a local
-                // forward check. Never use this exception on coupled equations.
-                let fails = !eta.is_finite() || eta > eta_tol;
-                let checked_boundary = fails
-                    && eta.is_finite()
-                    && check_cancel
-                    && start == orig_row
-                    && end == start + 1
-                    && matches!(&self.mass, MassStore::Diagonal(d) if d[orig_row] == 0.0)
-                    && self.singleton_accurate(orig_row, w_row[0], b, eta_tol, &mut cached_x_max);
-                if fails && !checked_boundary {
-                    return Err((
-                        MassArithmeticDefect {
-                            kind: MassArithmeticDefectKind::ComponentwiseResidualExceeded,
-                            row: Some(orig_row),
-                            col: Some(k),
-                            metric: eta,
-                            threshold: eta_tol,
-                        },
-                        true,
-                    ));
-                }
-            }
-            if check_cancel {
-                let s1 = step_base[k] * aux;
-                let s2 = rtol * b[k].abs();
-                let eff = s1.max(s2);
-                let rhs_prod = u_kk * eff;
-                let rhs_prod_ok = s1.is_finite()
-                    && s2.is_finite()
-                    && eff >= NORMAL_FAST_FLOOR
-                    && rhs_prod >= NORMAL_FAST_FLOOR
-                    && rhs_prod.is_finite();
-                let within_ok = matches!(
-                    den,
-                    RowDenom::Normal(d)
-                        if normal_cancellation_passes(d, 4.0 * U_MACH, rhs_prod, rhs_prod_ok)
+            if !fast_ok {
+                return self.check_post_solve_slow_scan(
+                    b,
+                    effective_rhs_bound_valid,
+                    eta_tol,
+                    fast_eta_tol,
                 );
-                let rhs_ok = !rhs_bound_valid
-                    || normal_cancellation_passes(
-                        rhs_bq[orig_row],
-                        16.0 * U_MACH,
-                        rhs_prod,
-                        rhs_prod_ok,
-                    );
-                if !(within_ok && rhs_ok) {
-                    self.check_cancellation_slow(
-                        orig_row,
-                        k,
-                        u_kk,
-                        b[k].abs(),
-                        den,
-                        within_ok,
-                        rhs_bound_valid && !rhs_ok,
-                        rhs_bq[orig_row],
-                    )?;
-                }
             }
         }
         Ok(())
+    }
+
+    #[cold]
+    #[inline(never)]
+    #[allow(clippy::manual_range_contains)]
+    fn check_post_solve_slow_scan(
+        &self,
+        b: &[f64],
+        rhs_bound_valid: bool,
+        eta_tol: f64,
+        fast_eta_tol: f64,
+    ) -> Result<(), (MassArithmeticDefect, bool)> {
+        // Check `SolveNonFinite` FIRST so a non-finite entry anywhere in `b` always
+        // takes priority over an earlier row's finite residual/cancellation failure.
+        if !slice_all_finite_simd(b) {
+            let (i, val) = find_first_nonfinite(b).expect("nonfinite entry guaranteed by SIMD");
+            return Err((
+                MassArithmeticDefect {
+                    kind: MassArithmeticDefectKind::SolveNonFinite,
+                    row: Some(i),
+                    col: Some(i),
+                    metric: val,
+                    threshold: f64::MAX,
+                },
+                false,
+            ));
+        }
+        let n = self.n;
+        let w_packed = self.w_packed.as_slice();
+        let perm_packed_span = self.perm_packed_span();
+        let rhs_saved = self.rhs_saved();
+        let perm = if self.in_place {
+            self.perm_small()
+        } else {
+            self.faer_in_place
+                .as_ref()
+                .expect("faer")
+                .perm_forward
+                .as_slice()
+        };
+        let max_safe_den = self.max_safe_den();
+        let max_safe_bq = self.max_safe_bq();
+        let rhs_bq = self.rhs_abs_bound_quarter();
+        let check_cancel = self.step_scale_configured;
+        let aux_is_unit = self.aux_rhs_scale == 1.0;
+        const SAFE_FINITE_CAP: f64 = f64::MAX * 0.25;
+        let mut cached_x_max: Option<f64> = None;
+        for k in 0..n {
+            let orig_row = if self.perm_is_identity { k } else { perm[k] };
+            let (pack_off, start, end) = perm_packed_span[k];
+            let w_row = &w_packed[pack_off..pack_off + (end - start)];
+            let bi = rhs_saved[orig_row];
+            let fast_ok = if !check_cancel {
+                let (sum, abs_sum) = dot_and_abs_sum_fast4(w_row, &b[start..end]);
+                let den_comp = bi.abs() + abs_sum;
+                (den_comp >= MIN_SAFE_SCALE)
+                    & (den_comp <= SAFE_FINITE_CAP)
+                    & ((bi - sum).abs() <= fast_eta_tol * den_comp)
+            } else if aux_is_unit {
+                let (sum, abs_sum) = dot_and_abs_sum_fast4(w_row, &b[start..end]);
+                let den_comp = bi.abs() + abs_sum;
+                let bq_ok = !rhs_bound_valid || {
+                    let bq = rhs_bq[orig_row];
+                    (bq == 0.0) | ((bq >= MIN_BQ_NORMAL) & (bq <= max_safe_bq[k]))
+                };
+                (den_comp >= MIN_SAFE_SCALE)
+                    & (den_comp <= max_safe_den[k])
+                    & ((bi - sum).abs() <= fast_eta_tol * den_comp)
+                    & bq_ok
+            } else {
+                false
+            };
+            if fast_ok {
+                continue;
+            }
+            self.check_row_slow(
+                orig_row,
+                k,
+                w_row,
+                start,
+                end,
+                b,
+                bi,
+                rhs_bound_valid,
+                eta_tol,
+                fast_eta_tol,
+                &mut cached_x_max,
+            )?;
+        }
+        Ok(())
+    }
+
+    #[cold]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    fn check_row_slow(
+        &self,
+        orig_row: usize,
+        k: usize,
+        w_row: &[f64],
+        start: usize,
+        end: usize,
+        b: &[f64],
+        bi: f64,
+        rhs_bound_valid: bool,
+        eta_tol: f64,
+        fast_eta_tol: f64,
+        cached_x_max: &mut Option<f64>,
+    ) -> Result<(), (MassArithmeticDefect, bool)> {
+        let u_kk = self.u_diag()[k];
+        let check_cancel = self.step_scale_configured;
+        let (eta_opt, den) =
+            row_componentwise_residual_fast(w_row, &b[start..end], bi, fast_eta_tol);
+        if let Some(eta) = eta_opt {
+            let fails = !eta.is_finite() || eta > eta_tol;
+            let checked_boundary = fails
+                && eta.is_finite()
+                && check_cancel
+                && start == orig_row
+                && end == start + 1
+                && matches!(&self.mass, MassStore::Diagonal(d) if d[orig_row] == 0.0)
+                && self.singleton_accurate(orig_row, w_row[0], b, eta_tol, cached_x_max);
+            let checked_coupled = fails
+                && !checked_boundary
+                && eta.is_finite()
+                && check_cancel
+                && end - start >= 2
+                && matches!(&self.mass, MassStore::Dense(_))
+                && self.coupled_schur_residual_accurate(
+                    orig_row,
+                    k,
+                    w_row,
+                    &b[start..end],
+                    b,
+                    u_kk,
+                    eta_tol,
+                );
+            if fails && !checked_boundary && !checked_coupled {
+                return Err((
+                    MassArithmeticDefect {
+                        kind: MassArithmeticDefectKind::ComponentwiseResidualExceeded,
+                        row: Some(orig_row),
+                        col: Some(k),
+                        metric: eta,
+                        threshold: eta_tol,
+                    },
+                    true,
+                ));
+            }
+        }
+        if check_cancel {
+            let s1 = self.step_base_scale()[k] * self.aux_rhs_scale;
+            let s2 = self.step_rtol * b[k].abs();
+            let eff = if s2 > s1 { s2 } else { s1 };
+            let rhs_prod = u_kk * eff;
+            let rhs_prod_ok = s1.is_finite()
+                && s2.is_finite()
+                && eff >= NORMAL_FAST_FLOOR
+                && rhs_prod >= NORMAL_FAST_FLOOR
+                && rhs_prod.is_finite();
+            let within_ok = matches!(
+                den,
+                RowDenom::Normal(d)
+                    if normal_cancellation_passes(d, 4.0 * U_MACH, rhs_prod, rhs_prod_ok)
+            );
+            let bq = self.rhs_abs_bound_quarter()[orig_row];
+            let rhs_ok = !rhs_bound_valid
+                || normal_cancellation_passes(bq, 16.0 * U_MACH, rhs_prod, rhs_prod_ok);
+            if !(within_ok && rhs_ok) {
+                self.check_cancellation_slow(
+                    orig_row,
+                    k,
+                    u_kk,
+                    b[k].abs(),
+                    den,
+                    within_ok,
+                    rhs_bound_valid && !rhs_ok,
+                    bq,
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Cold-path Higham Theorem 9.4 + local WRMS forward-uncertainty certificate for
+    /// non-diagonal coupled singular-mass DAE blocks (e.g. transistor amplifier capacitor
+    /// blocks `[-C, C; C, -C]`) where partial pivoting introduces benign Schur fill so
+    /// `(P^T |L| |U| |x|)_i` exceeds `(|W| |x|)_i` by a moderate factor while the solve
+    /// remains strictly backward-stable in `(L, U)` and well within local WRMS tolerance.
+    ///
+    /// Rejects any genuine LU breakdown (`ORC-7`, `Split`, `Tiny`, corrupted `x`, or
+    /// catastrophic Schur cancellation) because BOTH:
+    /// 1. `|b_i - (W x)_i| <= eta_tol * (|b_i| + (|L|_{k,:} |U| |x|))` (Higham Thm 9.4), AND
+    /// 2. `|b_i - (W x)_i| / |U_{kk}| <= CANCELLATION_TOL * eff_scale_k` AND
+    ///    `u_mach * den_lu / |U_{kk}| <= CANCELLATION_TOL * eff_scale_k`
+    ///    must hold simultaneously.
+    #[cold]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    fn coupled_schur_residual_accurate(
+        &self,
+        orig_row: usize,
+        k: usize,
+        w_row: &[f64],
+        x_span: &[f64],
+        x: &[f64],
+        u_kk: f64,
+        eta_tol: f64,
+    ) -> bool {
+        if !(u_kk > 0.0 && u_kk.is_finite()) {
+            return false;
+        }
+        let bi = self.rhs_saved()[orig_row];
+        let mut sum = 0.0_f64;
+        for (&w_ij, &x_j) in w_row.iter().zip(x_span.iter()) {
+            sum += w_ij * x_j;
+        }
+        if !sum.is_finite() {
+            return false;
+        }
+        let res_abs = (bi - sum).abs();
+        if !res_abs.is_finite() {
+            return false;
+        }
+        let n = self.n;
+        let mut lu_abs_x = 0.0_f64;
+        if self.in_place {
+            let w_s = self.w.as_slice();
+            let row_end = self.row_end();
+            let l_start = self.l_start();
+            for j in k..=row_end[k] {
+                lu_abs_x += w_s[k * n + j].abs() * x[j].abs();
+            }
+            for m in l_start[k]..k {
+                let l_km = w_s[k * n + m].abs();
+                if l_km != 0.0 {
+                    let mut u_row = 0.0_f64;
+                    for j in m..=row_end[m] {
+                        u_row += w_s[m * n + j].abs() * x[j].abs();
+                    }
+                    lu_abs_x += l_km * u_row;
+                }
+            }
+        } else {
+            let lu = &self.faer_in_place.as_ref().expect("faer").lu;
+            for j in k..n {
+                lu_abs_x += lu[(k, j)].abs() * x[j].abs();
+            }
+            for m in 0..k {
+                let l_km = lu[(k, m)].abs();
+                if l_km != 0.0 {
+                    let mut u_row = 0.0_f64;
+                    for j in m..n {
+                        u_row += lu[(m, j)].abs() * x[j].abs();
+                    }
+                    lu_abs_x += l_km * u_row;
+                }
+            }
+        }
+        let den_lu = bi.abs() + lu_abs_x;
+        if !(den_lu.is_finite() && den_lu >= MIN_SAFE_SCALE && res_abs <= eta_tol * den_lu) {
+            return false;
+        }
+        let (eff_m, eff_e) = self.effective_scale_frexp(k, x[k].abs());
+        let (dlm, dle) = frexp_pos(den_lu);
+        if cancellation_exceeds(dlm, dle, u_kk, eff_m, eff_e, CANCELLATION_TOL).is_some() {
+            return false;
+        }
+        if res_abs == 0.0 {
+            return true;
+        }
+        let (rm, re) = frexp_pos(res_abs);
+        cancellation_exceeds(rm, re + 53, u_kk, eff_m, eff_e, CANCELLATION_TOL).is_none()
     }
 
     #[cold]
@@ -2181,9 +3797,9 @@ impl MassDenseLuClient {
         tol: f64,
         cached_x_max: &mut Option<f64>,
     ) -> bool {
-        let rhs = self.rhs_saved[i];
+        let rhs = self.rhs_saved()[i];
         let direct = rhs / w;
-        let scale = self.step_base_scale[i] * self.aux_rhs_scale;
+        let scale = self.step_base_scale()[i] * self.aux_rhs_scale;
         let bound = tol * scale;
         if !(bound.is_normal()
             && bound > 0.0
@@ -2201,7 +3817,7 @@ impl MassDenseLuClient {
     /// Overflow/underflow-safe normalized `(mant, exp)` of
     /// `max(aux_rhs_scale * step_base_scale[k], step_rtol * x_abs)`.
     fn effective_scale_frexp(&self, k: usize, x_abs: f64) -> (f64, i32) {
-        let base = self.step_base_scale[k];
+        let base = self.step_base_scale()[k];
         let aux = self.aux_rhs_scale;
         let term1 = if base > 0.0 && base.is_finite() && aux > 0.0 && aux.is_finite() {
             let (mb, eb) = frexp_pos(base);
@@ -2322,7 +3938,7 @@ mod tests {
         ];
         for &base in &scales {
             for &aux in &[f64::from_bits(((1023 - 511) as u64) << 52), 1.0, 1.25, 1e20] {
-                client.step_base_scale[0] = base;
+                client.f64_slab[4 * client.n] = base;
                 client.aux_rhs_scale = aux;
                 client.step_rtol = 1e-6;
                 client.step_scale_configured = true;
@@ -2416,5 +4032,397 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn normal_floor_is_stricter_than_the_oracle_text() {
+        let u = f64::from_bits(0.5f64.to_bits() - 1);
+        let eff = 2.0 * f64::MIN_POSITIVE;
+        for k in [49, 51] {
+            let bound = 2.0f64.powi(-1022 + k);
+            let s = 2.0f64.powi(-k);
+            assert_eq!(s * bound, f64::MIN_POSITIVE);
+            assert_eq!(u * eff, s * bound);
+            assert!(cancellation_exceeds(bound, 51 - k, u, 1.0, -1021, 0.25).is_some());
+            assert!(!normal_cancellation_passes(
+                bound,
+                s,
+                u * eff,
+                u * eff >= NORMAL_FAST_FLOOR
+            ));
+        }
+    }
+
+    #[test]
+    fn rounded_slow_and_fast_are_not_exact_real_comparisons() {
+        let u = 1.0 + f64::EPSILON;
+        let eff = 1.0 - f64::EPSILON;
+        let (m, e) = frexp_pos(eff);
+        assert_eq!(u * eff, 1.0);
+        assert!(cancellation_exceeds(2.0f64.powi(49), 2, u, m, e, 0.25).is_none());
+        assert!(normal_cancellation_passes(
+            2.0f64.powi(49),
+            2.0f64.powi(-49),
+            u * eff,
+            true
+        ));
+    }
+
+    #[test]
+    fn overflowing_opposite_products_exercise_scaled_branch() {
+        let a = 2.0f64.powi(600);
+        let b = 2.0f64.powi(500);
+        assert!((a * b).is_infinite());
+        let (eta, d) = row_componentwise_residual_fast(&[a, -a], &[b, b], 0.0, 1.0e-14);
+        assert_eq!(eta, Some(0.0));
+        assert!(matches!(
+            d,
+            RowDenom::Scaled {
+                mant: 1.0,
+                exp: 1101
+            }
+        ));
+    }
+
+    #[test]
+    fn nonfinite_has_priority_over_an_earlier_zero_pencil_row() {
+        for n in [2usize, 64, 65, 180] {
+            let mut m = vec![0.0; n * n];
+            for i in 0..n {
+                m[i * n + i] = 1.;
+            }
+            m[n + 1] = f64::MAX;
+            let mut c = MassDenseLuClient::new(n, &m).unwrap();
+            c.jacobian.as_mut_slice()[0] = 2.;
+            let mut wc = WorkCounters::default();
+            assert!(c.factor(2., &mut wc).is_err());
+            let d = c.last_defect().unwrap();
+            assert_eq!(d.kind, MassArithmeticDefectKind::AssemblyNonFinite);
+            assert_eq!((d.row, d.col), (Some(1), Some(1)));
+            assert!(c.solve_in_place(&mut vec![1.; n], &mut wc).is_err());
+        }
+    }
+
+    #[test]
+    fn offdiagonal_singleton_reaches_the_postsolve_gate() {
+        let mut c = MassDenseLuClient::new(3, &[0., 0., 0., 0., 1., 0., 0., 0., 1.]).unwrap();
+        c.jacobian
+            .as_mut_slice()
+            .copy_from_slice(&[0., -1., 0., -1., 1., 0., 0., 0., 0.]);
+        c.configure_step_scales(1., &[], 0., &[0.; 3]);
+        c.factor(1., &mut WorkCounters::default()).unwrap();
+        let cn = c.n;
+        c.f64_slab[9 * cn..10 * cn].copy_from_slice(&[0., 0., 1.]);
+        let (d, inv) = c
+            .check_post_solve_safety(&[0., 1e-30, 1.], false)
+            .unwrap_err();
+        assert_eq!(
+            d.kind,
+            MassArithmeticDefectKind::ComponentwiseResidualExceeded
+        );
+        assert_eq!(d.row, Some(0));
+        assert!(inv);
+    }
+
+    #[test]
+    fn slice_all_finite_simd_and_scan_jacobian_exact_boundary() {
+        let finite_edges = [
+            0.0,
+            -0.0,
+            f64::from_bits(1),
+            -f64::from_bits(1),
+            f64::MIN_POSITIVE,
+            -f64::MIN_POSITIVE,
+            f64::MAX,
+            -f64::MAX,
+            1.0,
+            -1.0,
+        ];
+        assert!(slice_all_finite_simd(&finite_edges));
+        for bad in [
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NAN,
+            f64::from_bits(0x7ff0_0000_0000_0001),
+            f64::from_bits(0xfff8_0000_0000_0001),
+        ] {
+            for pos in 0..11 {
+                let mut v = vec![0.0; 11];
+                v[pos] = bad;
+                assert!(!slice_all_finite_simd(&v));
+                assert_eq!(find_first_nonfinite(&v).map(|(i, _)| i), Some(pos));
+            }
+        }
+        let n = 19usize;
+        let mut jac = vec![0.0; n * n];
+        jac[0 * n + 17] = -1.0;
+        jac[5 * n + 3] = 2.0;
+        jac[5 * n + 11] = -3.0;
+        jac[18 * n + 0] = -0.0;
+        let mut ext = vec![(0, 0); n];
+        assert!(scan_jacobian_finite_and_extents(n, &jac, &mut ext));
+        assert_eq!(ext[0], (17, 18));
+        assert_eq!(ext[5], (3, 12));
+        assert_eq!(ext[18], (0, 0));
+        jac[12 * n + 9] = f64::NEG_INFINITY;
+        assert!(!scan_jacobian_finite_and_extents(n, &jac, &mut ext));
+    }
+
+    #[test]
+    fn coupled_lu_factor_indexing_reconstructs_pw_in_place_and_faer() {
+        for n in [8usize, 65usize] {
+            let mut m = vec![0.0; n * n];
+            let mut j = vec![0.0; n * n];
+            for i in 0..n {
+                m[i * n + i] = -1e-6 * ((i % 5 + 1) as f64);
+                j[i * n + i] = 0.001 + 0.01 * ((i % 3) as f64);
+            }
+            // Coupled rank-deficient 2x2 capacitor blocks
+            m[0 * n + 0] = -1e-6;
+            m[0 * n + 1] = 1e-6;
+            m[1 * n + 0] = 1e-6;
+            m[1 * n + 1] = -1e-6;
+            // Force non-trivial row pivoting in column 1
+            j[2 * n + 1] = -25.0;
+            j[2 * n + 2] = 25.0;
+            j[1 * n + 1] = 0.25;
+            j[1 * n + 2] = -0.25;
+
+            let mut c = MassDenseLuClient::new(n, &m).unwrap();
+            c.jacobian.as_mut_slice().copy_from_slice(&j);
+            let mut wc = WorkCounters::default();
+            let ihg = 4.0e4;
+            c.factor(ihg, &mut wc).unwrap();
+
+            // Verify P * W == L * U entrywise using exact same indexing as coupled_schur_residual_accurate
+            let perm = if c.in_place {
+                c.perm_small()
+            } else {
+                c.faer_in_place.as_ref().unwrap().perm_forward.as_slice()
+            };
+            for k in 0..n {
+                let orig = perm[k];
+                for col in 0..n {
+                    let w_orig = m[orig * n + col] * ihg - j[orig * n + col];
+                    let mut lu_val = 0.0_f64;
+                    if c.in_place {
+                        let ws = c.w.as_slice();
+                        let row_end = c.row_end();
+                        let l_start = c.l_start();
+                        if col >= k && col <= row_end[k] {
+                            lu_val += ws[k * n + col];
+                        }
+                        for r in l_start[k]..k {
+                            if col >= r && col <= row_end[r] {
+                                lu_val += ws[k * n + r] * ws[r * n + col];
+                            }
+                        }
+                    } else {
+                        let lu = &c.faer_in_place.as_ref().unwrap().lu;
+                        if col >= k {
+                            lu_val += lu[(k, col)];
+                        }
+                        for r in 0..k {
+                            if col >= r {
+                                lu_val += lu[(k, r)] * lu[(r, col)];
+                            }
+                        }
+                    }
+                    let scale = w_orig.abs().max(lu_val.abs()).max(1.0);
+                    assert!(
+                        (w_orig - lu_val).abs() <= 1e-12 * scale,
+                        "P*W != L*U at n={n} k={k} orig={orig} col={col}: w={w_orig} lu={lu_val}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn tridiag_exact_transitions_cleanly_and_preserves_solve_nonfinite_priority() {
+        for n in [6usize, 65usize] {
+            let mut m = vec![0.0; n * n];
+            let mut j_tri = vec![0.0; n * n];
+            for i in 0..n {
+                m[i * n + i] = 1.0;
+                j_tri[i * n + i] = -2.0;
+                if i > 0 {
+                    j_tri[i * n + (i - 1)] = 0.5;
+                }
+                if i + 1 < n {
+                    j_tri[i * n + (i + 1)] = 0.5;
+                }
+            }
+            let mut c = MassDenseLuClient::new(n, &m).unwrap();
+            c.configure_step_scales(1e-8, &[], 1e-6, &vec![1.0; n]);
+            c.jacobian.as_mut_slice().copy_from_slice(&j_tri);
+            let mut wc = WorkCounters::default();
+            c.factor(4.0, &mut wc).unwrap();
+            assert_eq!(
+                c.tridiag_prefix, n,
+                "tridiagonal W at n={n} should set tridiag_prefix == n"
+            );
+
+            // Exact solution passes fast tridiagonal path.
+            let mut rhs = vec![1.0; n];
+            c.solve_in_place(&mut rhs, &mut wc).unwrap();
+            assert_eq!(c.tridiag_prefix, n);
+
+            // Folded SolveNonFinite priority: row 0 simultaneously has wrong finite value
+            // (would fail ComponentwiseResidualExceeded) AND b[n-1] is NaN/Inf -> must report SolveNonFinite!
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut corrupted = rhs.clone();
+                corrupted[0] += 100.0;
+                corrupted[n - 1] = bad;
+                let (d, inv) = c
+                    .check_post_solve_safety_with_base(&corrupted, false, false)
+                    .unwrap_err();
+                assert_eq!(d.kind, MassArithmeticDefectKind::SolveNonFinite);
+                assert_eq!(d.row, Some(n - 1));
+                assert!(!inv);
+            }
+
+            // Bordered DAE (wide constraint in row n-1 only): tridiag_prefix == n - 1.
+            let mut j_bordered = j_tri.clone();
+            j_bordered[(n - 1) * n] = -0.5;
+            c.jacobian.as_mut_slice().copy_from_slice(&j_bordered);
+            c.factor(4.0, &mut wc).unwrap();
+            assert_eq!(
+                c.tridiag_prefix,
+                n - 1,
+                "bordered DAE at n={n} should set tridiag_prefix == n - 1"
+            );
+            let mut rhs_bordered = vec![1.0; n];
+            c.solve_in_place(&mut rhs_bordered, &mut wc).unwrap();
+            let mut corrupted_b = rhs_bordered.clone();
+            corrupted_b[0] += 100.0;
+            corrupted_b[n - 1] = f64::INFINITY;
+            let (d_b, inv_b) = c
+                .check_post_solve_safety_with_base(&corrupted_b, false, false)
+                .unwrap_err();
+            assert_eq!(d_b.kind, MassArithmeticDefectKind::SolveNonFinite);
+            assert_eq!(d_b.row, Some(n - 1));
+            assert!(!inv_b);
+
+            // Refactor with a non-tridiagonal entry in row 0 (col n-1): tridiag_prefix must turn 0!
+            let mut j_wide = j_tri.clone();
+            j_wide[n - 1] = -0.25;
+            c.jacobian.as_mut_slice().copy_from_slice(&j_wide);
+            c.factor(4.0, &mut wc).unwrap();
+            assert_eq!(
+                c.tridiag_prefix, 0,
+                "wide support W in row 0 at n={n} must clear tridiag_prefix"
+            );
+            let mut rhs_wide = vec![1.0; n];
+            c.solve_in_place(&mut rhs_wide, &mut wc).unwrap();
+            // Late NaN still wins over row-0 finite residual failure on general path too!
+            let mut corrupted = rhs_wide.clone();
+            corrupted[0] += 100.0;
+            corrupted[n - 1] = f64::NAN;
+            let (d, inv) = c
+                .check_post_solve_safety_with_base(&corrupted, false, false)
+                .unwrap_err();
+            assert_eq!(d.kind, MassArithmeticDefectKind::SolveNonFinite);
+            assert_eq!(d.row, Some(n - 1));
+            assert!(!inv);
+        }
+    }
+
+    #[test]
+    fn safe_lu_in_place_band_prefix_matches_full_scan_bit_for_bit() {
+        let n = 16usize;
+        let run_pair = |a_init: &[f64], prefix_len: usize| {
+            let mut row_end_a = vec![0usize; n];
+            let mut w_row_norm = vec![0.0_f64; n];
+            for i in 0..n {
+                let row = &a_init[i * n..(i + 1) * n];
+                let (_, hi) = residual_extent(row);
+                row_end_a[i] = hi.saturating_sub(1).max(i);
+                w_row_norm[i] = row.iter().fold(0.0_f64, |acc, v| acc.max(v.abs()));
+            }
+            let mut a1 = a_init.to_vec();
+            let mut piv1 = vec![0usize; n];
+            let mut perm1 = vec![0usize; n];
+            let mut re1 = row_end_a.clone();
+            let mut ls1 = vec![n; n];
+            let r1 = safe_lu_in_place(
+                &mut a1,
+                n,
+                &mut piv1,
+                &mut perm1,
+                &mut re1,
+                &mut ls1,
+                &w_row_norm,
+                prefix_len,
+            );
+
+            let mut a0 = a_init.to_vec();
+            let mut piv0 = vec![0usize; n];
+            let mut perm0 = vec![0usize; n];
+            let mut re0 = row_end_a;
+            let mut ls0 = vec![n; n];
+            let r0 = safe_lu_in_place(
+                &mut a0,
+                n,
+                &mut piv0,
+                &mut perm0,
+                &mut re0,
+                &mut ls0,
+                &w_row_norm,
+                0,
+            );
+
+            assert_eq!(r1.is_ok(), r0.is_ok());
+            match (&r1, &r0) {
+                (Ok(()), Ok(())) => {
+                    let bits1: Vec<u64> = a1.iter().map(|v| v.to_bits()).collect();
+                    let bits0: Vec<u64> = a0.iter().map(|v| v.to_bits()).collect();
+                    assert_eq!(bits1, bits0, "LU factor bits must match full scan exactly");
+                    assert_eq!(piv1, piv0);
+                    assert_eq!(perm1, perm0);
+                    assert_eq!(re1, re0);
+                    assert_eq!(ls1, ls0);
+                }
+                (Err(d1), Err(d0)) => {
+                    assert_eq!(d1.kind, d0.kind);
+                    assert_eq!(d1.row, d0.row);
+                    assert_eq!(d1.col, d0.col);
+                }
+                _ => unreachable!(),
+            }
+        };
+
+        // 1. Pure tridiagonal (prefix_len = n) with partial pivoting inside prefix (`p == k + 1`)
+        let mut a_tri = vec![0.0_f64; n * n];
+        for i in 0..n {
+            a_tri[i * n + i] = if i % 3 == 0 { 0.5 } else { 4.0 };
+            if i > 0 {
+                a_tri[i * n + (i - 1)] = -2.0;
+            }
+            if i + 1 < n {
+                a_tri[i * n + (i + 1)] = -1.0;
+            }
+        }
+        run_pair(&a_tri, n);
+
+        // 2. Bordered PDE-DAE (prefix_len = n - 1), no border pivot
+        let mut a_border = a_tri.clone();
+        a_border[(n - 1) * n] = -0.5;
+        a_border[(n - 1) * n + (n - 2)] = -0.5;
+        a_border[(n - 1) * n + (n - 1)] = 1.0;
+        run_pair(&a_border, n - 1);
+
+        // 3. Bordered PDE-DAE forcing pivot from border row (`p == n - 1 >= prefix_len`) at k = 0
+        let mut a_border_piv = a_border.clone();
+        a_border_piv[(n - 1) * n] = 20.0;
+        a_border_piv[(n - 1) * n + 5] = -3.0;
+        run_pair(&a_border_piv, n - 1);
+
+        // 4. Singular tridiagonal prefix + subnormal pivot defect identity
+        let mut a_sing = a_border.clone();
+        a_sing[4 * n + 4] = 0.0;
+        a_sing[5 * n + 4] = 0.0;
+        a_sing[3 * n + 4] = 0.0;
+        run_pair(&a_sing, n - 1);
     }
 }

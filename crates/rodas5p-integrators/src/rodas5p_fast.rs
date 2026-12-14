@@ -1164,6 +1164,115 @@ impl Workspace {
         }
     }
 
+    /// Assemble mass-form interior defect `defect = (h/2) * (M * defect - stage_rhs)` and
+    /// `self.rhs_abs_bound_quarter = |h/2| * (0.25 * |M| |defect| + 0.25 * |stage_rhs|)`
+    /// with exact input/output finiteness priority. For diagonal mass, fuses all 5 passes
+    /// into a single 4-wide register loop without touching `midpoint`.
+    pub(crate) fn assemble_mass_interior_defect_into(
+        &mut self,
+        defect: &mut [f64],
+        midpoint: &mut [f64],
+        h: f64,
+    ) -> CoreResult<()> {
+        let half_h = 0.5 * h;
+        let half_h_abs = half_h.abs();
+        if let Some(MassStore::Diagonal(diagonal)) = &self.mass {
+            let n = defect.len();
+            let stage_rhs = &self.stage_rhs;
+            let bq = &mut self.rhs_abs_bound_quarter;
+            let mut in0 = 0.0_f64;
+            let mut in1 = 0.0_f64;
+            let mut in2 = 0.0_f64;
+            let mut in3 = 0.0_f64;
+            let mut out0 = 0.0_f64;
+            let mut out1 = 0.0_f64;
+            let mut out2 = 0.0_f64;
+            let mut out3 = 0.0_f64;
+            let n4 = (n / 4) * 4;
+            let mut k = 0usize;
+            while k < n4 {
+                let u0 = defect[k];
+                let u1 = defect[k + 1];
+                let u2 = defect[k + 2];
+                let u3 = defect[k + 3];
+                let f0 = stage_rhs[k];
+                let f1 = stage_rhs[k + 1];
+                let f2 = stage_rhs[k + 2];
+                let f3 = stage_rhs[k + 3];
+                in0 += u0 * 0.0 + f0 * 0.0;
+                in1 += u1 * 0.0 + f1 * 0.0;
+                in2 += u2 * 0.0 + f2 * 0.0;
+                in3 += u3 * 0.0 + f3 * 0.0;
+                let p0 = diagonal[k] * u0;
+                let p1 = diagonal[k + 1] * u1;
+                let p2 = diagonal[k + 2] * u2;
+                let p3 = diagonal[k + 3] * u3;
+                let d0 = half_h * (p0 - f0);
+                let d1 = half_h * (p1 - f1);
+                let d2 = half_h * (p2 - f2);
+                let d3 = half_h * (p3 - f3);
+                defect[k] = d0;
+                defect[k + 1] = d1;
+                defect[k + 2] = d2;
+                defect[k + 3] = d3;
+                bq[k] = half_h_abs * (0.25 * p0.abs() + 0.25 * f0.abs());
+                bq[k + 1] = half_h_abs * (0.25 * p1.abs() + 0.25 * f1.abs());
+                bq[k + 2] = half_h_abs * (0.25 * p2.abs() + 0.25 * f2.abs());
+                bq[k + 3] = half_h_abs * (0.25 * p3.abs() + 0.25 * f3.abs());
+                out0 += d0 * 0.0;
+                out1 += d1 * 0.0;
+                out2 += d2 * 0.0;
+                out3 += d3 * 0.0;
+                k += 4;
+            }
+            while k < n {
+                let u = defect[k];
+                let f = stage_rhs[k];
+                in0 += u * 0.0 + f * 0.0;
+                let p = diagonal[k] * u;
+                let d = half_h * (p - f);
+                defect[k] = d;
+                bq[k] = half_h_abs * (0.25 * p.abs() + 0.25 * f.abs());
+                out0 += d * 0.0;
+                k += 1;
+            }
+            if ((in0 + in1) + (in2 + in3)) != 0.0 {
+                return Err(CoreError::NonFinite(
+                    "RODAS5P mass interior midpoint or RHS produced NaN/Inf".into(),
+                ));
+            }
+            if ((out0 + out1) + (out2 + out3)) != 0.0 {
+                return Err(CoreError::NonFinite(
+                    "RODAS5P mass interior defect assembly produced NaN/Inf".into(),
+                ));
+            }
+            return Ok(());
+        }
+        if !crate::stage_clients::mass_dense::slice_all_finite_simd(defect)
+            || !crate::stage_clients::mass_dense::slice_all_finite_simd(&self.stage_rhs)
+        {
+            return Err(CoreError::NonFinite(
+                "RODAS5P mass interior midpoint or RHS produced NaN/Inf".into(),
+            ));
+        }
+        self.mass_product_with_bound_quarter_into(defect, midpoint);
+        for (((d, &m_val), bq), &f) in defect
+            .iter_mut()
+            .zip(midpoint.iter())
+            .zip(self.rhs_abs_bound_quarter.iter_mut())
+            .zip(&self.stage_rhs)
+        {
+            *d = half_h * (m_val - f);
+            *bq = half_h_abs * (*bq + 0.25 * f.abs());
+        }
+        if !crate::stage_clients::mass_dense::slice_all_finite_simd(defect) {
+            return Err(CoreError::NonFinite(
+                "RODAS5P mass interior defect assembly produced NaN/Inf".into(),
+            ));
+        }
+        Ok(())
+    }
+
     /// Forward auxiliary RHS WRMS scale multiplier to a client stage solver.
     pub(crate) fn set_client_auxiliary_rhs_scale(&mut self, scale: f64) {
         if let Some(client) = self.client.as_mut() {
@@ -1536,98 +1645,246 @@ impl Workspace {
                     counters,
                 )?;
             }
-            if has_mass {
-                for (bq, &rhs_v) in self
-                    .rhs_abs_bound_quarter
-                    .iter_mut()
-                    .zip(self.stage_rhs.iter())
-                {
-                    if !rhs_v.is_finite() {
+            let mut rhs_checked_finite = false;
+            // Fast single-pass diagonal-mass stage RHS path: fuses callback finiteness,
+            // `rhs_abs_bound_quarter` initialization, stage combination, and post-assembly
+            // finiteness into ONE 4-wide register loop with 4 independent FP lanes while
+            // preserving exact IEEE-754 order and exact error priority (callback NaN/Inf
+            // before `c_ij / h` overflow before stage assembly NaN/Inf).
+            let mut fused_diag_done = false;
+            if let Some(MassStore::Diagonal(diagonal)) = &self.mass {
+                let cn = &self.c_nonzero[i];
+                if !cn.is_empty() && cn.len() <= 8 {
+                    let mut c_scaled = [0.0_f64; 8];
+                    let mut u_base = [0usize; 8];
+                    let mut count = 0usize;
+                    let mut all_cij_finite = true;
+                    for &(j, c) in cn {
+                        let cij = c / h;
+                        if !cij.is_finite() {
+                            all_cij_finite = false;
+                            break;
+                        }
+                        if cij != 0.0 {
+                            c_scaled[count] = cij;
+                            u_base[count] = j * n;
+                            count += 1;
+                        }
+                    }
+                    if all_cij_finite && count > 0 {
+                        let u = &self.u;
+                        let mut cb0 = 0.0_f64;
+                        let mut cb1 = 0.0_f64;
+                        let mut cb2 = 0.0_f64;
+                        let mut cb3 = 0.0_f64;
+                        let mut st0 = 0.0_f64;
+                        let mut st1 = 0.0_f64;
+                        let mut st2 = 0.0_f64;
+                        let mut st3 = 0.0_f64;
+                        let n4 = (n / 4) * 4;
+                        let mut k = 0usize;
+                        while k < n4 {
+                            let m0 = diagonal[k];
+                            let m1 = diagonal[k + 1];
+                            let m2 = diagonal[k + 2];
+                            let m3 = diagonal[k + 3];
+                            let mut x0 = self.stage_rhs[k];
+                            let mut x1 = self.stage_rhs[k + 1];
+                            let mut x2 = self.stage_rhs[k + 2];
+                            let mut x3 = self.stage_rhs[k + 3];
+                            cb0 += x0 * 0.0;
+                            cb1 += x1 * 0.0;
+                            cb2 += x2 * 0.0;
+                            cb3 += x3 * 0.0;
+                            let mut bq0 = 0.25 * x0.abs();
+                            let mut bq1 = 0.25 * x1.abs();
+                            let mut bq2 = 0.25 * x2.abs();
+                            let mut bq3 = 0.25 * x3.abs();
+                            for idx in 0..count {
+                                let cij = c_scaled[idx];
+                                let uk = &u[u_base[idx] + k..u_base[idx] + k + 4];
+                                let t0 = m0 * (cij * uk[0]);
+                                let t1 = m1 * (cij * uk[1]);
+                                let t2 = m2 * (cij * uk[2]);
+                                let t3 = m3 * (cij * uk[3]);
+                                x0 += t0;
+                                x1 += t1;
+                                x2 += t2;
+                                x3 += t3;
+                                bq0 += 0.25 * t0.abs();
+                                bq1 += 0.25 * t1.abs();
+                                bq2 += 0.25 * t2.abs();
+                                bq3 += 0.25 * t3.abs();
+                            }
+                            self.stage_rhs[k] = x0;
+                            self.stage_rhs[k + 1] = x1;
+                            self.stage_rhs[k + 2] = x2;
+                            self.stage_rhs[k + 3] = x3;
+                            self.rhs_abs_bound_quarter[k] = bq0;
+                            self.rhs_abs_bound_quarter[k + 1] = bq1;
+                            self.rhs_abs_bound_quarter[k + 2] = bq2;
+                            self.rhs_abs_bound_quarter[k + 3] = bq3;
+                            st0 += x0 * 0.0;
+                            st1 += x1 * 0.0;
+                            st2 += x2 * 0.0;
+                            st3 += x3 * 0.0;
+                            k += 4;
+                        }
+                        while k < n {
+                            let m = diagonal[k];
+                            let mut x = self.stage_rhs[k];
+                            cb0 += x * 0.0;
+                            let mut bq = 0.25 * x.abs();
+                            for idx in 0..count {
+                                let term = m * (c_scaled[idx] * u[u_base[idx] + k]);
+                                x += term;
+                                bq += 0.25 * term.abs();
+                            }
+                            self.stage_rhs[k] = x;
+                            self.rhs_abs_bound_quarter[k] = bq;
+                            st0 += x * 0.0;
+                            k += 1;
+                        }
+                        if ((cb0 + cb1) + (cb2 + cb3)) != 0.0 {
+                            return Err(CoreError::NonFinite(
+                                "RODAS5P mass stage RHS callback produced NaN/Inf".into(),
+                            ));
+                        }
+                        if ((st0 + st1) + (st2 + st3)) != 0.0 {
+                            return Err(CoreError::NonFinite(
+                                "RODAS5P mass stage RHS assembly produced NaN/Inf".into(),
+                            ));
+                        }
+                        rhs_checked_finite = true;
+                        fused_diag_done = true;
+                    }
+                }
+            }
+            if !fused_diag_done {
+                if has_mass {
+                    let mut f0 = 0.0_f64;
+                    let mut f1 = 0.0_f64;
+                    let mut f2 = 0.0_f64;
+                    let mut f3 = 0.0_f64;
+                    let bq_chunks = self.rhs_abs_bound_quarter.chunks_exact_mut(4);
+                    let rhs_chunks = self.stage_rhs.chunks_exact(4);
+                    let mut bq_iter = bq_chunks;
+                    let mut rhs_iter = rhs_chunks;
+                    for (bqc, rhsc) in (&mut bq_iter).zip(&mut rhs_iter) {
+                        let q0 = 0.25 * rhsc[0].abs();
+                        let q1 = 0.25 * rhsc[1].abs();
+                        let q2 = 0.25 * rhsc[2].abs();
+                        let q3 = 0.25 * rhsc[3].abs();
+                        bqc[0] = q0;
+                        bqc[1] = q1;
+                        bqc[2] = q2;
+                        bqc[3] = q3;
+                        f0 += q0 * 0.0;
+                        f1 += q1 * 0.0;
+                        f2 += q2 * 0.0;
+                        f3 += q3 * 0.0;
+                    }
+                    let mut acc = (f0 + f1) + (f2 + f3);
+                    for (bq, &rhs_v) in bq_iter
+                        .into_remainder()
+                        .iter_mut()
+                        .zip(rhs_iter.remainder().iter())
+                    {
+                        let q = 0.25 * rhs_v.abs();
+                        *bq = q;
+                        acc += q * 0.0;
+                    }
+                    if acc != 0.0 {
                         return Err(CoreError::NonFinite(
                             "RODAS5P mass stage RHS callback produced NaN/Inf".into(),
                         ));
                     }
-                    *bq = 0.25 * rhs_v.abs();
+                    rhs_checked_finite = true;
                 }
-            }
-            match &self.mass {
-                None => {
-                    for &(j, c) in &self.c_nonzero[i] {
-                        let cij = c / h;
-                        if cij != 0.0 {
-                            let uj = &self.u[j * n..(j + 1) * n];
-                            for (x, v) in self.stage_rhs.iter_mut().zip(uj) {
-                                *x += cij * v;
-                            }
-                        }
-                    }
-                }
-                // Mass form: `+ M sum_j (c_ij / h) u_j`. A diagonal mass keeps
-                // the summation order above (so the identity diagonal is the
-                // `None` arithmetic bit for bit).
-                Some(MassStore::Diagonal(diagonal)) => {
-                    for &(j, c) in &self.c_nonzero[i] {
-                        let cij = c / h;
-                        if !cij.is_finite() {
-                            return Err(CoreError::NonFinite(
-                                "RODAS5P mass stage coefficient c_ij / h overflowed".into(),
-                            ));
-                        }
-                        if cij != 0.0 {
-                            let uj = &self.u[j * n..(j + 1) * n];
-                            for (((x, bq), v), m) in self
-                                .stage_rhs
-                                .iter_mut()
-                                .zip(self.rhs_abs_bound_quarter.iter_mut())
-                                .zip(uj)
-                                .zip(diagonal)
-                            {
-                                let term = m * (cij * v);
-                                *x += term;
-                                *bq += (0.25 * m.abs()) * (cij * v).abs();
-                            }
-                        }
-                    }
-                }
-                // A dense, banded or sparse CSC mass: accumulate the combination in the
-                // stage-state buffer (free after the right-hand side above), one O(nnz) product.
-                Some(
-                    store @ (MassStore::Dense(_)
-                    | MassStore::Banded { .. }
-                    | MassStore::SparseCsc { .. }),
-                ) => {
-                    if !self.c_nonzero[i].is_empty() {
-                        self.stage_state.fill(0.0);
+                match &self.mass {
+                    None => {
                         for &(j, c) in &self.c_nonzero[i] {
                             let cij = c / h;
-                            if !cij.is_finite() {
-                                return Err(CoreError::NonFinite(
-                                    "RODAS5P mass stage coefficient c_ij / h overflowed".into(),
-                                ));
-                            }
                             if cij != 0.0 {
                                 let uj = &self.u[j * n..(j + 1) * n];
-                                for (x, v) in self.stage_state.iter_mut().zip(uj) {
+                                for (x, v) in self.stage_rhs.iter_mut().zip(uj) {
                                     *x += cij * v;
                                 }
                             }
                         }
-                        if !self.stage_state.iter().all(|v| v.is_finite()) {
-                            return Err(CoreError::NonFinite(
-                                "RODAS5P mass stage history combination overflowed".into(),
-                            ));
+                    }
+                    Some(MassStore::Diagonal(diagonal)) => {
+                        let cn = &self.c_nonzero[i];
+                        if !cn.is_empty() {
+                            rhs_checked_finite = false;
+                            for &(j, c) in cn {
+                                let cij = c / h;
+                                if !cij.is_finite() {
+                                    return Err(CoreError::NonFinite(
+                                        "RODAS5P mass stage coefficient c_ij / h overflowed".into(),
+                                    ));
+                                }
+                                if cij != 0.0 {
+                                    let uj = &self.u[j * n..(j + 1) * n];
+                                    for (((x, bq), v), m) in self
+                                        .stage_rhs
+                                        .iter_mut()
+                                        .zip(self.rhs_abs_bound_quarter.iter_mut())
+                                        .zip(uj)
+                                        .zip(diagonal)
+                                    {
+                                        let term = m * (cij * v);
+                                        *x += term;
+                                        *bq += 0.25 * term.abs();
+                                    }
+                                }
+                            }
                         }
-                        store.add_product_with_abs_bound_quarter_into(
-                            &self.stage_state,
-                            &mut self.stage_rhs,
-                            &mut self.rhs_abs_bound_quarter,
-                        );
+                    }
+                    // A dense, banded or sparse CSC mass: accumulate the combination in the
+                    // stage-state buffer (free after the right-hand side above), one O(nnz) product.
+                    Some(
+                        store @ (MassStore::Dense(_)
+                        | MassStore::Banded { .. }
+                        | MassStore::SparseCsc { .. }),
+                    ) => {
+                        if !self.c_nonzero[i].is_empty() {
+                            rhs_checked_finite = false;
+                            self.stage_state.fill(0.0);
+                            for &(j, c) in &self.c_nonzero[i] {
+                                let cij = c / h;
+                                if !cij.is_finite() {
+                                    return Err(CoreError::NonFinite(
+                                        "RODAS5P mass stage coefficient c_ij / h overflowed".into(),
+                                    ));
+                                }
+                                if cij != 0.0 {
+                                    let uj = &self.u[j * n..(j + 1) * n];
+                                    for (x, v) in self.stage_state.iter_mut().zip(uj) {
+                                        *x += cij * v;
+                                    }
+                                }
+                            }
+                            if !crate::stage_clients::mass_dense::slice_all_finite_simd(
+                                &self.stage_state,
+                            ) {
+                                return Err(CoreError::NonFinite(
+                                    "RODAS5P mass stage history combination overflowed".into(),
+                                ));
+                            }
+                            store.add_product_with_abs_bound_quarter_into(
+                                &self.stage_state,
+                                &mut self.stage_rhs,
+                                &mut self.rhs_abs_bound_quarter,
+                            );
+                        }
                     }
                 }
             }
             if !problem.autonomous {
                 let g = self.gamma_rows[i] * h;
                 if has_mass {
+                    rhs_checked_finite = false;
                     if !g.is_finite() {
                         return Err(CoreError::NonFinite(
                             "RODAS5P mass non-autonomous stage scale overflowed".into(),
@@ -1650,7 +1907,9 @@ impl Workspace {
                 }
             }
             if has_mass {
-                if !self.stage_rhs.iter().all(|v| v.is_finite()) {
+                if !rhs_checked_finite
+                    && !crate::stage_clients::mass_dense::slice_all_finite_simd(&self.stage_rhs)
+                {
                     return Err(CoreError::NonFinite(
                         "RODAS5P mass stage RHS assembly produced NaN/Inf".into(),
                     ));
