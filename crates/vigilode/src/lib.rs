@@ -193,6 +193,8 @@ mod capabilities;
 pub mod causal_budget;
 mod cofactor_chart;
 pub mod coloring;
+/// Opt-in single-tree generic matrix-free composite portfolio (`M43`/`M44`/`M46`/`J00`).
+pub mod composite_portfolio;
 /// Opt-in Hairer–Nørsett–Wanner DOP853 eighth-order explicit solver.
 pub mod dop853;
 mod error;
@@ -218,6 +220,8 @@ pub mod margin;
 pub mod mass_fast;
 pub mod mass_scaling;
 pub mod mf_coupled;
+/// Opt-in native consumer bridges for higher-mathematics modules (`M43`).
+pub mod module_bridges;
 mod options;
 mod oscillatory_chart;
 pub mod prelude;
