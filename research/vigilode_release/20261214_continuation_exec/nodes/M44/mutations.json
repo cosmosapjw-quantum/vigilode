@@ -1,10 +1,18 @@
 {
   "crates_tree": "cef5ae9fac44b10b5835c0b3e8a5319049d4a29d",
   "cross_grammar_refinement_candidates": {
-    "new_promoted_to_m45_m46_shortlist": [
-      "frg_current_w_exact_exit_false_proj16_poly1",
-      "composite_portfolio_v2_deterministic"
+    "carried_to_m45_m46_shortlist": [
+      {
+        "candidate": "composite_portfolio_v2_deterministic",
+        "role": "deterministic_portfolio_candidate_0_route_flips"
+      },
+      {
+        "candidate": "frg_current_w_exact_exit_false_proj16_poly1",
+        "role": "honest_falsification_and_ablation_arm_kept_for_full_10arm_panel"
+      }
     ],
+    "exact_exit_false_floor_hypothesis_falsified": true,
+    "honest_falsification_summary": "Disabling exact_exit alone on FrgCurrentW (frg_current_w_exact_exit_false_proj16_poly1) produced max_err=2.4657e-09 (worse than projection_only_poly1=7.3617e-10), empirically falsifying the hypothesis that exact_exit=true alone caused the osc_stiff_coupled_64@1e-8 error floor. By contrast, G3CurrentW (g3_composite_proj8_poly1) achieved max_err=3.8621e-11, matching protected_jf_rodas5p (3.8551e-11) at 167 accepted steps.",
     "osc_stiff_64_rtol_1e8_comparison": {
       "composite_portfolio_v2_deterministic": {
         "accepted_steps": 167,
@@ -67,10 +75,61 @@
   "g2_and_rdi_regression_suite": {
     "g2_false_positives": 0,
     "g2_historical_perturbation_count": 186,
-    "g2_live_exact_screen_checks": {},
+    "g2_live_exact_screen_checks": {
+      "a76_blind_spot_resolutions": {
+        "A76_0": {
+          "dae_index1_alpha_c2_defect": -0.08890159283635306,
+          "g2_id": "f62b104709fbde8db6187248819adc02615af117f7647751b8dc3b9e41a5d992",
+          "linear_z6_defect": -0.0002077247322806312,
+          "nonlinear_t5_7_defect": 0.018964145332721095,
+          "rejected": true,
+          "scalar_W_max_defect": 0.07887693758448971,
+          "scalar_exactJ_max_defect": 5.524277592527456e-15,
+          "stiff_accuracy_max_beta7_minus_b": 1.599214671677948,
+          "value": "0"
+        },
+        "A76_1001_1000": {
+          "dae_index1_alpha_c2_defect": 8.890159283714829e-05,
+          "g2_id": "f859cb89c21d521b688df057b603b391be152a5639ab50a25bdb788d180c4c86",
+          "linear_z6_defect": 2.077247322447726e-07,
+          "nonlinear_t5_7_defect": -1.896414533241128e-05,
+          "rejected": true,
+          "scalar_W_max_defect": 0.16900723425396494,
+          "scalar_exactJ_max_defect": 5.524277592527456e-15,
+          "stiff_accuracy_max_beta7_minus_b": 0.0015992146716779481,
+          "value": "1001/1000"
+        },
+        "A76_999_1000": {
+          "dae_index1_alpha_c2_defect": -8.890159283555942e-05,
+          "g2_id": "61f6bdbbe1282df41422f3719f57c8f5040c903086becc0f36b34382af58965f",
+          "linear_z6_defect": -2.0772473231641815e-07,
+          "nonlinear_t5_7_defect": 1.896414533303029e-05,
+          "rejected": true,
+          "scalar_W_max_defect": 0.16881868647151332,
+          "scalar_exactJ_max_defect": 5.524277592527456e-15,
+          "stiff_accuracy_max_beta7_minus_b": 0.0015992146716779481,
+          "value": "999/1000"
+        }
+      },
+      "baseline_rodas5p_W_max_defect": 0.16891296036273915,
+      "baseline_rodas5p_exactJ_max_defect": 5.524277592527456e-15,
+      "coefficients_source": "research/vigilode_release/20261213_rc_production_dag/raw/coefficients.json",
+      "coefficients_source_sha256": "d592deedc7fa81baa13d6f709eec69f388236b9bf27d547cb9708f20b8617ecf",
+      "g2_corpus_sha256": "6ad0b6d39a0fc763277c7a499a9272722167877e48c406a8e5206b4ccea4265e",
+      "g2_corpus_source": "research/vigilode_release/20261213_rc_production_dag/raw/g2.jsonl.gz",
+      "live_rejected_by_nonlinear_stiff_dae_W_filters": 3,
+      "live_rejected_by_scalar_exactJ_gt_1e_10": 183,
+      "live_screened_total": 186,
+      "snapshot_fixture": "fixtures/rodas5p_coefficients_snapshot.json",
+      "snapshot_fixture_sha256": "211255f6125b648c6955833c3da537d9c031ec78168b2918563c29fa88c8bce6",
+      "total_rejected": 186
+    },
     "rdi_4_blind_spots_rejected": {
       "color-balanced": {
-        "imex_screen_passed": false,
+        "max_dense_order3_err": 0.07195808067204051,
+        "max_embedded_order3_err": 0.005484729462725952,
+        "max_order4_tree_err": 0.005316916369604177,
+        "passes_order4_l_stable": false,
         "rejected": true,
         "witness_detected_channels": [
           "stages",
@@ -81,6 +140,10 @@
         ]
       },
       "compose-blind-spots": {
+        "max_dense_order3_err": 0.07195808067204051,
+        "max_embedded_order3_err": 0.0078125,
+        "max_order4_tree_err": 0.005316916369604177,
+        "passes_order4_l_stable": false,
         "rejected": true,
         "witness_detected_channels": [
           "stages",
@@ -91,20 +154,27 @@
         ]
       },
       "dense-interior": {
-        "imex_screen_passed": false,
+        "max_dense_order3_err": 0.01562500000000011,
+        "max_embedded_order3_err": 6.378396076923009e-27,
+        "max_order4_tree_err": 5.98154160160216e-27,
+        "passes_order4_l_stable": false,
         "rejected": true,
         "witness_detected_channels": [
           "dense_half"
         ]
       },
       "embedded": {
-        "imex_screen_passed": false,
+        "max_dense_order3_err": 4.440892098500626e-16,
+        "max_embedded_order3_err": 0.0078125,
+        "max_order4_tree_err": 5.98154160160216e-27,
+        "passes_order4_l_stable": false,
         "rejected": true,
         "witness_detected_channels": [
           "embedded"
         ]
       }
     },
+    "rdi_baseline_passes_order4_l_stable": true,
     "rdi_false_positives": 0
   },
   "gark_cross_coupling_misuse_counterexample": {
@@ -121,14 +191,18 @@
     "individual_order2_satisfied": true,
     "rejected_by_gark_filter": true
   },
+  "head_commit": "9209b162de964cf0d2d659cc5cc1d06f8bf53139",
   "native_sequential_partition_verification": {
     "all_passed": true,
+    "ark43_distinct_bit_trajectory_vs_rodas5p": true,
+    "ark43_real_imex_driver": "rodas5p_integrators::imex_rosenbrock::ImexRosenbrockWorkspace (ARK4(3)6L[2]SA)",
     "homogeneous_controls_reserved": [
       "D..D",
       "R..R",
       "A..A"
     ],
-    "max_error_across_all_runs": 2.7761348775356964e-11,
+    "length_1_deduplicated": true,
+    "max_error_across_all_runs": 3.410651761015515e-10,
     "regimes_tested": [
       "constant",
       "zero_split_decay",
@@ -136,7 +210,8 @@
       "noncommuting_linear",
       "nonlinear_stiff"
     ],
-    "total_regime_sequence_runs": 80
+    "total_regime_sequence_runs": 75,
+    "unique_regime_partition_sequence_keys": 75
   },
   "node": "M44",
   "oq6_locked": true,
