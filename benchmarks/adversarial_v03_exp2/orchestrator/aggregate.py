@@ -43,7 +43,12 @@ PRESERVED = Path(
         "/home/cosmosapjw/vigilode-preserved/20261206-adversarial-bench",
     )
 )
-RES_DIR = WORKTREE / "research/vigilode_release/20261206_adversarial_bench"
+RES_DIR = Path(
+    os.environ.get(
+        "VIGILODE_ADV_RES_DIR",
+        str(WORKTREE / "research/vigilode_release/20261206_adversarial_bench"),
+    )
+)
 RAW_FILE_XZ = RES_DIR / "raw_evidence/RAW_RUNS.jsonl.xz"
 RAW_FILE = (
     PRESERVED / "raw_runs/RAW_RUNS.jsonl"
@@ -983,10 +988,16 @@ def main(argv: list[str] | None = None) -> int:
 
     result_obj = {
         "schema": "vigilode.adversarial-bench.result.v2",
-        "unit": "VIGILODE-ADV-BENCH-20261206",
+        "unit": os.environ.get("VIGILODE_ADV_UNIT", "VIGILODE-ADV-BENCH-20261206"),
         "generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
-        "baseline_commit": "3c7a34b16c233ef834cf6ee23d2c6fa2dec2295b",
-        "baseline_tree": "0b57b946348295f7ddf5f5b3dbe21f95eca34e48",
+        "baseline_commit": os.environ.get(
+            "VIGILODE_ADV_BASELINE_COMMIT",
+            "3c7a34b16c233ef834cf6ee23d2c6fa2dec2295b",
+        ),
+        "baseline_tree": os.environ.get(
+            "VIGILODE_ADV_BASELINE_TREE",
+            "0b57b946348295f7ddf5f5b3dbe21f95eca34e48",
+        ),
         "package_version": "0.3.0-exp.2",
         "governance": {
             "official_release": "HOLD",

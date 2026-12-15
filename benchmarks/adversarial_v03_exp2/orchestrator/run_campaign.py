@@ -40,7 +40,12 @@ PRESERVED = Path(
     )
 )
 BENCH = WORKTREE / "benchmarks/adversarial_v03_exp2"
-RES_DIR = WORKTREE / "research/vigilode_release/20261206_adversarial_bench"
+RES_DIR = Path(
+    os.environ.get(
+        "VIGILODE_ADV_RES_DIR",
+        str(WORKTREE / "research/vigilode_release/20261206_adversarial_bench"),
+    )
+)
 FIXTURES = PRESERVED / "spec_fixtures.json"
 MOL_DIR = PRESERVED / "mol_operators"
 REF_FILE = PRESERVED / "references/REFERENCES.json"

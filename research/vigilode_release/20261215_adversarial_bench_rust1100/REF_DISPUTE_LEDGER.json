@@ -1,0 +1,581 @@
+{
+  "schema": "vigilode.adversarial-bench.ref-dispute-ledger.v1",
+  "timestamp_utc": "2026-12-06T10:24:46.100319+00:00",
+  "dispute_metric": "max_k max_i |u1[k][i] - u2[k][i]| / max(1.0, max_{k,i} |u[k][i]|)",
+  "abs_cap": 1e-09,
+  "target_ratio_cap": 0.01,
+  "rodas5p_reference_count": 0,
+  "cases": [
+    {
+      "case_id": "A1_robertson_1e11",
+      "ref1": "radau5_dense",
+      "ref2": "cvode_bdf_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-14,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 7.509437516262096e-12,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "A2_hires",
+      "ref1": "radau5_dense",
+      "ref2": "cvode_bdf_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 5.737188502052959e-12,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "A3_oregonator",
+      "ref1": "radau5_dense",
+      "ref2": "cvode_bdf_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.1443011399803263e-10,
+      "quarantined_targets": [
+        1e-08,
+        1e-10
+      ]
+    },
+    {
+      "case_id": "A4_vdp_mu10",
+      "ref1": "radau5_dense",
+      "ref2": "cvode_bdf_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 7.888111632562569e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "A5_vdp_mu1000",
+      "ref1": "radau5_dense",
+      "ref2": "cvode_bdf_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 3.2179481301852775e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "A6_vdp_mu1e6",
+      "ref1": "radau5_dense",
+      "ref2": "cvode_bdf_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-12,
+      "atol_ref": 1e-14,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 4.1538328332535457e-10,
+      "quarantined_targets": [
+        1e-08,
+        1e-10
+      ]
+    },
+    {
+      "case_id": "A7_pollution20",
+      "ref1": "radau5_dense",
+      "ref2": "cvode_bdf_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 4.9520942901892795e-12,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "A8_e5_ultrascale",
+      "ref1": "radau5_dense",
+      "ref2": "cvode_bdf_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-12,
+      "atol_ref": 1e-24,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.0441864387034094e-13,
+      "quarantined_targets": []
+    },
+    {
+      "case_id": "A9_regime_burst_oscillator",
+      "ref1": "radau5_dense",
+      "ref2": "cvode_bdf_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.198108279254484e-12,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "A10_kreiss_nonnormal_zerocross",
+      "ref1": "radau5_dense",
+      "ref2": "cvode_bdf_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 4.3448540899627856e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "B1_midpoint_bubble_prothero",
+      "ref1": "exact_analytical",
+      "ref2": "exact_analytical",
+      "ref1_family": "analytical",
+      "ref2_family": "analytical",
+      "rtol_ref": 0.0,
+      "atol_ref": 0.0,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 0.0,
+      "quarantined_targets": []
+    },
+    {
+      "case_id": "B2_midpoint_bubble_vdp50",
+      "ref1": "radau5_dense",
+      "ref2": "cvode_bdf_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.4114820423571928e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "B3_query_density_n64_m16",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.338584798560305e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "B3_query_density_n64_m128",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.7861156997867056e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "B3_query_density_n64_m1024",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 2.2806312394152428e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "B4_query_density_n256_m16",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.5459522550997917e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "B4_query_density_n256_m128",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.7966739207508908e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "B4_query_density_n256_m1024",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 2.182931613248229e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "C1_imex6_noncommuting_band_n256",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 3.237521362109419e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "C2_imex6_noncommuting_band_n1024",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-12,
+      "atol_ref": 1e-14,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 2.1723778331761423e-10,
+      "quarantined_targets": [
+        1e-08,
+        1e-10
+      ]
+    },
+    {
+      "case_id": "C3_periodic_burgers_react_n256",
+      "ref1": "radau5_dense",
+      "ref2": "julia_fbdf_klu",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_julia",
+      "rtol_ref": 1e-12,
+      "atol_ref": 1e-14,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 9.928262715240825e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "C4_brusselator_2d_sparse_n512",
+      "ref1": "cvode_bdf_klu",
+      "ref2": "diffsol_esdirk34_sparse",
+      "ref1_family": "bdf_sundials_c",
+      "ref2_family": "esdirk34_rust",
+      "rtol_ref": 1e-12,
+      "atol_ref": 1e-14,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 7.27694808417023e-11,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "C5_brusselator_2d_sparse_n2048",
+      "ref1": "cvode_bdf_klu",
+      "ref2": "diffsol_esdirk34_sparse",
+      "ref1_family": "bdf_sundials_c",
+      "ref2_family": "esdirk34_rust",
+      "rtol_ref": 1e-11,
+      "atol_ref": 9.999999999999999e-14,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 2.6070202669264647e-10,
+      "quarantined_targets": [
+        1e-08,
+        1e-10
+      ]
+    },
+    {
+      "case_id": "C6_brusselator_2d_sparse_n4096",
+      "ref1": "cvode_bdf_klu",
+      "ref2": "diffsol_esdirk34_sparse",
+      "ref1_family": "bdf_sundials_c",
+      "ref2_family": "esdirk34_rust",
+      "rtol_ref": 1e-11,
+      "atol_ref": 9.999999999999999e-14,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 5.751205462518953e-10,
+      "quarantined_targets": [
+        1e-08,
+        1e-10
+      ]
+    },
+    {
+      "case_id": "D6_c5_fisher_kpp_n200",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.773686991550505e-14,
+      "quarantined_targets": []
+    },
+    {
+      "case_id": "D6_c5_fisher_kpp_n400",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.9876461587742256e-14,
+      "quarantined_targets": []
+    },
+    {
+      "case_id": "D6_c5_fisher_kpp_n800",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-12,
+      "atol_ref": 1e-14,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 8.369509512523576e-14,
+      "quarantined_targets": []
+    },
+    {
+      "case_id": "D6_c5_fisher_kpp_n1600",
+      "ref1": "radau5_band",
+      "ref2": "cvode_bdf_band",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-12,
+      "atol_ref": 1e-14,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.315677981058444e-13,
+      "quarantined_targets": []
+    },
+    {
+      "case_id": "D7_adr_2d_mf_n4096",
+      "ref1": "cvode_bdf_klu",
+      "ref2": "diffsol_esdirk34_sparse",
+      "ref1_family": "bdf_sundials_c",
+      "ref2_family": "esdirk34_rust",
+      "rtol_ref": 1e-11,
+      "atol_ref": 9.999999999999999e-14,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 6.328136042552345e-10,
+      "quarantined_targets": [
+        1e-08,
+        1e-10
+      ]
+    },
+    {
+      "case_id": "E1_robertson_dae",
+      "ref1": "radau5_mass",
+      "ref2": "ida_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 1.885075429086669e-12,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "E2_akzo_nobel_dae",
+      "ref1": "radau5_mass",
+      "ref2": "ida_dense",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "bdf_sundials_c",
+      "rtol_ref": 1e-13,
+      "atol_ref": 1e-15,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 5.568379091158704e-12,
+      "quarantined_targets": [
+        1e-10
+      ]
+    },
+    {
+      "case_id": "E3_transistor_amplifier_dae",
+      "ref1": "radau5_mass",
+      "ref2": "julia_radauiia5_mass",
+      "ref1_family": "radau_iia_fortran",
+      "ref2_family": "radau_iia_julia",
+      "rtol_ref": 1e-11,
+      "atol_ref": 1e-13,
+      "fallback_used": true,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 2.7202545993532112e-08,
+      "quarantined_targets": [
+        0.0001,
+        1e-06,
+        1e-08,
+        1e-10
+      ]
+    },
+    {
+      "case_id": "E4_high_freq_oscillator_events",
+      "ref1": "exact_analytical",
+      "ref2": "exact_analytical",
+      "ref1_family": "analytical",
+      "ref2_family": "analytical",
+      "rtol_ref": 0.0,
+      "atol_ref": 0.0,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 0.0,
+      "quarantined_targets": []
+    },
+    {
+      "case_id": "E5_grazing_double_root_events",
+      "ref1": "exact_analytical",
+      "ref2": "exact_analytical",
+      "ref1_family": "analytical",
+      "ref2_family": "analytical",
+      "rtol_ref": 0.0,
+      "atol_ref": 0.0,
+      "fallback_used": false,
+      "ref1_ok": true,
+      "ref2_ok": true,
+      "dispute_metric": "max_k_max_i_rel_linf",
+      "dispute": 0.0,
+      "quarantined_targets": []
+    }
+  ]
+}

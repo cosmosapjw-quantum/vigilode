@@ -1,0 +1,1178 @@
+{
+  "schema": "vigilode.adversarial-bench.protocol-manifest.v1",
+  "unit": "VIGILODE-ADV-BENCH-20261206",
+  "generated_utc": "2026-12-06T10:00:12.514841+00:00",
+  "baseline_commit": "3c7a34b16c233ef834cf6ee23d2c6fa2dec2295b",
+  "baseline_tree": "0b57b946348295f7ddf5f5b3dbe21f95eca34e48",
+  "package_version": "0.3.0-exp.2",
+  "governance": {
+    "official_release": "HOLD",
+    "original_G0_achieved": false,
+    "production_default_changed": false,
+    "no_wave07": true,
+    "timing_authority": "diagnostic_only",
+    "external_wins_substitute_for_G0": false
+  },
+  "rtol_ladder": [
+    0.0001,
+    1e-05,
+    1e-06,
+    1e-07,
+    1e-08,
+    1e-09,
+    1e-10
+  ],
+  "realized_rtol_ladders": {
+    "ode_and_small_dense_n_le_64": [
+      0.0001,
+      1e-05,
+      1e-06,
+      1e-07,
+      1e-08,
+      1e-09,
+      1e-10
+    ],
+    "medium_1d_pde_n_le_256": [
+      0.0001,
+      1e-05,
+      1e-06,
+      1e-07,
+      1e-08,
+      1e-09
+    ],
+    "query_m1024_and_events": [
+      1e-05,
+      1e-06,
+      1e-07,
+      1e-08
+    ],
+    "large_pde_n_ge_400": [
+      0.0001,
+      1e-05,
+      1e-06,
+      1e-07,
+      1e-08
+    ]
+  },
+  "accuracy_targets": [
+    0.0001,
+    1e-06,
+    1e-08,
+    1e-10
+  ],
+  "measurement_contract": {
+    "warmups": 2,
+    "retained_repeats": 7,
+    "rotation_rule": "(base_shift_sha256 + block + slot) % num_active_arms across all 5 ecosystems via persistent workers",
+    "primary_threads": 1,
+    "primary_pinned_core": 2,
+    "scaling_subtrack_suite": "D",
+    "scaling_threads": 6,
+    "scaling_pinned_cores": "0-5",
+    "isa_target": "native_x86_64 (-march=native -fno-fast-math -ffp-contract=off for C/Fortran; target-cpu=native for Rust; --optimize=3 --math-mode=ieee for Julia; XLA float64 for JAX)",
+    "parity_tolerance": 1e-12,
+    "reference_dispute_metric": "max_k max_i |u1[k][i] - u2[k][i]| / max(1.0, max_{k,i} |u[k][i]|)",
+    "reference_dispute_abs_cap": 1e-09,
+    "reference_dispute_target_ratio": 0.01,
+    "lens_a_max_err_ratio": 1.25,
+    "bootstrap_draws": 10000,
+    "timing_scopes": [
+      "cold_process_seconds",
+      "warm_single_solve_seconds",
+      "workspace_reuse_solve_seconds"
+    ],
+    "terminal_states": [
+      "COMPLETE_OK",
+      "KRYLOV_EXHAUSTED",
+      "STEP_LIMIT_EXCEEDED",
+      "STAGNATION",
+      "ACCURACY_REJECTED",
+      "TIMEOUT_INCOMPLETE",
+      "OUTPUT_GRID_UNSUPPORTED"
+    ],
+    "dvode_budget_policy": {
+      "primary": "IOPT=1, IW(6)=100000, ITASK=5 single-step + TCRIT=t1 + DVINDY Nordsieck interpolation, native Fortran RHS/Jac",
+      "historical_diagnostic": "IOPT=0, MXSTEP=500 (Suite A A3/A5 historical reproduction only; quarantined from league summaries)"
+    },
+    "leagues": {
+      "L1_blackbox": "Standard zero-tuning entrypoints without custom preconditioning, IMEX splitting, FFT, or r=2 spatial changes.",
+      "L2_structured": "Structure-informed / opt-in paths (prepared sparse reuse, IMEX/FFT, fortran_irkc IMEX-RKC, fortran_pirock, W6-C1/C2/C3, preconditioned/recycled Krylov, mol::v2_r2 4th-order operators, polynomial events) compared strictly against structured peers."
+    }
+  },
+  "adversarial_external_auditor": {
+    "model": "claude-opus-5-5-high",
+    "gate1": "Pre-Campaign Harness & Fairness Audit",
+    "gate2": "Post-Campaign Statistical, Numerical & Counterexample Honesty Audit"
+  },
+  "case_count": 39,
+  "cases": [
+    {
+      "id": "A1_robertson_1e11",
+      "suite": "A",
+      "kind": "ode_dense",
+      "n": 3,
+      "t0": 0.0,
+      "t1": 100000000000.0,
+      "atol_factor": 0.0001,
+      "atol_floor": 1e-14,
+      "probe_t": 4.0,
+      "check_positivity": true,
+      "check_mass_sum": 1.0,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "A2_hires",
+      "suite": "A",
+      "kind": "ode_dense",
+      "n": 8,
+      "t0": 0.0,
+      "t1": 321.8122,
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 5.0,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "A3_oregonator",
+      "suite": "A",
+      "kind": "ode_dense",
+      "n": 3,
+      "t0": 0.0,
+      "t1": 360.0,
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 10.0,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "dvode_iopt0_diagnostic": true,
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "A4_vdp_mu10",
+      "suite": "A",
+      "kind": "ode_dense",
+      "n": 2,
+      "t0": 0.0,
+      "t1": 20.0,
+      "params": {
+        "mu": 10.0
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 5.0,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "dvode_iopt0_diagnostic": false,
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "A5_vdp_mu1000",
+      "suite": "A",
+      "kind": "ode_dense",
+      "n": 2,
+      "t0": 0.0,
+      "t1": 2000.0,
+      "params": {
+        "mu": 1000.0
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 500.0,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "dvode_iopt0_diagnostic": true,
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "A6_vdp_mu1e6",
+      "suite": "A",
+      "kind": "ode_dense",
+      "n": 2,
+      "t0": 0.0,
+      "t1": 2000000.0,
+      "params": {
+        "mu": 1000000.0
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 500000.0,
+      "wall_cap_s": 20.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "dvode_iopt0_diagnostic": false,
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "A7_pollution20",
+      "suite": "A",
+      "kind": "ode_dense",
+      "n": 20,
+      "t0": 0.0,
+      "t1": 60.0,
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 5.0,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "A8_e5_ultrascale",
+      "suite": "A",
+      "kind": "ode_dense",
+      "n": 4,
+      "t0": 0.0,
+      "t1": 100000000000.0,
+      "atol_factor": 1e-16,
+      "atol_floor": 1e-24,
+      "probe_t": 1000.0,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "A9_regime_burst_oscillator",
+      "suite": "A",
+      "kind": "ode_switching",
+      "n": 3,
+      "t0": 0.0,
+      "t1": 40.0,
+      "params": {
+        "amp": 4000.0,
+        "width": 0.45,
+        "centers": [
+          5.0,
+          15.0,
+          25.0
+        ],
+        "kick": 0.35,
+        "omega_kick": 2.3
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 5.1,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "A10_kreiss_nonnormal_zerocross",
+      "suite": "A",
+      "kind": "ode_dense",
+      "n": 16,
+      "t0": 0.0,
+      "t1": 10.0,
+      "params": {
+        "shear": 18.0,
+        "omega": 6.0,
+        "cubic": 0.05
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 1.25,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "B1_midpoint_bubble_prothero",
+      "suite": "B",
+      "kind": "ode_dense_interior",
+      "n": 2,
+      "t0": 0.0,
+      "t1": 10.0,
+      "params": {
+        "lambda": -10000.0
+      },
+      "exact_solution": "cos_t_and_t",
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 2.5,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 64
+    },
+    {
+      "id": "B2_midpoint_bubble_vdp50",
+      "suite": "B",
+      "kind": "ode_dense_interior",
+      "n": 2,
+      "t0": 0.0,
+      "t1": 30.0,
+      "params": {
+        "mu": 50.0
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 4.0,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 64
+    },
+    {
+      "id": "B3_query_density_n64_m16",
+      "suite": "B",
+      "kind": "pde_banded_dense",
+      "n": 64,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "diff": 0.05,
+        "react": 2.0,
+        "m_queries": 16
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.3,
+      "wall_cap_s": 20.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 16
+    },
+    {
+      "id": "B3_query_density_n64_m128",
+      "suite": "B",
+      "kind": "pde_banded_dense",
+      "n": 64,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "diff": 0.05,
+        "react": 2.0,
+        "m_queries": 128
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.3,
+      "wall_cap_s": 20.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 128
+    },
+    {
+      "id": "B3_query_density_n64_m1024",
+      "suite": "B",
+      "kind": "pde_banded_dense",
+      "n": 64,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "diff": 0.05,
+        "react": 2.0,
+        "m_queries": 1024
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.3,
+      "wall_cap_s": 20.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 1024
+    },
+    {
+      "id": "B4_query_density_n256_m16",
+      "suite": "B",
+      "kind": "pde_banded_dense",
+      "n": 256,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "diff": 0.05,
+        "react": 2.0,
+        "m_queries": 16
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.3,
+      "wall_cap_s": 20.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 16
+    },
+    {
+      "id": "B4_query_density_n256_m128",
+      "suite": "B",
+      "kind": "pde_banded_dense",
+      "n": 256,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "diff": 0.05,
+        "react": 2.0,
+        "m_queries": 128
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.3,
+      "wall_cap_s": 20.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 128
+    },
+    {
+      "id": "B4_query_density_n256_m1024",
+      "suite": "B",
+      "kind": "pde_banded_dense",
+      "n": 256,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "diff": 0.05,
+        "react": 2.0,
+        "m_queries": 1024
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.3,
+      "wall_cap_s": 20.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 1024
+    },
+    {
+      "id": "C1_imex6_noncommuting_band_n256",
+      "suite": "C",
+      "kind": "pde_banded_imex",
+      "n": 256,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "d0": 0.02,
+        "d1": 0.08,
+        "adv": 0.5,
+        "react": 25.0,
+        "thresh": 0.25
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.2,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "C2_imex6_noncommuting_band_n1024",
+      "suite": "C",
+      "kind": "pde_banded_imex",
+      "n": 1024,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "d0": 0.02,
+        "d1": 0.08,
+        "adv": 0.5,
+        "react": 25.0,
+        "thresh": 0.25
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.2,
+      "wall_cap_s": 25.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "C3_periodic_burgers_react_n256",
+      "suite": "C",
+      "kind": "pde_periodic_imex",
+      "n": 256,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "nu": 0.05,
+        "react": 4.0,
+        "length": 6.283185307179586
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.25,
+      "wall_cap_s": 20.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "C4_brusselator_2d_sparse_n512",
+      "suite": "C",
+      "kind": "pde_sparse_2d",
+      "n": 512,
+      "nx": 16,
+      "ny": 16,
+      "t0": 0.0,
+      "t1": 2.0,
+      "params": {
+        "a": 1.0,
+        "b": 3.0,
+        "alpha": 0.02,
+        "b_reuse_seq": [
+          2.8,
+          2.9,
+          3.0,
+          3.1,
+          3.2
+        ]
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.5,
+      "wall_cap_s": 25.0,
+      "measure_workspace_reuse": true,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "endpoint_final_time",
+      "len_t_eval": 2
+    },
+    {
+      "id": "C5_brusselator_2d_sparse_n2048",
+      "suite": "C",
+      "kind": "pde_sparse_2d",
+      "n": 2048,
+      "nx": 32,
+      "ny": 32,
+      "t0": 0.0,
+      "t1": 2.0,
+      "params": {
+        "a": 1.0,
+        "b": 3.0,
+        "alpha": 0.02,
+        "b_reuse_seq": [
+          2.8,
+          2.9,
+          3.0,
+          3.1,
+          3.2
+        ]
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.5,
+      "wall_cap_s": 60.0,
+      "measure_workspace_reuse": true,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "endpoint_final_time",
+      "len_t_eval": 2
+    },
+    {
+      "id": "C6_brusselator_2d_sparse_n4096",
+      "suite": "C",
+      "kind": "pde_sparse_2d",
+      "n": 4096,
+      "nx": 32,
+      "ny": 64,
+      "t0": 0.0,
+      "t1": 2.0,
+      "params": {
+        "a": 1.0,
+        "b": 3.0,
+        "alpha": 0.02,
+        "b_reuse_seq": [
+          2.8,
+          2.9,
+          3.0,
+          3.1,
+          3.2
+        ]
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.5,
+      "wall_cap_s": 60.0,
+      "measure_workspace_reuse": true,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "endpoint_final_time",
+      "len_t_eval": 2
+    },
+    {
+      "id": "D1_helmholtz_3d_pnd",
+      "suite": "D",
+      "kind": "mol_v2_r2_factorial",
+      "subkind": "helmholtz_3d_pnd",
+      "t0": 0.0,
+      "t1": 0.25,
+      "grids_r1": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          12,
+          12,
+          12
+        ],
+        [
+          16,
+          16,
+          16
+        ]
+      ],
+      "grids_r2": [
+        [
+          8,
+          8,
+          8
+        ],
+        [
+          12,
+          12,
+          12
+        ]
+      ],
+      "params": {
+        "lengths": [
+          1.0,
+          1.2,
+          0.9
+        ],
+        "diff": [
+          0.15,
+          0.12,
+          0.18
+        ],
+        "decay": 1.5
+      },
+      "exact_solution": "manufactured_3d_pnd",
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "wall_cap_s": 60.0,
+      "scaling_6t": true,
+      "leagues": [
+        "L2_structured"
+      ]
+    },
+    {
+      "id": "D2_allen_cahn_2d",
+      "suite": "D",
+      "kind": "mol_v2_r2_factorial",
+      "subkind": "allen_cahn_2d",
+      "t0": 0.0,
+      "t1": 0.5,
+      "grids_r1": [
+        [
+          24,
+          24
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          48,
+          48
+        ]
+      ],
+      "grids_r2": [
+        [
+          16,
+          16
+        ],
+        [
+          24,
+          24
+        ],
+        [
+          32,
+          32
+        ]
+      ],
+      "ref_grid": [
+        64,
+        64
+      ],
+      "params": {
+        "eps": 0.08,
+        "lengths": [
+          1.0,
+          1.0
+        ]
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "wall_cap_s": 60.0,
+      "leagues": [
+        "L2_structured"
+      ]
+    },
+    {
+      "id": "D3_gray_scott_2d",
+      "suite": "D",
+      "kind": "mol_v2_r2_factorial",
+      "subkind": "gray_scott_2d",
+      "t0": 0.0,
+      "t1": 2.0,
+      "grids_r1": [
+        [
+          24,
+          24
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          48,
+          48
+        ]
+      ],
+      "grids_r2": [
+        [
+          16,
+          16
+        ],
+        [
+          24,
+          24
+        ],
+        [
+          32,
+          32
+        ]
+      ],
+      "ref_grid": [
+        64,
+        64
+      ],
+      "params": {
+        "du": 0.0002,
+        "dv": 0.0001,
+        "feed": 0.04,
+        "kill": 0.06,
+        "lengths": [
+          1.0,
+          1.0
+        ]
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "wall_cap_s": 60.0,
+      "scaling_6t": true,
+      "leagues": [
+        "L2_structured"
+      ]
+    },
+    {
+      "id": "D4_sphere_diffusion_band_y22",
+      "suite": "D",
+      "kind": "mol_v2_r2_factorial",
+      "subkind": "sphere_y22",
+      "t0": 0.0,
+      "t1": 0.25,
+      "grids_r1": [
+        [
+          16,
+          32
+        ],
+        [
+          24,
+          48
+        ],
+        [
+          32,
+          64
+        ]
+      ],
+      "grids_r2": [
+        [
+          16,
+          32
+        ],
+        [
+          24,
+          48
+        ]
+      ],
+      "params": {
+        "diff": 0.2,
+        "radius": 1.0,
+        "mode": "Y22_band"
+      },
+      "exact_solution": "sphere_harmonic_l2",
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "wall_cap_s": 60.0,
+      "leagues": [
+        "L2_structured"
+      ]
+    },
+    {
+      "id": "D5_sphere_diffusion_zonal_y10_adversarial",
+      "suite": "D",
+      "kind": "mol_v2_r2_factorial",
+      "subkind": "sphere_y10_zonal",
+      "t0": 0.0,
+      "t1": 0.25,
+      "grids_r1": [
+        [
+          16,
+          32
+        ],
+        [
+          24,
+          48
+        ],
+        [
+          32,
+          64
+        ]
+      ],
+      "grids_r2": [
+        [
+          16,
+          32
+        ],
+        [
+          24,
+          48
+        ],
+        [
+          32,
+          64
+        ]
+      ],
+      "params": {
+        "diff": 0.2,
+        "radius": 1.0,
+        "mode": "Y10_zonal_adversarial"
+      },
+      "exact_solution": "sphere_harmonic_l1",
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "wall_cap_s": 60.0,
+      "leagues": [
+        "L2_structured"
+      ]
+    },
+    {
+      "id": "D6_c5_fisher_kpp_n200",
+      "suite": "D",
+      "kind": "pde_c5_mf_crossover",
+      "n": 200,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "exact_c5_fisher": true
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.3,
+      "wall_cap_s": 25.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "endpoint_final_time",
+      "len_t_eval": 2
+    },
+    {
+      "id": "D6_c5_fisher_kpp_n400",
+      "suite": "D",
+      "kind": "pde_c5_mf_crossover",
+      "n": 400,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "exact_c5_fisher": true
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.3,
+      "wall_cap_s": 25.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "endpoint_final_time",
+      "len_t_eval": 2
+    },
+    {
+      "id": "D6_c5_fisher_kpp_n800",
+      "suite": "D",
+      "kind": "pde_c5_mf_crossover",
+      "n": 800,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "exact_c5_fisher": true
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.3,
+      "wall_cap_s": 60.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "endpoint_final_time",
+      "len_t_eval": 2
+    },
+    {
+      "id": "D6_c5_fisher_kpp_n1600",
+      "suite": "D",
+      "kind": "pde_c5_mf_crossover",
+      "n": 1600,
+      "ml": 1,
+      "mu": 1,
+      "t0": 0.0,
+      "t1": 1.0,
+      "params": {
+        "exact_c5_fisher": true
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.3,
+      "wall_cap_s": 60.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "endpoint_final_time",
+      "len_t_eval": 2
+    },
+    {
+      "id": "D7_adr_2d_mf_n4096",
+      "suite": "D",
+      "kind": "pde_adr_2d_mf",
+      "n": 4096,
+      "nx": 64,
+      "ny": 64,
+      "ml": 64,
+      "mu": 64,
+      "t0": 0.0,
+      "t1": 0.5,
+      "params": {
+        "dx_diff": 0.02,
+        "dy_diff": 0.02,
+        "ax": 0.4,
+        "ay": -0.3,
+        "react": 4.0
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.15,
+      "wall_cap_s": 60.0,
+      "scaling_6t": true,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "endpoint_final_time",
+      "len_t_eval": 2
+    },
+    {
+      "id": "E1_robertson_dae",
+      "suite": "E",
+      "kind": "dae_mass_matrix",
+      "n": 3,
+      "t0": 0.0,
+      "t1": 100000.0,
+      "yp0": [
+        -0.04,
+        0.04,
+        0.0
+      ],
+      "mass_matrix_diag": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "atol_factor": 0.0001,
+      "atol_floor": 1e-14,
+      "probe_t": 4.0,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 8
+    },
+    {
+      "id": "E2_akzo_nobel_dae",
+      "suite": "E",
+      "kind": "dae_mass_matrix",
+      "n": 6,
+      "t0": 0.0,
+      "t1": 180.0,
+      "mass_matrix_diag": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 10.0,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "E3_transistor_amplifier_dae",
+      "suite": "E",
+      "kind": "dae_mass_matrix",
+      "n": 8,
+      "t0": 0.0,
+      "t1": 0.2,
+      "mass_non_diagonal": true,
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 0.01,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "E4_high_freq_oscillator_events",
+      "suite": "E",
+      "kind": "events_odd_crossing",
+      "n": 2,
+      "t0": 0.0,
+      "t1": 20.0,
+      "params": {
+        "omega": 3.0,
+        "zeta": 0.05,
+        "threshold": 0.25
+      },
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 1.0,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    },
+    {
+      "id": "E5_grazing_double_root_events",
+      "suite": "E",
+      "kind": "events_grazing_double",
+      "n": 2,
+      "t0": 0.0,
+      "t1": 10.0,
+      "params": {
+        "omega": 1.0,
+        "tangent_level": 1.0,
+        "double_eps": 0.0001
+      },
+      "exact_solution": "sin_t_cos_t",
+      "atol_factor": 0.01,
+      "atol_floor": 1e-12,
+      "probe_t": 1.5,
+      "wall_cap_s": 15.0,
+      "leagues": [
+        "L1_blackbox",
+        "L2_structured"
+      ],
+      "grid_scope": "dense_trajectory",
+      "len_t_eval": 12
+    }
+  ]
+}

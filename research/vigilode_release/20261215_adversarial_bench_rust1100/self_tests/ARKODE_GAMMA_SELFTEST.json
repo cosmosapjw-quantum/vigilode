@@ -1,0 +1,40 @@
+{
+  "selftest": "arkode-gamma",
+  "unit_shift_checks": [
+    {
+      "gamma": 0.0025,
+      "relative_true_residual": 2.6201122776266615e-16,
+      "pass": true
+    },
+    {
+      "gamma": 0.17,
+      "relative_true_residual": 2.6201122776266615e-16,
+      "pass": true
+    },
+    {
+      "gamma": 0.011,
+      "relative_true_residual": 2.6201122776266615e-16,
+      "pass": true
+    },
+    {
+      "gamma": 0.95,
+      "relative_true_residual": 2.6201122776266615e-16,
+      "pass": true
+    }
+  ],
+  "unit_distinct_gammas": 4,
+  "gamma_api_error_rejected": true,
+  "c3_e2e_check": {
+    "fftw_terminal_state": "COMPLETE_OK",
+    "klu_terminal_state": "COMPLETE_OK",
+    "fftw_steps": 63,
+    "fftw_linear_solves": 355,
+    "fftw_gamma_samples": 355,
+    "fftw_distinct_gammas": 48,
+    "fftw_gamma_min": 6.779092358336166e-05,
+    "fftw_gamma_max": 0.016139060451936332,
+    "fftw_vs_klu_max_rel_diff": 3.951027114416568e-14,
+    "pass": true
+  },
+  "pass": true
+}
