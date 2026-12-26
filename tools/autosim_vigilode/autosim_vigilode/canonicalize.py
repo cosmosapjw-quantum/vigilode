@@ -36,7 +36,7 @@ def canonicalize_value(val: Any) -> Any:
         if not math.isfinite(val):
             raise ValueError(f"non-finite float forbidden in canonical payload: {val!r}")
         # Collapse -0.0 to 0.0 for canonical stability
-        return 0.0 if val == 0.0 else float(f"{val:.15g}")
+        return 0.0 if val == 0.0 else val
     if isinstance(val, Fraction):
         return canonical_rational_str(val)
     if isinstance(val, (list, tuple)):

@@ -169,12 +169,21 @@ class TestAutosimVigilode(unittest.TestCase):
                 "metrics": {"matched_error_wall_seconds": 0.06, "endpoint_error": 1e-7, "jvp_calls": 80000},
             },
         ]
+        from autosim_vigilode.pareto import PARETO_OBJECTIVES_13
+        self.assertEqual(compute_pareto_front(recs)["ranking_eligible_count"], 0)
+        for record in recs:
+            record["metrics"] = {
+                **dict.fromkeys(PARETO_OBJECTIVES_13, 0), **record["metrics"],
+                "steady_alloc_measured": True, "steady_alloc_bytes_measured": 0,
+                "worst_block_ratio": 1., "cost_basis": "matched_achieved_error",
+                "comparison_sha": "f" * 64, "native_request_sha": "a" * 64,
+            }
         p = compute_pareto_front(recs)
-        self.assertIn("matrix_free_stiff_18cell", p["suite_pareto_fronts"])
-        self.assertIn("numerical_f06_band", p["suite_pareto_fronts"])
-        self.assertEqual(p["suite_pareto_fronts"]["numerical_f06_band"]["distinct_pareto_front_size"], 1)
-        self.assertEqual(p["suite_pareto_fronts"]["numerical_f06_band"]["total_admitted_variants_on_front"], 2)
-        self.assertEqual(p["suite_pareto_fronts"]["matrix_free_stiff_18cell"]["distinct_pareto_front_size"], 1)
+        self.assertIn(("matrix_free_stiff_18cell/" + "f" * 64), p["suite_pareto_fronts"])
+        self.assertIn(("numerical_f06_band/" + "f" * 64), p["suite_pareto_fronts"])
+        self.assertEqual(p["suite_pareto_fronts"][("numerical_f06_band/" + "f" * 64)]["distinct_pareto_front_size"], 1)
+        self.assertEqual(p["suite_pareto_fronts"][("numerical_f06_band/" + "f" * 64)]["total_admitted_variants_on_front"], 2)
+        self.assertEqual(p["suite_pareto_fronts"][("matrix_free_stiff_18cell/" + "f" * 64)]["distinct_pareto_front_size"], 1)
 
         # 2. Exact sweep has 100% unique canonical tableaux and non-zero stability rejections
         sw = run_exact_screening_sweep(n_proposals=64)

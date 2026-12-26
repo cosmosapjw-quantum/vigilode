@@ -102,6 +102,11 @@ def validate_candidate_dict(raw: dict[str, Any]) -> tuple[bool, list[str]]:
     if errors:
         return False, errors
 
+    for axis in REQUIRED_24_AXES[3:18] + ("exact_coefficients",):
+        if not isinstance(raw[axis], dict):
+            errors.append(f"expected object for {axis}")
+    if errors:
+        return False, errors
     mode = raw["mode"]
     if mode not in VALID_MODES:
         errors.append(f"invalid mode {mode!r}; expected one of {VALID_MODES}")

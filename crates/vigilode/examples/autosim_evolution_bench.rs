@@ -253,7 +253,7 @@ fn build_dev_mf_problem(kind: &str, n: usize) -> (OdeProblem, Vec<f64>, Vec<f64>
     (ode, y0, diag)
 }
 
-/// High-precision reference via tight protected RODAS5P (`rtol=1e-12, atol=1e-14`).
+/// Same-family development reference via tight protected RODAS5P (`rtol=1e-12, atol=1e-14`).
 fn ref_mf_solution(ode: &OdeProblem, y0: &[f64], t_end: f64) -> Vec<f64> {
     let adaptive = AdaptiveStepConfig {
         rtol: 1.0e-12,
@@ -271,7 +271,16 @@ fn ref_mf_solution(ode: &OdeProblem, y0: &[f64], t_end: f64) -> Vec<f64> {
     let res = ws
         .integrate_observed(ode, (0.0, t_end), y0, &adaptive, &sched)
         .expect("reference solve failed");
-    res.y.last().cloned().unwrap()
+    assert!(
+        res.success && res.t.last() == Some(&t_end) && res.t.len() == res.y.len(),
+        "incomplete protected reference"
+    );
+    let last = res.y.last().expect("empty reference");
+    assert!(
+        last.len() == y0.len() && last.iter().all(|v| v.is_finite()),
+        "invalid protected reference"
+    );
+    last.clone()
 }
 
 fn max_rel_err(y: &[f64], y_ref: &[f64]) -> f64 {

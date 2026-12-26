@@ -1491,16 +1491,15 @@ pub fn select_f05_deterministic_route(profile: &ProblemStructureProfile) -> F05P
     }
 }
 
-/// Deterministic 2-JVP algebraic structure probe on `ode` at `(t0, y0)` (no problem labels).
+/// Probe a local Jacobian for the opt-in F05 matrix-free route.
 ///
-/// Uses unit constant vector `v_const[i] = 1/sqrt(n)` and alternating vector
-/// `v_alt[i] = (-1)^i / sqrt(n)` to evaluate `w = J v` and off-diagonal action
-/// `r = (J - D) v`:
-/// - `directed_spread = |<v_const, r_const> - <v_alt, r_alt>|` separates one-sided
-///   nonnormal advection/Jordan coupling (`nonnormal`) from both symmetric coupling
-///   (`regular_stiff`) and skew-symmetric oscillatory blocks (`osc_stiff`, where
-///   `v^T S v = 0`).
-/// - Returns `(stiffness_quotient, nonnormality_indicator, pc_contraction_benefit, probe_jvp_calls)`.
+/// First measure the off-diagonal action on constant and alternating unit vectors.
+/// With an explicit diagonal, if both responses look diagonal to roundoff, test
+/// additional binary column partitions. For a hidden pair K(e_j - e_k) in one
+/// row, some partition separates j and k and gives a residual of magnitude 2|K|.
+/// This is a routing heuristic: a small score does not certify normality or
+/// exclude transient growth. Return stiffness, risk score, PC benefit and the
+/// actual JVP count (zero if unavailable, otherwise 2 plus the extra partitions).
 pub fn probe_f05_matrix_free_structure(
     ode: &OdeProblem,
     t0: f64,
@@ -1508,12 +1507,20 @@ pub fn probe_f05_matrix_free_structure(
     j_diag: Option<&[f64]>,
 ) -> CoreResult<(f64, f64, f64, u64)> {
     let n = ode.dimension;
-    if n == 0 || y0.len() != n {
+    if n == 0 || y0.len() != n || j_diag.is_some_and(|d| d.len() != n) {
         return Err(CoreError::Dimension("invalid probe dimension".into()));
+    }
+    if !t0.is_finite()
+        || y0
+            .iter()
+            .chain(j_diag.unwrap_or_default())
+            .any(|x| !x.is_finite())
+    {
+        return Err(CoreError::NonFinite("invalid F05 probe input".into()));
     }
     let inv_sqrt_n = 1.0 / (n as f64).sqrt();
     let v_const = vec![inv_sqrt_n; n];
-    let v_alt: Vec<f64> = (0..n)
+    let mut v_alt: Vec<f64> = (0..n)
         .map(|i| {
             if i.is_multiple_of(2) {
                 inv_sqrt_n
@@ -1531,7 +1538,8 @@ pub fn probe_f05_matrix_free_structure(
     };
     (jvp)(t0, y0, &v_const, &mut w_const)?;
     (jvp)(t0, y0, &v_alt, &mut w_alt)?;
-    let probe_jvp_calls = 2u64;
+    let mut probe_jvp_calls = 2u64;
+    let mut residual_max = 0.0_f64;
 
     // Diagonal spectrum & off-diagonal action r = J v - D v
     let mut max_abs_d = 0.0_f64;
@@ -1557,6 +1565,10 @@ pub fn probe_f05_matrix_free_structure(
 
         let rc = w_const[i] - d_i * v_const[i];
         let ra = w_alt[i] - d_i * v_alt[i];
+        if !rc.is_finite() || !ra.is_finite() {
+            return Err(CoreError::NonFinite("invalid F05 JVP".into()));
+        }
+        residual_max = residual_max.max(rc.abs()).max(ra.abs());
         q_const += v_const[i] * rc;
         q_alt += v_alt[i] * ra;
         off_norm_sq += rc * rc;
@@ -1568,10 +1580,42 @@ pub fn probe_f05_matrix_free_structure(
         1.0
     };
     let directed_spread = (q_const - q_alt).abs();
-    let nonnormality_indicator = 2.0 * directed_spread;
+    if !directed_spread.is_finite() || !sum_abs_d.is_finite() || !off_norm_sq.is_finite() {
+        return Err(CoreError::NonFinite("F05 probe reduction overflow".into()));
+    }
+    let mut nonnormality_indicator = 2.0 * directed_spread;
+    let mut sampled_action = off_norm_sq.sqrt();
+    if let Some(diag) = j_diag
+        && n > 2
+        && residual_max <= f64::EPSILON * (max_abs_d * inv_sqrt_n)
+    {
+        // Bit 0 already appeared in v_alt. The remaining signs have unit
+        // infinity norm. Reuse the same two buffers for all column cuts.
+        let bits = usize::BITS - (n - 1).leading_zeros();
+        for bit in 1..bits {
+            for (i, x) in v_alt.iter_mut().enumerate() {
+                *x = if (i >> bit) & 1 == 0 { 1.0 } else { -1.0 };
+            }
+            w_alt.fill(0.0);
+            (jvp)(t0, y0, &v_alt, &mut w_alt)?;
+            probe_jvp_calls += 1;
+            for i in 0..n {
+                let action = (w_alt[i] - diag[i] * v_alt[i]).abs();
+                if !action.is_finite() {
+                    return Err(CoreError::NonFinite("invalid F05 partition JVP".into()));
+                }
+                // Observed lower bound on ||J-D||_inf in exact arithmetic.
+                nonnormality_indicator = nonnormality_indicator.max(action);
+                sampled_action = sampled_action.max(action);
+            }
+        }
+    }
+    if !stiffness_quotient.is_finite() || !nonnormality_indicator.is_finite() {
+        return Err(CoreError::NonFinite("F05 score overflow".into()));
+    }
     let avg_abs_d = (sum_abs_d / (n as f64)).max(1.0);
     let pc_contraction_benefit = if j_diag.is_some() {
-        1.0 / (1.0 + off_norm_sq.sqrt() / avg_abs_d)
+        1.0 / (1.0 + sampled_action / avg_abs_d)
     } else {
         0.0
     };
@@ -1584,7 +1628,7 @@ pub fn probe_f05_matrix_free_structure(
 }
 
 /// Execute `F05` deterministic portfolio on a matrix-free `OdeProblem` using the real
-/// 2-JVP runtime structure probe (`probe_f05_matrix_free_structure`), charging probe
+/// adaptive JVP structure probe (`probe_f05_matrix_free_structure`), charging probe
 /// JVP work honestly into `counters.jvp_calls` and `receipt.probe_jvp_calls`.
 pub fn run_f05_matrix_free_portfolio_probed(
     ode: &OdeProblem,
@@ -1626,6 +1670,14 @@ pub fn run_f05_matrix_free_portfolio(
     nonnormality_indicator: f64,
     pc_contraction_benefit: f64,
 ) -> CoreResult<(F05PortfolioDecision, CompositePortfolioRun)> {
+    if ode.dimension == 0
+        || y0.len() != ode.dimension
+        || j_diag.is_some_and(|d| d.len() != ode.dimension)
+    {
+        return Err(CoreError::Dimension(
+            "invalid F05 portfolio dimension".into(),
+        ));
+    }
     let profile = ProblemStructureProfile {
         dimension: ode.dimension,
         bandwidth: None,
@@ -1760,10 +1812,9 @@ pub fn run_f05_matrix_free_portfolio(
 // F06: Zero-Allocation Band-to-Dense Scratch Workspace & Support-Aware Mass
 // ============================================================================
 
-/// Preallocated numerical-mode workspace replacing per-call heap allocations in
-/// `band_as_dense`: clears only the `O(n * (lower + upper + 1))` band entries and
-/// guarantees **bitwise-identical** `DenseMatrix` contents with `0 req / 0 B` steady
-/// heap allocations.
+/// Opt-in scratch with two explicitly distinct layouts. The scratch is cleared
+/// on every fill. Only the active entries of the dense output are overwritten.
+/// The consumer may still allocate or copy the returned slice.
 pub struct PreallocatedBandDenseWorkspace {
     n: usize,
     lower: usize,
@@ -1779,19 +1830,66 @@ impl PreallocatedBandDenseWorkspace {
                 "invalid band geometry for PreallocatedBandDenseWorkspace".into(),
             ));
         }
-        let width = lower + upper + 1;
+        let (band_len, dense_len) = Self::lengths(n, lower, upper)?;
         Ok(Self {
             n,
             lower,
             upper,
-            band_scratch: vec![0.0; n * width],
-            dense_data: vec![0.0; n * n],
+            band_scratch: vec![0.0; band_len],
+            dense_data: vec![0.0; dense_len],
         })
     }
 
-    /// Assemble dense row-major Jacobian from a band-fill callback in `O(n * (lower + upper + 1))`
-    /// with **zero heap allocations**. Layout matches `vigilode::Jacobian::banded`:
-    /// `values[(upper + i - j) * n + j] = J[i, j]`.
+    fn lengths(n: usize, lower: usize, upper: usize) -> CoreResult<(usize, usize)> {
+        let invalid = || CoreError::InvalidInput("invalid band workspace dimensions".into());
+        if n == 0 || lower >= n || upper >= n {
+            return Err(invalid());
+        }
+        let width = lower
+            .checked_add(upper)
+            .and_then(|w| w.checked_add(1))
+            .ok_or_else(invalid)?;
+        let size = |w| {
+            n.checked_mul(w)
+                .filter(|&k| k <= isize::MAX as usize / size_of::<f64>())
+                .ok_or_else(invalid)
+        };
+        Ok((size(width)?, size(n)?))
+    }
+
+    /// Public Jacobian::banded row layout. Padding is never consumed.
+    /// Missing entries inside the band are zero, including after a failed fill.
+    pub fn assemble_from_facade_band<F>(
+        &mut self,
+        t: f64,
+        y: &[f64],
+        mut fill: F,
+    ) -> CoreResult<&[f64]>
+    where
+        F: FnMut(f64, &[f64], &mut [f64]) -> CoreResult<()>,
+    {
+        let n = self.n;
+        if !t.is_finite() || y.len() != n || !y.iter().all(|v| v.is_finite()) {
+            return Err(CoreError::InvalidInput("invalid band input".into()));
+        }
+        let width = self.lower + self.upper + 1;
+        self.band_scratch.fill(0.0);
+        fill(t, y, &mut self.band_scratch)?;
+        for i in 0..n {
+            let lo = i.saturating_sub(self.lower);
+            let hi = (i + self.upper + 1).min(n);
+            let start = i * width + (lo + self.lower - i);
+            let row = &self.band_scratch[start..start + (hi - lo)];
+            if !row.iter().all(|v| v.is_finite()) {
+                return Err(CoreError::NonFinite("nonfinite active band entry".into()));
+            }
+            self.dense_data[i * n + lo..i * n + hi].copy_from_slice(row);
+        }
+        Ok(&self.dense_data)
+    }
+
+    /// Historical diagonal-major packed layout. Index (upper + i - j) * n + j.
+    /// For the public band callback use Self::assemble_from_facade_band.
     pub fn assemble_from_band_fill<F>(
         &mut self,
         t: f64,
@@ -1822,7 +1920,7 @@ impl PreallocatedBandDenseWorkspace {
         Ok(&self.dense_data)
     }
 
-    /// Reference unoptimized allocation-per-call `band_as_dense` equivalent for bitwise parity
+    /// Historical packed-layout allocating reference for bitwise parity
     /// and allocation regression benchmarking.
     pub fn reference_allocating_band_as_dense<F>(
         n: usize,
@@ -1835,7 +1933,8 @@ impl PreallocatedBandDenseWorkspace {
     where
         F: FnMut(f64, &[f64], &mut [f64]) -> CoreResult<()>,
     {
-        let mut values = vec![0.0; n * (lower + upper + 1)];
+        let (band_len, _) = Self::lengths(n, lower, upper)?;
+        let mut values = vec![0.0; band_len];
         fill(t, y, &mut values)?;
         let mut dense = vec![0.0; n * n];
         for j in 0..n {

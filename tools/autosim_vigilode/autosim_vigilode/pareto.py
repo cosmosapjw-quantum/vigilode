@@ -8,6 +8,7 @@ speed/efficiency credit to any candidate that fails hard gates!
 from __future__ import annotations
 
 from typing import Any
+import math
 
 # 13 minimization objectives (lower is strictly better; all derived from hard-gated metrics)
 PARETO_OBJECTIVES_13: tuple[str, ...] = (
@@ -44,8 +45,49 @@ def suite_for_family(stage_family: str) -> str:
     return SUITE_BY_FAMILY.get(stage_family, f"other_{stage_family}")
 
 
-def extract_objective_vector(metrics: dict[str, Any]) -> list[float]:
-    return [float(metrics.get(k, 0.0) or 0.0) for k in PARETO_OBJECTIVES_13]
+def _valid(x):
+    return type(x) in (int, float) and math.isfinite(x) and x >= 0
+
+
+def extract_objective_vector(metrics):
+    if not all(_valid(metrics.get(k)) for k in PARETO_OBJECTIVES_13):
+        raise ValueError("incomplete objective evidence")
+    return [float(metrics[k]) for k in PARETO_OBJECTIVES_13]
+
+
+def achieved_error_cost(cases, targets):
+    """Cheapest measured time meeting each target on a finite grid. No extrapolation."""
+    if not targets or any(not _valid(t) for t in targets.values()):
+        raise ValueError("invalid targets")
+    seen = set()
+    selected = {}
+    for row in cases:
+        name = row["case_id"]
+        key = (name, row["rtol"])
+        if key in seen or name not in targets:
+            raise ValueError("duplicate cell or undeclared case")
+        seen.add(key)
+        if row["success"] is not True or row["false_success"] is not False:
+            return None
+        e, t = row["endpoint_error"], row["wall_seconds"]
+        if not _valid(e) or not _valid(t) or not t:
+            return None
+        if e <= targets[name]:
+            selected[name] = min(selected.get(name, math.inf), t)
+    return math.fsum(selected.values()) if selected.keys() == targets.keys() else None
+
+
+def _eligible(row):
+    m = row["metrics"]
+    return (m.get("cost_basis") == "matched_achieved_error"
+            and m.get("steady_alloc_measured") is True
+            and m.get("steady_alloc_bytes_measured") == m.get("steady_alloc_bytes")
+            and all(_valid(m.get(k)) for k in PARETO_OBJECTIVES_13)
+            and m["matched_error_wall_seconds"] > 0 and m["worst_block_ratio"] > 0
+            and m["fallback_fraction"] <= 1
+            and all(isinstance(m.get(k), str) and len(m[k]) == 64
+                    and set(m[k]) <= set("0123456789abcdef")
+                    for k in ("native_request_sha", "comparison_sha")))
 
 
 def dominates(a_vec: list[float], b_vec: list[float], eps: float = 1e-12) -> bool:
@@ -53,11 +95,6 @@ def dominates(a_vec: list[float], b_vec: list[float], eps: float = 1e-12) -> boo
     le_all = all(a <= b + eps for a, b in zip(a_vec, b_vec))
     lt_any = any(a < b - eps for a, b in zip(a_vec, b_vec))
     return le_all and lt_any
-
-
-def _objective_signature(stage_family: str, vec: list[float]) -> tuple[Any, ...]:
-    # Round floating-point objectives to 12 significant digits for exact kernel deduplication
-    return (stage_family,) + tuple(round(v, 12) if abs(v) >= 1e-12 else 0.0 for v in vec)
 
 
 def compute_pareto_front(records: list[dict[str, Any]]) -> dict[str, Any]:
@@ -72,12 +109,13 @@ def compute_pareto_front(records: list[dict[str, Any]]) -> dict[str, Any]:
         and not bool(r.get("false_success", True))
         and r.get("disposition") == "ADMITTED"
     ]
-    rejected = [r for r in records if r not in admitted]
-
-    # Stratify admitted candidates by comparable benchmark suite
+    gate_passes = len(admitted)
+    admitted = [r for r in admitted if _eligible(r)]
+    # Each comparison hash binds common targets, case set and conditions.
     by_suite: dict[str, list[dict[str, Any]]] = {}
     for r in admitted:
-        by_suite.setdefault(suite_for_family(r["stage_family"]), []).append(r)
+        suite = suite_for_family(r["stage_family"]) + "/" + r["metrics"]["comparison_sha"]
+        by_suite.setdefault(suite, []).append(r)
 
     suite_fronts: dict[str, Any] = {}
     dedup_front_all: list[dict[str, Any]] = []
@@ -87,9 +125,12 @@ def compute_pareto_front(records: list[dict[str, Any]]) -> dict[str, Any]:
         # while recording exact clone counts transparently.
         groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
         for r in items:
-            sig = _objective_signature(r["stage_family"], extract_objective_vector(r["metrics"]))
+            sig = (r["stage_family"], r["metrics"]["native_request_sha"])
             groups.setdefault(sig, []).append(r)
 
+        for group in groups.values():
+            if len({tuple(extract_objective_vector(r["metrics"])) for r in group}) > 1:
+                raise ValueError("aggregate independent repeat measurements before ranking")
         reps = [grp[0] for grp in groups.values()]
         clone_counts = [len(grp) for grp in groups.values()]
         vecs = [extract_objective_vector(r["metrics"]) for r in reps]
@@ -112,7 +153,7 @@ def compute_pareto_front(records: list[dict[str, Any]]) -> dict[str, Any]:
                     "identical_kernel_variants_in_group": clone_counts[i],
                     "steady_alloc_measured": bool(r["metrics"].get("steady_alloc_measured", False)),
                     "steady_alloc_bytes_measured": r["metrics"].get("steady_alloc_bytes_measured"),
-                    "objectives": {k: float(r["metrics"].get(k, 0.0) or 0.0) for k in PARETO_OBJECTIVES_13},
+                    "objectives": {k: float(r["metrics"][k]) for k in PARETO_OBJECTIVES_13},
                 }
                 front_entries.append(entry)
                 dedup_front_all.append(entry)
@@ -128,7 +169,7 @@ def compute_pareto_front(records: list[dict[str, Any]]) -> dict[str, Any]:
     # Category champions (best matched_error_wall_seconds among hard-gate-passing candidates per family)
     by_family: dict[str, list[dict[str, Any]]] = {}
     for r in admitted:
-        by_family.setdefault(r["stage_family"], []).append(r)
+        by_family.setdefault(r["stage_family"] + "/" + r["metrics"]["comparison_sha"], []).append(r)
 
     champions: dict[str, Any] = {}
     for fam, items in sorted(by_family.items()):
@@ -141,7 +182,7 @@ def compute_pareto_front(records: list[dict[str, Any]]) -> dict[str, Any]:
             ),
         )
         champions[fam] = {
-            "suite": suite_for_family(fam),
+            "suite": suite_for_family(best["stage_family"]),
             "candidate_id": best["candidate_id"],
             "mode": best["mode"],
             "generation": best["generation"],
@@ -149,14 +190,14 @@ def compute_pareto_front(records: list[dict[str, Any]]) -> dict[str, Any]:
             "matched_error_wall_seconds": float(best["metrics"].get("matched_error_wall_seconds", 0.0)),
             "endpoint_error": float(best["metrics"].get("endpoint_error", 0.0)),
             "jvp_calls": float(best["metrics"].get("jvp_calls", 0.0)),
-            "pc_apps": float(best["metrics"].get("pc_apps", 0.0)),
+            "pc_apps": best["metrics"].get("pc_apps"),
             "constraint_defect": float(best["metrics"].get("constraint_defect", 0.0)),
             "steady_alloc_measured": bool(best["metrics"].get("steady_alloc_measured", False)),
             "steady_alloc_bytes_measured": best["metrics"].get("steady_alloc_bytes_measured"),
         }
 
     return {
-        "schema": "vigilode.autosim.pareto.v2_suite_stratified",
+        "schema": "vigilode.autosim.pareto.v3_evidence_required",
         "stratification_policy": (
             "Pareto dominance is computed strictly within each comparable problem suite "
             "(never pooling F06 microkernels or F04 1D/2D ODEs against 18-cell high-dim stiff suites), "
@@ -164,8 +205,10 @@ def compute_pareto_front(records: list[dict[str, Any]]) -> dict[str, Any]:
         ),
         "objective_names_13": list(PARETO_OBJECTIVES_13),
         "total_evaluated": len(records),
-        "hard_gate_admitted_count": len(admitted),
-        "hard_gate_rejected_count": len(rejected),
+        "hard_gate_admitted_count": gate_passes,
+        "hard_gate_rejected_count": len(records) - gate_passes,
+        "ranking_eligible_count": len(admitted),
+        "incomplete_or_unmatched_cost_count": gate_passes - len(admitted),
         "pareto_front_size": len(dedup_front_all),
         "suite_pareto_fronts": suite_fronts,
         "pareto_front": dedup_front_all,
@@ -182,6 +225,10 @@ def pointwise_regression_audit(
     """Compare matched `(case_id, rtol)` cells between a candidate and baseline without
     hiding regressions behind geometric/aggregate means."""
     base_map = {(c["case_id"], float(c["rtol"])): c for c in baseline_cases}
+    candidate_keys = {(c["case_id"], float(c["rtol"])) for c in candidate_cases}
+    if (not base_map or len(base_map) != len(baseline_cases) or len(candidate_keys) != len(candidate_cases)
+            or candidate_keys != set(base_map)):
+        raise ValueError("pointwise audit requires complete, unique, matching cells")
     ratios: list[dict[str, Any]] = []
     worst_ratio = 0.0
     reg_count = 0

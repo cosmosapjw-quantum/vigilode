@@ -39,6 +39,7 @@ def export_archive_files(
                 "false_success": e["false_success"],
                 "passed_hard_gates": e["passed_hard_gates"],
                 "metrics": e["metrics"],
+                **{k: e[k] for k in ("source_sha", "binary_sha", "suite_sha", "rustc_version", "cpu_id")},
             }
             f.write(canonical_json(row) + "\n")
 

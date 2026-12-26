@@ -25,8 +25,8 @@ from .canonicalize import candidate_id, canonical_json
 from .candidate import validate_candidate_dict
 from .exact_screen import screen_w_method_exact
 from .grammar import BROKEN_SCALAR_SPLIT_EXACT, KUTTA38_ROSW43L_EXACT, seed_candidates
-from .native_runner import evaluate_candidate_full
-from .pareto import compute_pareto_front
+from .native_runner import evaluate_candidate_full, file_sha256, suite_digest
+from .pareto import PARETO_OBJECTIVES_13, compute_pareto_front
 from .provenance import ProvenanceStore
 from .stability import certify_rational_stability
 
@@ -38,14 +38,17 @@ def replay_candidate_from_store(
     bench_bin: Path,
     source_sha: str,
     rustc_version: str,
-    evaluator_version: str = "v2_strict_matched_error",
+    evaluator_version: str = "v3_fixed_suite",
 ) -> dict[str, Any]:
     """Re-execute a stored candidate deterministically from SQLite and verify status/error parity."""
     row = store.conn.execute("SELECT spec_json FROM candidates WHERE candidate_id=?", (cid,)).fetchone()
     if row is None:
         raise KeyError(f"candidate_id not found in store: {cid}")
     spec = json.loads(row[0])
-    prior = store.has_evaluation(cid, evaluator_version, "offline_typed_evolution")
+    prior = store.has_evaluation(
+        cid, evaluator_version, "offline_typed_evolution",
+        context=(source_sha, file_sha256(bench_bin), suite_digest(spec), rustc_version, "unpinned"),
+    )
     re_eval = evaluate_candidate_full(
         spec,
         bench_bin=bench_bin,
@@ -54,8 +57,12 @@ def replay_candidate_from_store(
         source_sha=source_sha,
         rustc_version=rustc_version,
     )
-    matched = prior is None or (
-        prior["disposition"] == re_eval["disposition"]
+    def numeric_cells(value):
+        return [{k: v for k, v in row.items() if k != "wall_seconds"} for row in value["raw"].get("cases", [])]
+
+    matched = prior is not None and bool(numeric_cells(prior)) and (
+        numeric_cells(prior) == numeric_cells(re_eval)
+        and prior["disposition"] == re_eval["disposition"]
         and prior["passed_hard_gates"] == re_eval["passed_hard_gates"]
         and abs(float(prior["metrics"].get("endpoint_error", 0.0)) - float(re_eval["metrics"].get("endpoint_error", 0.0))) <= 1e-12
     )
@@ -149,6 +156,13 @@ def run_negative_controls() -> dict[str, Any]:
             "metrics": {"matched_error_wall_seconds": 0.1, "endpoint_error": 1e-7},
         },
     ]
+    for record in fake_records:
+        record["metrics"] = {
+            **dict.fromkeys(PARETO_OBJECTIVES_13, 0), **record["metrics"],
+            "steady_alloc_measured": True, "steady_alloc_bytes_measured": 0,
+            "worst_block_ratio": 1., "cost_basis": "matched_achieved_error",
+            "comparison_sha": "f" * 64, "native_request_sha": "a" * 64,
+        }
     p8 = compute_pareto_front(fake_records)
     front_ids8 = [x["candidate_id"] for x in p8["pareto_front"]]
     controls.append(

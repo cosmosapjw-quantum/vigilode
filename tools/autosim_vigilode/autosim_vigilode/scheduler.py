@@ -22,7 +22,7 @@ from .grammar import (
     seed_candidates,
 )
 from .mutation import CORE_MODULES, mutate_candidate
-from .native_runner import evaluate_candidate_full
+from .native_runner import evaluate_candidate_full, file_sha256, suite_digest
 from .pareto import compute_pareto_front
 from .provenance import ProvenanceStore
 from .registry import MODULE_META, compute_exact_space_cardinalities
@@ -302,101 +302,63 @@ def run_evolution_campaign(
     bench_bin: Path,
     source_sha: str,
     rustc_version: str,
-    evaluator_version: str = "v2_strict_matched_error",
+    evaluator_version: str = "v3_fixed_suite",
     execution_route: str = "offline_typed_evolution",
-    cpu_id: str = "cpu8",
+    cpu_id: str = "unpinned",
     generations: int = 8,
     target_unique_candidates: int = 1024,
     native_kernel_budget: int = 96,
     seed: int = 20261214,
     alloc_bytes_lookup: dict[str, int] | None = None,
 ) -> dict[str, Any]:
-    """Run multi-generation typed evolution (`G0..G8`) with:
-    - Exact semantic deduplication (`candidate_id`)
-    - >= 15% uniform random exploration and >= 10% novelty selection per generation
-    - Real native Rust evaluation of every distinct numerical kernel configuration (up to
-      `native_kernel_budget`, strictly no fabricated timings — module-mask variants sharing an
-      identical Rust execution payload explicitly record `kernel_cache_reuse = true` and link
-      the exact `native_kernel_job_id` of the executed Rust run!)."""
+    """Evaluate typed proposals under a subprocess budget and immutable execution context."""
     rng = random.Random(seed)
     all_ops = [op["id"] for op in MUTATION_OPERATORS]
     non_xover_ops = [op for op in all_ops if op != "M13_algebraic_convex_crossover"]
 
-    # Map Rust execution request SHA -> native evaluation result (avoiding redundant identical Rust calls
-    # while recording 100% honest provenance distinguishing direct execution vs identical-kernel reuse)
-    kernel_cache: dict[str, dict[str, Any]] = {}
+    binary_sha = file_sha256(bench_bin)
     native_exec_count = 0
-    kernel_reuse_count = 0
+    db_reuses = 0
+    active_jobs: set[str] = set()
 
     def evaluate_or_reuse(cand_dict: dict[str, Any], generation: int) -> dict[str, Any]:
-        nonlocal native_exec_count, kernel_reuse_count
+        nonlocal native_exec_count, db_reuses
         cid = cand_dict["candidate_id"]
         sem = {k: v for k, v in cand_dict.items() if k not in ("candidate_id", "parent_ids", "mutation_operator", "seed", "generation")}
         store.register_candidate(cand_dict, sem, generation=generation)
-        cached_db = store.has_evaluation(cid, evaluator_version, execution_route)
+        cached_db = store.has_evaluation(
+            cid, evaluator_version, execution_route,
+            context=(source_sha, binary_sha, suite_digest(cand_dict), rustc_version, cpu_id),
+        )
         if cached_db is not None:
+            db_reuses += 1
+            active_jobs.add(cached_db["job_id"])
             return cached_db
 
-        # Compute exact Rust execution kernel key (only fields that affect Rust runtime)
-        from .native_runner import build_eval_request
-
-        req = build_eval_request(cand_dict, rtols=[1e-4, 1e-6, 1e-8])
-        req_wo_cid = {k: v for k, v in req.items() if k != "candidate_id"}
-        ec = cand_dict.get("exact_coefficients")
-        kernel_key = sha256_obj({"req": req_wo_cid, "exact_coefficients": ec})
-
-        if kernel_key in kernel_cache:
-            base_res = copy.deepcopy(kernel_cache[kernel_key])
-            kernel_reuse_count += 1
-            res = {
-                **base_res,
-                "candidate_id": cid,
-                "job_id": sha256_obj({"cid": cid, "reused_from": base_res["job_id"], "eval": evaluator_version}),
-                "raw": {
-                    "kernel_cache_reuse": True,
-                    "reused_from_native_job_id": base_res["job_id"],
-                    "reused_from_candidate_id": base_res["candidate_id"],
-                },
-            }
-        else:
-            if native_exec_count >= native_kernel_budget:
-                # Explicitly record budget cap rather than faking a native run
-                res = {
-                    "job_id": sha256_obj({"cid": cid, "budget_capped": True, "eval": evaluator_version}),
-                    "candidate_id": cid,
-                    "disposition": "BUDGET_CAPPED",
-                    "stage": "native_budget",
-                    "reason_code": "NATIVE_KERNEL_BUDGET_REACHED",
-                    "false_success": False,
-                    "passed_hard_gates": False,
-                    "exact_screen": None,
-                    "stability": None,
-                    "metrics": {"matched_error_wall_seconds": 1e30},
-                    "raw": {"budget_capped": True},
-                }
-            else:
-                res = evaluate_candidate_full(
-                    cand_dict,
-                    bench_bin=bench_bin,
-                    evaluator_version=evaluator_version,
-                    execution_route=execution_route,
-                    source_sha=source_sha,
-                    rustc_version=rustc_version,
-                    cpu_id=cpu_id,
-                    rtols=[1e-4, 1e-6, 1e-8],
-                    alloc_bytes_lookup=alloc_bytes_lookup,
-                )
-                native_exec_count += 1
-                kernel_cache[kernel_key] = copy.deepcopy(res)
-
+        # Cross-candidate cache reuse masked DSL changes outside the Rust request.
+        res = evaluate_candidate_full(
+            cand_dict, bench_bin=bench_bin, evaluator_version=evaluator_version,
+            execution_route=execution_route, source_sha=source_sha, rustc_version=rustc_version,
+            cpu_id=cpu_id, alloc_bytes_lookup=alloc_bytes_lookup,
+            allow_native=native_exec_count < native_kernel_budget, campaign_binary_sha=binary_sha,
+        )
+        if res["binary_sha"] != binary_sha:
+            raise RuntimeError("bench binary changed during campaign")
+        native_exec_count += int(res["native_launched"])
+        res["raw"]["native_launched"] = res["native_launched"]
+        if res["disposition"] in ("BUDGET_CAPPED", "TIMEOUT", "EXECUTION_FAILURE"):
+            # Distinct operational attempts must not overwrite a prior refusal.
+            ordinal = store.conn.execute("SELECT COUNT(*) FROM evaluations WHERE candidate_id=?", (cid,)).fetchone()[0]
+            res["job_id"] = sha256_obj({"job": res["job_id"], "attempt": ordinal})
+        active_jobs.add(res["job_id"])
         store.record_evaluation(
             job_id_str=res["job_id"],
             candidate_id=cid,
             evaluator_version=evaluator_version,
             execution_route=execution_route,
             source_sha=source_sha,
-            binary_sha=str(res.get("raw", {}).get("binary_sha", "bound")),
-            suite_sha=sha256_obj({"rtols": [1e-4, 1e-6, 1e-8]}),
+            binary_sha=res["binary_sha"],
+            suite_sha=res["suite_sha"],
             rustc_version=rustc_version,
             cpu_id=cpu_id,
             disposition=res["disposition"],
@@ -480,12 +442,7 @@ def run_evolution_campaign(
                     child = crossover_candidates(pa, pb, child_seed)
                 else:
                     parent = rng.choice(elites)
-                    # Favor module-mask mutations once native kernel budget approaches cap so
-                    # unique candidates reuse verified native kernels honestly
-                    if native_exec_count >= native_kernel_budget - 6:
-                        op = rng.choice(["M01_toggle_single_module", "M02_substitute_compatible_module", "M03_pair_combine", "M04_typed_hyperedge_combine"])
-                    else:
-                        op = rng.choice(non_xover_ops)
+                    op = rng.choice(non_xover_ops)
                     child = mutate_candidate(parent, op, child_seed)
                 bucket = "elite"
 
@@ -509,21 +466,23 @@ def run_evolution_campaign(
                 "random_fraction": rand_made / max(new_in_gen, 1),
                 "novelty_quota_count": novel_made,
                 "novelty_fraction": novel_made / max(new_in_gen, 1),
-                "native_kernels_executed_cum": native_exec_count,
-                "kernel_cache_reuses_cum": kernel_reuse_count,
+                "native_processes_launched_cum": native_exec_count,
+                "sqlite_reuses_cum": db_reuses,
             }
         )
 
+    current = [r for r in store.all_evaluations(evaluator_version) if r["job_id"] in active_jobs]
+    from collections import Counter
     return {
-        "schema": "vigilode.autosim.evolution_coverage.v1",
+        "schema": "vigilode.autosim.evolution_coverage.v3",
         "evaluator_version": evaluator_version,
         "execution_route": execution_route,
         "total_unique_candidates": len(seen_cids),
-        "native_distinct_kernels_executed": native_exec_count,
-        "identical_kernel_reuses": kernel_reuse_count,
-        "dispositions": store.counts_by_disposition(evaluator_version),
+        "native_processes_launched": native_exec_count,
+        "sqlite_reuses": db_reuses,
+        "dispositions": dict(Counter(r["disposition"] for r in current)),
         "generations": gen_stats,
-        "pareto": compute_pareto_front(store.all_evaluations(evaluator_version)),
+        "pareto": compute_pareto_front(current),
     }
 
 
@@ -550,7 +509,7 @@ def run_factorial_ablations(
         res = evaluate_candidate_full(
             c,
             bench_bin=bench_bin,
-            evaluator_version="v2_strict_matched_error",
+            evaluator_version="v3_fixed_suite",
             execution_route="offline_ablation",
             source_sha=source_sha,
             rustc_version=rustc_version,
@@ -566,7 +525,9 @@ def run_factorial_ablations(
     poly4 = make_arm("F01_poly4_pc_on", 10, True, poly_deg=4)
     ex_on = make_arm("F01_exact_exit_on", 10, True, poly_deg=1, exact_exit=True)
 
-    def interaction(metric_key: str) -> float:
+    def interaction(metric_key: str) -> float | None:
+        if any(not x["passed"] or not x["metrics"].get(metric_key) for x in (c0, ca, cb, cab)):
+            return None
         v0 = max(float(c0["metrics"][metric_key]), 1e-12)
         va = max(float(ca["metrics"][metric_key]), 1e-12)
         vb = max(float(cb["metrics"][metric_key]), 1e-12)
@@ -578,8 +539,8 @@ def run_factorial_ablations(
         "formula": "I_AB = log(C_AB * C_0 / (C_A * C_B)); I_AB < 0 indicates synergistic cost reduction",
         "arms": [c0, ca, cb, cab, poly2, poly4, ex_on],
         "interaction_I_AB_jvp_calls": interaction("jvp_calls"),
-        "interaction_I_AB_wall_seconds": interaction("matched_error_wall_seconds"),
-        "all_four_factorial_arms_matched_accuracy": all(x["passed"] for x in (c0, ca, cb, cab)),
+        "interaction_I_AB_fixed_suite_wall_seconds": interaction("fixed_suite_wall_seconds"),
+        "all_four_factorial_arms_passed_fixed_suite": all(x["passed"] for x in (c0, ca, cb, cab)),
     }
 
 
@@ -590,7 +551,7 @@ def run_2x2_coevolution(
     rustc_version: str,
 ) -> dict[str, Any]:
     """Mandatory §13 2x2 Evaluator Coevolution separation:
-    (Old evaluator `v1_naive_jvp_aggregate` vs New evaluator `v2_strict_matched_error`)
+    (Old evaluator `v1_naive_jvp_aggregate` vs New evaluator `v3_fixed_suite`)
     × (Protected baseline vs Candidate cohort including edge cases)."""
     seeds = {s.stage_family: s.to_dict() for s in seed_candidates()}
 
@@ -609,7 +570,7 @@ def run_2x2_coevolution(
     ]
 
     cells: dict[str, dict[str, Any]] = {}
-    for ev_ver in ("v1_naive_jvp_aggregate", "v2_strict_matched_error"):
+    for ev_ver in ("v1_naive_jvp_aggregate", "v3_fixed_suite"):
         for group_name, items in (
             ("protected_solver", [cohort[0]]),
             ("candidate_solvers", cohort[1:]),
@@ -634,7 +595,7 @@ def run_2x2_coevolution(
                         "pointwise_fail_count": r["metrics"].get("pointwise_fail_count", 0),
                         "constraint_defect": r["metrics"].get("constraint_defect", 0.0),
                         "endpoint_error": r["metrics"].get("endpoint_error", 0.0),
-                        "matched_error_wall_seconds": r["metrics"].get("matched_error_wall_seconds", 0.0),
+                        "fixed_suite_wall_seconds": r["metrics"].get("fixed_suite_wall_seconds"),
                         "jvp_calls": r["metrics"].get("jvp_calls", 0),
                     }
                 )
@@ -646,7 +607,7 @@ def run_2x2_coevolution(
             }
 
     v1_cands = {x["label"]: x for x in cells["v1_naive_jvp_aggregate__candidate_solvers"]["results"]}
-    v2_cands = {x["label"]: x for x in cells["v2_strict_matched_error__candidate_solvers"]["results"]}
+    v2_cands = {x["label"]: x for x in cells["v3_fixed_suite__candidate_solvers"]["results"]}
     v1_false_positives_caught_by_v2 = [
         lbl for lbl in v1_cands if v1_cands[lbl]["passed_hard_gates"] and not v2_cands[lbl]["passed_hard_gates"]
     ]
@@ -656,7 +617,7 @@ def run_2x2_coevolution(
         "cells": cells,
         "v1_false_positives_caught_by_v2": v1_false_positives_caught_by_v2,
         "conclusion": (
-            "Strict evaluator v2_strict_matched_error rejects pointwise tolerance and unprojected "
+            "Strict evaluator v3_fixed_suite rejects pointwise tolerance and unprojected "
             "DAE constraint violations that naive aggregate evaluator v1 admits, without fabricating "
             "any artificial speedup on protected_jf_rodas5p."
         ),

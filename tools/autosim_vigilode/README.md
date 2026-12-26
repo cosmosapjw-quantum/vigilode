@@ -23,3 +23,13 @@ Supported subcommands:
 - `verify` — Run independent verification + negative controls + 2x2 evaluator coevolution audit.
 - `report` — Emit all packet summaries (`RESULT.json`, `PARETO.json`, `COVERAGE.json`, etc.).
 - `resume` — Resume an interrupted evolutionary or shard run from SQLite checkpoints.
+
+## Development evaluator v3
+
+Use a new SQLite path for each study. Supply the actual source revision and compiler
+via `--source-sha` and `--rustc-version`. The default `v3_fixed_suite` checks the
+fixed Rust ABI before launch. Variants outside that binding are UNBOUND or fail the
+earlier algebra gate. `native_processes_launched` counts launches including timeouts.
+`sqlite_reuses` counts matching context reads. Neither counts unique algorithms.
+Fixed-suite measurements cannot populate the matched-error Pareto front.
+See `research/vigilode_release/20261226_convergence/AS.md` for the test procedure.

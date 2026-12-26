@@ -148,14 +148,15 @@ class ProvenanceStore:
         self.conn.commit()
         return True
 
-    def has_evaluation(self, cid: str, evaluator_version: str, execution_route: str) -> dict[str, Any] | None:
-        row = self.conn.execute(
-            """SELECT job_id, disposition, passed_hard_gates, metrics_json, raw_json
-               FROM evaluations
-               WHERE candidate_id=? AND evaluator_version=? AND execution_route=?
-               LIMIT 1""",
-            (cid, evaluator_version, execution_route),
-        ).fetchone()
+    def has_evaluation(self, cid, evaluator_version, execution_route, *, context=None):
+        sql = """SELECT job_id, disposition, passed_hard_gates, metrics_json, raw_json
+                 FROM evaluations WHERE candidate_id=? AND evaluator_version=? AND execution_route=?"""
+        args = (cid, evaluator_version, execution_route)
+        if context is not None:
+            sql += """ AND source_sha=? AND binary_sha=? AND suite_sha=? AND rustc_version=? AND cpu_id=?
+                       AND disposition NOT IN ('BUDGET_CAPPED','TIMEOUT','EXECUTION_FAILURE')"""
+            args += context
+        row = self.conn.execute(sql + " ORDER BY rowid DESC LIMIT 1", args).fetchone()
         if row is None:
             return None
         return {
@@ -328,7 +329,7 @@ class ProvenanceStore:
             rows = self.conn.execute(
                 """SELECT e.job_id, e.candidate_id, c.mode, c.stage_family, c.mutation_operator,
                           c.generation, e.evaluator_version, e.execution_route, e.disposition,
-                          e.false_success, e.passed_hard_gates, e.metrics_json, c.spec_json
+                          e.false_success, e.passed_hard_gates, e.metrics_json, c.spec_json, e.source_sha, e.binary_sha, e.suite_sha, e.rustc_version, e.cpu_id
                    FROM evaluations e JOIN candidates c ON e.candidate_id = c.candidate_id
                    WHERE e.evaluator_version=? ORDER BY e.rowid""",
                 (evaluator_version,),
@@ -337,7 +338,7 @@ class ProvenanceStore:
             rows = self.conn.execute(
                 """SELECT e.job_id, e.candidate_id, c.mode, c.stage_family, c.mutation_operator,
                           c.generation, e.evaluator_version, e.execution_route, e.disposition,
-                          e.false_success, e.passed_hard_gates, e.metrics_json, c.spec_json
+                          e.false_success, e.passed_hard_gates, e.metrics_json, c.spec_json, e.source_sha, e.binary_sha, e.suite_sha, e.rustc_version, e.cpu_id
                    FROM evaluations e JOIN candidates c ON e.candidate_id = c.candidate_id
                    ORDER BY e.rowid"""
             ).fetchall()
@@ -358,6 +359,11 @@ class ProvenanceStore:
                     "passed_hard_gates": bool(r[10]),
                     "metrics": json.loads(r[11]),
                     "spec": json.loads(r[12]),
+                    "source_sha": r[13],
+                    "binary_sha": r[14],
+                    "suite_sha": r[15],
+                    "rustc_version": r[16],
+                    "cpu_id": r[17],
                 }
             )
         return out

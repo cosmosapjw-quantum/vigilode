@@ -24,7 +24,7 @@
 //! (every other client) keeps the identity-mass arithmetic bit for bit.
 //!
 //! A diagonal `M` is stored as its diagonal and applied entry by entry in the
-//! driver's own summation order; with the identity diagonal the run is bit
+//! driver's own summation order; without safety intervention the identity run is bit
 //! for bit the run of [`crate::stage_clients::DenseLuStageClient`] in
 //! [`crate::stage_clients::DenseLuMode::InPlace`].
 //!
@@ -2992,6 +2992,27 @@ impl StageLinearSystem for MassDenseLuClient {
         if let Err((defect, invalidate)) =
             self.check_post_solve_safety_with_base(b, rhs_bound_valid, rhs_bq_all_safe_base)
         {
+            // Never change the tolerances or factorization policy. Only a failed
+            // componentwise test on a nonsingular diagonal ODE may request one retry.
+            if defect.kind == MassArithmeticDefectKind::ComponentwiseResidualExceeded
+                && self.step_scale_configured
+                && self.aux_rhs_scale == 1.0
+                && matches!(&self.mass, MassStore::Diagonal(d) if d.iter().all(|v| v.is_normal()))
+            {
+                let updated = self.try_diagonal_correction(b, counters);
+                self.refresh_safe_thresholds();
+                if updated {
+                    match self.check_post_solve_safety_with_base(b, rhs_bound_valid, false) {
+                        Ok(()) => return Ok(()),
+                        Err((rechecked, invalidate_again)) => {
+                            if invalidate || invalidate_again {
+                                self.invalidate_factors();
+                            }
+                            return Err(self.record_defect(rechecked, false));
+                        }
+                    }
+                }
+            }
             if invalidate {
                 self.invalidate_factors();
             }
@@ -3089,6 +3110,75 @@ impl StageLinearSystem for MassDenseLuClient {
 }
 
 impl MassDenseLuClient {
+    /// A single mixed-accumulation iterative refinement on a refused *ordinary*
+    /// diagonal ODE. Work in original row order (the LU solve applies P).
+    /// The caller rebuilds both disposable threshold arrays on every exit.
+    #[cold]
+    #[inline(never)]
+    fn try_diagonal_correction(&mut self, x: &mut [f64], counters: &mut WorkCounters) -> bool {
+        let n = self.n;
+        let (work, rest) = self.f64_slab.split_at_mut(4 * n);
+        let dx = &mut work[2 * n..3 * n];
+        let scale = &rest[..n];
+        let rhs = &rest[5 * n..6 * n];
+        for (i, &(off, lo, hi)) in self.span_slab[..n].iter().enumerate() {
+            let mut sum = rhs[i];
+            let mut tail = 0.0;
+            let mut den = sum.abs();
+            for (&w, &z) in self.w_packed[off..off + (hi - lo)].iter().zip(&x[lo..hi]) {
+                let p = -w * z;
+                if w != 0.0 && z != 0.0 && !p.is_normal() {
+                    return false;
+                }
+                let next = sum + p;
+                let v = next - sum;
+                tail += ((sum - (next - v)) + (p - v)) + (-w).mul_add(z, -p);
+                sum = next;
+                den += p.abs();
+            }
+            let r = sum + tail;
+            // Do not rescue gross defects, non-finites or underflowed products.
+            if !r.is_finite()
+                || !den.is_finite()
+                || r.abs() > f64::EPSILON.sqrt() * den
+                || (den != 0.0 && !den.is_normal())
+                || (r != 0.0 && !r.is_normal())
+            {
+                return false;
+            }
+            dx[i] = r;
+        }
+        counters.direct_solve_calls += 1;
+        if self.in_place {
+            lu_research::solve(
+                self.w.as_slice(),
+                n,
+                &self.idx_slab[..n],
+                &self.idx_slab[n..2 * n],
+                &self.idx_slab[2 * n..3 * n],
+                dx,
+            );
+        } else if !self
+            .faer_in_place
+            .as_mut()
+            .is_some_and(|lu| lu.solve_in_place(n, dx, false).is_ok())
+        {
+            return false;
+        }
+        for ((&z, &d), &s) in x.iter().zip(dx.iter()).zip(scale) {
+            if !d.is_finite() || !(s.is_normal() && s > 0.0) || d.abs() > s || !(z + d).is_finite()
+            {
+                return false;
+            }
+        }
+        for (z, &d) in x.iter_mut().zip(dx.iter()) {
+            if d != 0.0 {
+                *z += d;
+            }
+        }
+        true
+    }
+
     #[allow(dead_code)]
     fn check_post_solve_safety(
         &mut self,
@@ -4282,6 +4372,46 @@ mod tests {
             assert_eq!(d.kind, MassArithmeticDefectKind::AssemblyNonFinite);
             assert_eq!((d.row, d.col), (Some(1), Some(1)));
             assert!(c.solve_in_place(&mut vec![1.; n], &mut wc).is_err());
+        }
+    }
+
+    // PLU first computes 1 - (1 - q), dropping the 2^-55 bit.
+    // Test both LU implementations, then poison the assembly bound on purpose.
+    #[test]
+    fn diagonal_refinement_rechecks_original_rhs_bounds_and_counts_solves() {
+        for n in [2, 65] {
+            let mut m = vec![0.; n * n];
+            for i in 0..n {
+                m[i * n + i] = 1.;
+            }
+            let mut c = MassDenseLuClient::new(n, &m).unwrap();
+            c.jacobian.as_mut_slice()[0] = 0.5;
+            c.jacobian.as_mut_slice()[n] = -1.;
+            c.configure_step_scales(1e-7, &[], 0., &vec![0.; n]);
+            let mut wc = WorkCounters::default();
+            c.factor(1., &mut wc).unwrap();
+            let q = 2f64.powi(-26) + 2f64.powi(-55);
+            let mut b = vec![0.; n];
+            b[0] = q / 2.;
+            b[1] = 1.;
+            let original = b.clone();
+            c.solve_in_place(&mut b, &mut wc).unwrap();
+            assert_eq!(b[0], q);
+            assert_eq!(wc.direct_solve_calls, 2);
+            let mut easy = vec![0.; n];
+            easy[1] = 1.;
+            c.solve_in_place(&mut easy, &mut wc).unwrap();
+            assert_eq!(wc.direct_solve_calls, 3);
+            assert_eq!(easy[1], 1.);
+            let mut bound = vec![0.; n];
+            bound[0] = 1e30;
+            c.observe_stage_rhs_assembly(&bound);
+            assert!(c.solve_in_place(&mut original.clone(), &mut wc).is_err());
+            assert_eq!(
+                c.last_defect().unwrap().kind,
+                MassArithmeticDefectKind::StageRhsCancellationLoss
+            );
+            assert!(c.solve_in_place(&mut easy, &mut wc).is_err());
         }
     }
 

@@ -678,3 +678,219 @@ fn as43_repair_f05_runtime_probe_and_w0_nonautonomous_order4() {
         "W=0 nonautonomous Kutta 3/8 RK4 must preserve order 4 with df_dt=Some, got p={p_obs:.3}"
     );
 }
+
+fn f05_rank_one_fixture(
+    n: usize,
+    row: usize,
+    j: usize,
+    k: usize,
+    gain: f64,
+) -> (OdeProblem, Arc<std::sync::atomic::AtomicU64>) {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    let calls = Arc::new(AtomicU64::new(0));
+    let count = Arc::clone(&calls);
+    let apply = move |v: &[f64], out: &mut [f64]| {
+        for (w, x) in out.iter_mut().zip(v) {
+            *w = -100.0 * x;
+        }
+        out[row] += gain * (v[j] - v[k]);
+    };
+    let ode = OdeProblem::new(
+        "f05_rank_one",
+        n,
+        Arc::new(move |_, y, dy| {
+            apply(y, dy);
+            Ok(())
+        }),
+        None,
+        None,
+        Some(Arc::new(move |_, _, v, out| {
+            count.fetch_add(1, Ordering::Relaxed);
+            apply(v, out);
+            Ok(())
+        })),
+        None,
+        true,
+        None,
+        None,
+    )
+    .unwrap();
+    (ode, calls)
+}
+
+#[test]
+fn f05_hidden_same_parity_pairs_are_discriminated_and_charged() {
+    use std::sync::atomic::Ordering;
+    for n in [3usize, 4, 5, 8, 9, 16, 17, 64, 65] {
+        let y0 = vec![0.0; n];
+        let diag = vec![-100.0; n];
+        let expected = 2 + u64::from((n - 1).ilog2());
+        for j in 0..n {
+            for k in ((j + 2)..n).step_by(2) {
+                let row = (0..n).find(|&r| r != j && r != k).unwrap();
+                let (ode, calls) = f05_rank_one_fixture(n, row, j, k, 1e4);
+                let (_, risk, benefit, probes) =
+                    probe_f05_matrix_free_structure(&ode, 0., &y0, Some(&diag)).unwrap();
+                assert_eq!(probes, expected);
+                assert_eq!(calls.load(Ordering::Relaxed), expected);
+                assert_eq!(risk, 2e4);
+                assert!(benefit < 0.05);
+            }
+        }
+        let (ode, calls) = f05_rank_one_fixture(n, 1, 0, 2, 0.);
+        let (_, risk, benefit, probes) =
+            probe_f05_matrix_free_structure(&ode, 0., &y0, Some(&diag)).unwrap();
+        assert_eq!((risk, benefit, probes), (0., 1., expected));
+        assert_eq!(calls.load(Ordering::Relaxed), expected);
+    }
+}
+
+#[test]
+fn f05_hidden_pair_protected_route_matches_nilpotent_solution() {
+    use std::sync::atomic::Ordering;
+    let (ode, calls) = f05_rank_one_fixture(4, 0, 1, 3, 1e4);
+    let y0 = [0., 1., 0., -1.];
+    let tend = 0.01;
+    let (decision, run) = run_f05_matrix_free_portfolio_probed(
+        &ode,
+        (0., tend),
+        &y0,
+        AdaptiveStepConfig {
+            rtol: 1e-8,
+            atol: 1e-11,
+            ..Default::default()
+        },
+        OutputSchedule::new(vec![0., tend]).unwrap(),
+        Some(&[-100.; 4]),
+        0.75,
+    )
+    .unwrap();
+    assert_eq!(
+        decision.route,
+        DeterministicPortfolioRoute::ProtectedJfRodas5p
+    );
+    assert!(run.success, "{}", run.message);
+    assert_eq!(run.receipt.probe_jvp_calls, 3);
+    assert_eq!(run.counters.jvp_calls, calls.load(Ordering::Relaxed));
+    let decay = (-100.0 * tend).exp();
+    let exact = [200. * decay, decay, 0., -decay];
+    for (value, reference) in run.y.last().unwrap().iter().zip(exact) {
+        assert!(
+            (value - reference).abs() <= 1e-8 * reference.abs() + 1e-11,
+            "{value} vs {reference}"
+        );
+    }
+}
+
+#[test]
+fn f05_probe_invalid_lengths_and_nonfinite_are_errors() {
+    use std::sync::atomic::Ordering;
+    let (ode, calls) = f05_rank_one_fixture(4, 0, 1, 3, 1e4);
+    for d in [&[1.; 3][..], &[1.; 5][..], &[f64::NAN; 4][..]] {
+        assert!(probe_f05_matrix_free_structure(&ode, 0., &[1.; 4], Some(d)).is_err());
+    }
+    assert!(probe_f05_matrix_free_structure(&ode, 0., &[1.; 3], None).is_err());
+    assert!(probe_f05_matrix_free_structure(&ode, 0., &[f64::INFINITY; 4], None).is_err());
+    assert_eq!(calls.load(Ordering::Relaxed), 0);
+    let (bad, calls) = f05_rank_one_fixture(4, 0, 1, 3, f64::MAX);
+    assert!(probe_f05_matrix_free_structure(&bad, 0., &[1.; 4], Some(&[-100.; 4])).is_err());
+    assert_eq!(calls.load(Ordering::Relaxed), 3);
+}
+
+#[test]
+fn f06_facade_band_asymmetric_and_actual_solve() {
+    use std::sync::{
+        Mutex,
+        atomic::{AtomicUsize, Ordering},
+    };
+    const N: usize = 5;
+    // Explicit matrix independent of either packer. Row sums are -1.
+    const J: [f64; 25] = [
+        -4., 1., 2., 0., 0., 3., -7., 1., 2., 0., 0., 3., -7., 1., 2., 0., 0., 3., -5., 1., 0., 0.,
+        0., 3., -4.,
+    ];
+    fn band(out: &mut [f64]) {
+        out.copy_from_slice(&[
+            0., -4., 1., 2., 3., -7., 1., 2., 3., -7., 1., 2., 3., -5., 1., 0., 3., -4., 0., 0.,
+        ]);
+    }
+    let y = [1.; N];
+    assert!(PreallocatedBandDenseWorkspace::new(usize::MAX, 1, 2).is_err());
+    let mut ws = PreallocatedBandDenseWorkspace::new(N, 1, 2).unwrap();
+    let dense = ws
+        .assemble_from_facade_band(0., &y, |_, _, a| {
+            band(a);
+            a[0] = f64::NAN;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(dense, J);
+    assert!(
+        ws.assemble_from_facade_band(0., &y, |_, _, a| {
+            a[17] = f64::NAN;
+            Ok(())
+        })
+        .is_err()
+    );
+    assert_eq!(
+        ws.assemble_from_facade_band(0., &y, |_, _, _| Ok(()))
+            .unwrap(),
+        [0.; 25]
+    );
+    assert!(
+        ws.assemble_from_facade_band(0., &y[..4], |_, _, _| panic!())
+            .is_err()
+    );
+    let scratch = Mutex::new(ws);
+    let count = Arc::new(AtomicUsize::new(0));
+    let seen = count.clone();
+    let solve = |jac| {
+        let p = Problem::new(N, |_, y, dy| {
+            for (v, row) in dy.iter_mut().zip(J.chunks_exact(N)) {
+                *v = row.iter().zip(y).map(|(a, b)| a * b).sum();
+            }
+            Ok::<(), CallbackError>(())
+        })
+        .jacobian(jac)
+        .autonomous();
+        let opts = Options {
+            rtol: 1e-8,
+            atol: Atol::Scalar(1e-11),
+            ..Default::default()
+        };
+        let s = Rodas5p::solve(&p, (0., 1.), &y, &opts).unwrap();
+        assert_eq!(s.status, Status::Success);
+        assert!(
+            s.final_state()
+                .unwrap()
+                .iter()
+                .all(|v| (v - (-1f64).exp()).abs() < 2e-8)
+        );
+        s
+    };
+    let reference = solve(Jacobian::dense(|_, _, out| {
+        out.copy_from_slice(&J);
+        Ok(())
+    }));
+    let builtin = solve(Jacobian::banded(1, 2, |_, _, out| {
+        band(out);
+        Ok(())
+    }));
+    let via = solve(Jacobian::dense(move |t, y, out| {
+        seen.fetch_add(1, Ordering::Relaxed);
+        let mut w = scratch.lock().unwrap();
+        out.copy_from_slice(
+            w.assemble_from_facade_band(t, y, |_, _, a| {
+                band(a);
+                Ok(())
+            })
+            .unwrap(),
+        );
+        Ok(())
+    }));
+    assert!(count.load(Ordering::Relaxed) > 0);
+    for s in [via, builtin] {
+        assert_eq!(s.t, reference.t);
+        assert_eq!(s.y, reference.y);
+    }
+}

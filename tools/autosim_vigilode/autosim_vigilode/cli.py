@@ -67,16 +67,16 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("evaluate", help="Evaluate a single candidate JSON via native Rust binary")
     s.add_argument("--candidate", type=Path, required=True)
     s.add_argument("--bench-bin", type=Path, required=True)
-    s.add_argument("--evaluator-version", type=str, default="v2_strict_matched_error")
-    s.add_argument("--source-sha", type=str, default="local")
-    s.add_argument("--rustc-version", type=str, default="1.100.1")
+    s.add_argument("--evaluator-version", type=str, default="v3_fixed_suite")
+    s.add_argument("--source-sha", type=str, required=True)
+    s.add_argument("--rustc-version", type=str, required=True)
 
     # 6. evolve
     s = sub.add_parser("evolve", help="Run multi-generation evolution (G0..G8) into SQLite provenance DB")
     s.add_argument("--db", type=Path, required=True)
     s.add_argument("--bench-bin", type=Path, required=True)
-    s.add_argument("--source-sha", type=str, default="local")
-    s.add_argument("--rustc-version", type=str, default="1.100.1")
+    s.add_argument("--source-sha", type=str, required=True)
+    s.add_argument("--rustc-version", type=str, required=True)
     s.add_argument("--generations", type=int, default=8)
     s.add_argument("--target-unique", type=int, default=1024)
     s.add_argument("--native-budget", type=int, default=96)
@@ -85,16 +85,16 @@ def build_parser() -> argparse.ArgumentParser:
     # 7. ablate
     s = sub.add_parser("ablate", help="Run factorial I_AB ablations and 2x2 evaluator coevolution")
     s.add_argument("--bench-bin", type=Path, required=True)
-    s.add_argument("--source-sha", type=str, default="local")
-    s.add_argument("--rustc-version", type=str, default="1.100.1")
+    s.add_argument("--source-sha", type=str, required=True)
+    s.add_argument("--rustc-version", type=str, required=True)
 
     # 8. replay
     s = sub.add_parser("replay", help="Deterministically replay a candidate_id from SQLite provenance DB")
     s.add_argument("--db", type=Path, required=True)
     s.add_argument("--candidate-id", type=str, required=True)
     s.add_argument("--bench-bin", type=Path, required=True)
-    s.add_argument("--source-sha", type=str, default="local")
-    s.add_argument("--rustc-version", type=str, default="1.100.1")
+    s.add_argument("--source-sha", type=str, required=True)
+    s.add_argument("--rustc-version", type=str, required=True)
 
     # 9. verify
     s = sub.add_parser("verify", help="Verify packet directory, SQLite integrity, and 10 synthetic negative controls")
@@ -105,7 +105,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("report", help="Export archive JSONL/JSON and Pareto summary from SQLite DB")
     s.add_argument("--db", type=Path, required=True)
     s.add_argument("--out-dir", type=Path, required=True)
-    s.add_argument("--evaluator-version", type=str, default="v2_strict_matched_error")
+    s.add_argument("--evaluator-version", type=str, default="v3_fixed_suite")
 
     # 11. resume
     s = sub.add_parser("resume", help="Inspect SQLite shard checkpoints and resume evolution cleanly")
