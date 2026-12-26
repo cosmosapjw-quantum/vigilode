@@ -1,0 +1,1058 @@
+{
+ "schema": "audit-20261221.default-mass-false-refusals.v1",
+ "environment": "cloud container, x86-64, rustc 1.97.0 (stable), sources from git archive of each commit; no file of the repository modified",
+ "committed_test_nonsingular_diagonal_mass_matches_the_equivalent_ode": {
+  "f12b5338": {
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "rebuilt_workspace_crates": 3,
+   "mass_endpoint": null,
+   "ode_endpoint": null
+  },
+  "da25e5cd": {
+   "result": "ok",
+   "passed": 6,
+   "failed": 0,
+   "rebuilt_workspace_crates": 3,
+   "mass_endpoint": null,
+   "ode_endpoint": null
+  },
+  "bcc65791": {
+   "result": "FAILED",
+   "passed": 5,
+   "failed": 1,
+   "rebuilt_workspace_crates": 3,
+   "mass_endpoint": "7.158270626634842e-1",
+   "ode_endpoint": "7.158270612274026e-1"
+  },
+  "eeef8f42": {
+   "result": "FAILED",
+   "passed": 5,
+   "failed": 1,
+   "rebuilt_workspace_crates": 3,
+   "mass_endpoint": "7.158270626634842e-1",
+   "ode_endpoint": "7.158270612274026e-1"
+  },
+  "7f5ba964": {
+   "result": "FAILED",
+   "passed": 5,
+   "failed": 1,
+   "rebuilt_workspace_crates": 3,
+   "mass_endpoint": "7.158270626634842e-1",
+   "ode_endpoint": "7.158270612274026e-1"
+  },
+  "f8653d52_release": {
+   "result": "FAILED",
+   "mass_endpoint": "7.158270626634842e-1",
+   "ode_endpoint": "7.158270612274026e-1"
+  },
+  "f8653d52_dev": {
+   "result": "FAILED",
+   "mass_endpoint": "7.158270626634842e-1",
+   "ode_endpoint": "7.158270612274026e-1"
+  },
+  "f8653d52_measurement": {
+   "result": "FAILED",
+   "mass_endpoint": "7.158270626634842e-1",
+   "ode_endpoint": "7.158270612274026e-1"
+  }
+ },
+ "committed_test_rel_diff": 2.0061851035895777e-09,
+ "refusal_kinds_robertson_t40_7f5ba964": [
+  {
+   "mass": "diag(2,0.5,4)",
+   "rtol": 1e-06,
+   "success": true,
+   "accepted": 2026,
+   "rejected": 1998,
+   "refusals": 1997,
+   "attempts": 4024,
+   "kinds": [
+    {
+     "phase": "solve",
+     "kind": "ComponentwiseResidualExceeded",
+     "row": 1,
+     "count": 1997,
+     "h_min": 0.00040862256215121184,
+     "h_max": 0.0020431128107564096,
+     "metric_min": 4.551626840784715e-13,
+     "metric_max": 1.1061490173050888e-11,
+     "threshold": 4.547473508864641e-13
+    }
+   ]
+  },
+  {
+   "mass": "diag(2,0.5,4)",
+   "rtol": 1e-08,
+   "success": true,
+   "accepted": 104,
+   "rejected": 47,
+   "refusals": 43,
+   "attempts": 151,
+   "kinds": [
+    {
+     "phase": "solve",
+     "kind": "ComponentwiseResidualExceeded",
+     "row": 1,
+     "count": 43,
+     "h_min": 0.0008129994308068642,
+     "h_max": 0.0008129994308068694,
+     "metric_min": 4.844506816586629e-13,
+     "metric_max": 3.2258089424890427e-12,
+     "threshold": 4.547473508864641e-13
+    }
+   ]
+  },
+  {
+   "mass": "diag(3,0.7,5)",
+   "rtol": 1e-06,
+   "success": true,
+   "accepted": 3726,
+   "rejected": 3698,
+   "refusals": 3697,
+   "attempts": 7424,
+   "kinds": [
+    {
+     "phase": "solve",
+     "kind": "ComponentwiseResidualExceeded",
+     "row": 1,
+     "count": 3697,
+     "h_min": 0.00040862256215856707,
+     "h_max": 0.0020431128107931754,
+     "metric_min": 4.550560544310253e-13,
+     "metric_max": 1.544305736671825e-11,
+     "threshold": 4.547473508864641e-13
+    }
+   ]
+  },
+  {
+   "mass": "diag(3,0.7,5)",
+   "rtol": 1e-08,
+   "success": true,
+   "accepted": 72,
+   "rejected": 14,
+   "refusals": 10,
+   "attempts": 86,
+   "kinds": [
+    {
+     "phase": "solve",
+     "kind": "ComponentwiseResidualExceeded",
+     "row": 1,
+     "count": 10,
+     "h_min": 0.0011212934109651454,
+     "h_max": 0.0011212934109651462,
+     "metric_min": 4.614036777680433e-13,
+     "metric_max": 1.2529208362891701e-12,
+     "threshold": 4.547473508864641e-13
+    }
+   ]
+  },
+  {
+   "mass": "identity",
+   "rtol": 1e-06,
+   "success": true,
+   "accepted": 31,
+   "rejected": 1,
+   "refusals": 0,
+   "attempts": 32,
+   "kinds": []
+  },
+  {
+   "mass": "identity",
+   "rtol": 1e-08,
+   "success": true,
+   "accepted": 64,
+   "rejected": 4,
+   "refusals": 0,
+   "attempts": 68,
+   "kinds": []
+  }
+ ],
+ "facade_default_options": {
+  "f12b5338": [
+   {
+    "case": "robertson_t40",
+    "form": "plain-ode",
+    "success": true,
+    "accepted": 34,
+    "rejected": 1,
+    "attempts": 35,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 1.641
+   },
+   {
+    "case": "robertson_t40",
+    "form": "mass=identity",
+    "success": true,
+    "accepted": 34,
+    "rejected": 1,
+    "attempts": 35,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 1.641
+   },
+   {
+    "case": "robertson_t40",
+    "form": "mass=diag(2,0.5,4,...)",
+    "success": true,
+    "accepted": 34,
+    "rejected": 1,
+    "attempts": 35,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 1.641
+   },
+   {
+    "case": "robertson_t40",
+    "form": "mass=diag(3,0.7,5,...)",
+    "success": true,
+    "accepted": 34,
+    "rejected": 1,
+    "attempts": 35,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 1.641
+   },
+   {
+    "case": "robertson_t40",
+    "form": "mass=diag(1e3,1,1e-3,...)",
+    "success": true,
+    "accepted": 34,
+    "rejected": 1,
+    "attempts": 35,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 1.641
+   },
+   {
+    "case": "vanderpol_eps1e-6_t2",
+    "form": "plain-ode",
+    "success": true,
+    "accepted": 620,
+    "rejected": 36,
+    "attempts": 656,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.4966
+   },
+   {
+    "case": "vanderpol_eps1e-6_t2",
+    "form": "mass=identity",
+    "success": true,
+    "accepted": 620,
+    "rejected": 36,
+    "attempts": 656,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.4966
+   },
+   {
+    "case": "vanderpol_eps1e-6_t2",
+    "form": "mass=diag(2,0.5,4,...)",
+    "success": true,
+    "accepted": 620,
+    "rejected": 36,
+    "attempts": 656,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.4966
+   },
+   {
+    "case": "vanderpol_eps1e-6_t2",
+    "form": "mass=diag(3,0.7,5,...)",
+    "success": true,
+    "accepted": 620,
+    "rejected": 36,
+    "attempts": 656,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.4966
+   },
+   {
+    "case": "vanderpol_eps1e-6_t2",
+    "form": "mass=diag(1e3,1,1e-3,...)",
+    "success": true,
+    "accepted": 620,
+    "rejected": 36,
+    "attempts": 656,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.4966
+   },
+   {
+    "case": "oregonator_t360",
+    "form": "plain-ode",
+    "success": true,
+    "accepted": 886,
+    "rejected": 27,
+    "attempts": 913,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.3968
+   },
+   {
+    "case": "oregonator_t360",
+    "form": "mass=identity",
+    "success": true,
+    "accepted": 886,
+    "rejected": 27,
+    "attempts": 913,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.3968
+   },
+   {
+    "case": "oregonator_t360",
+    "form": "mass=diag(2,0.5,4,...)",
+    "success": true,
+    "accepted": 886,
+    "rejected": 27,
+    "attempts": 913,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.3968
+   },
+   {
+    "case": "oregonator_t360",
+    "form": "mass=diag(3,0.7,5,...)",
+    "success": true,
+    "accepted": 886,
+    "rejected": 27,
+    "attempts": 913,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.3968
+   },
+   {
+    "case": "oregonator_t360",
+    "form": "mass=diag(1e3,1,1e-3,...)",
+    "success": true,
+    "accepted": 886,
+    "rejected": 27,
+    "attempts": 913,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.3968
+   },
+   {
+    "case": "diffusion_n32_k1e4_t1",
+    "form": "plain-ode",
+    "success": true,
+    "accepted": 72,
+    "rejected": 4,
+    "attempts": 76,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 3.067e-06
+   },
+   {
+    "case": "diffusion_n32_k1e4_t1",
+    "form": "mass=identity",
+    "success": true,
+    "accepted": 72,
+    "rejected": 4,
+    "attempts": 76,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 3.067e-06
+   },
+   {
+    "case": "diffusion_n32_k1e4_t1",
+    "form": "mass=diag(2,0.5,4,...)",
+    "success": true,
+    "accepted": 72,
+    "rejected": 4,
+    "attempts": 76,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 3.068e-06
+   },
+   {
+    "case": "diffusion_n32_k1e4_t1",
+    "form": "mass=diag(3,0.7,5,...)",
+    "success": true,
+    "accepted": 72,
+    "rejected": 4,
+    "attempts": 76,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 3.066e-06
+   },
+   {
+    "case": "diffusion_n32_k1e4_t1",
+    "form": "mass=diag(1e3,1,1e-3,...)",
+    "success": true,
+    "accepted": 72,
+    "rejected": 4,
+    "attempts": 76,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 3.067e-06
+   }
+  ],
+  "7f5ba964": [
+   {
+    "case": "robertson_t40",
+    "form": "plain-ode",
+    "success": true,
+    "accepted": 34,
+    "rejected": 1,
+    "attempts": 35,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 1.641
+   },
+   {
+    "case": "robertson_t40",
+    "form": "mass=identity",
+    "success": true,
+    "accepted": 34,
+    "rejected": 1,
+    "attempts": 35,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 1.641
+   },
+   {
+    "case": "robertson_t40",
+    "form": "mass=diag(2,0.5,4,...)",
+    "success": true,
+    "accepted": 58,
+    "rejected": 26,
+    "attempts": 84,
+    "attempts_over_plain": 2.4,
+    "true_err_scaled": 1.919
+   },
+   {
+    "case": "robertson_t40",
+    "form": "mass=diag(3,0.7,5,...)",
+    "success": true,
+    "accepted": 9012,
+    "rejected": 8982,
+    "attempts": 17994,
+    "attempts_over_plain": 514.11,
+    "true_err_scaled": 1.962
+   },
+   {
+    "case": "robertson_t40",
+    "form": "mass=diag(1e3,1,1e-3,...)",
+    "success": true,
+    "accepted": 34,
+    "rejected": 1,
+    "attempts": 35,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 1.641
+   },
+   {
+    "case": "vanderpol_eps1e-6_t2",
+    "form": "plain-ode",
+    "success": true,
+    "accepted": 620,
+    "rejected": 36,
+    "attempts": 656,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.4966
+   },
+   {
+    "case": "vanderpol_eps1e-6_t2",
+    "form": "mass=identity",
+    "success": false,
+    "accepted": 50106,
+    "rejected": 49894,
+    "attempts": 100000,
+    "attempts_over_plain": 152.44,
+    "true_err_scaled": 1122000000000.0
+   },
+   {
+    "case": "vanderpol_eps1e-6_t2",
+    "form": "mass=diag(2,0.5,4,...)",
+    "success": false,
+    "accepted": 50106,
+    "rejected": 49894,
+    "attempts": 100000,
+    "attempts_over_plain": 152.44,
+    "true_err_scaled": 1321000000000.0
+   },
+   {
+    "case": "vanderpol_eps1e-6_t2",
+    "form": "mass=diag(3,0.7,5,...)",
+    "success": false,
+    "accepted": 50106,
+    "rejected": 49894,
+    "attempts": 100000,
+    "attempts_over_plain": 152.44,
+    "true_err_scaled": 1332000000000.0
+   },
+   {
+    "case": "vanderpol_eps1e-6_t2",
+    "form": "mass=diag(1e3,1,1e-3,...)",
+    "success": true,
+    "accepted": 622,
+    "rejected": 35,
+    "attempts": 657,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.4596
+   },
+   {
+    "case": "oregonator_t360",
+    "form": "plain-ode",
+    "success": true,
+    "accepted": 886,
+    "rejected": 27,
+    "attempts": 913,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.3968
+   },
+   {
+    "case": "oregonator_t360",
+    "form": "mass=identity",
+    "success": true,
+    "accepted": 1819,
+    "rejected": 985,
+    "attempts": 2804,
+    "attempts_over_plain": 3.07,
+    "true_err_scaled": 0.3956
+   },
+   {
+    "case": "oregonator_t360",
+    "form": "mass=diag(2,0.5,4,...)",
+    "success": true,
+    "accepted": 4106,
+    "rejected": 3307,
+    "attempts": 7413,
+    "attempts_over_plain": 8.12,
+    "true_err_scaled": 0.397
+   },
+   {
+    "case": "oregonator_t360",
+    "form": "mass=diag(3,0.7,5,...)",
+    "success": true,
+    "accepted": 3516,
+    "rejected": 2708,
+    "attempts": 6224,
+    "attempts_over_plain": 6.82,
+    "true_err_scaled": 0.3928
+   },
+   {
+    "case": "oregonator_t360",
+    "form": "mass=diag(1e3,1,1e-3,...)",
+    "success": true,
+    "accepted": 886,
+    "rejected": 27,
+    "attempts": 913,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 0.3968
+   },
+   {
+    "case": "diffusion_n32_k1e4_t1",
+    "form": "plain-ode",
+    "success": true,
+    "accepted": 72,
+    "rejected": 4,
+    "attempts": 76,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 3.067e-06
+   },
+   {
+    "case": "diffusion_n32_k1e4_t1",
+    "form": "mass=identity",
+    "success": true,
+    "accepted": 72,
+    "rejected": 4,
+    "attempts": 76,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 3.067e-06
+   },
+   {
+    "case": "diffusion_n32_k1e4_t1",
+    "form": "mass=diag(2,0.5,4,...)",
+    "success": true,
+    "accepted": 72,
+    "rejected": 4,
+    "attempts": 76,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 3.068e-06
+   },
+   {
+    "case": "diffusion_n32_k1e4_t1",
+    "form": "mass=diag(3,0.7,5,...)",
+    "success": true,
+    "accepted": 72,
+    "rejected": 4,
+    "attempts": 76,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 3.066e-06
+   },
+   {
+    "case": "diffusion_n32_k1e4_t1",
+    "form": "mass=diag(1e3,1,1e-3,...)",
+    "success": true,
+    "accepted": 72,
+    "rejected": 4,
+    "attempts": 76,
+    "attempts_over_plain": 1.0,
+    "true_err_scaled": 3.067e-06
+   }
+  ]
+ },
+ "facade_default_options_note": "AUDITD options: rtol=1e-6 atol=Scalar(1e-9) h0=1e-3 max_steps=100000 dense_output=false interior=WFilteredEnforce",
+ "survey_by_revision": {
+  "f12b5338": {
+   "cells": 246,
+   "within_5pct_of_plain": 246,
+   "gt_1_5x": 0,
+   "gt_10x": 0,
+   "unfinished_within_budget": 0,
+   "sum_attempts": 99786,
+   "sum_plain_attempts": 99786,
+   "max_true_err_scaled_finished": 1.9515245107442123,
+   "max_true_err_scaled_plain": 1.9515165095107283
+  },
+  "da25e5cd": {
+   "cells": 246,
+   "within_5pct_of_plain": 230,
+   "gt_1_5x": 13,
+   "gt_10x": 8,
+   "unfinished_within_budget": 3,
+   "sum_attempts": 985579,
+   "sum_plain_attempts": 99786,
+   "max_true_err_scaled_finished": 1.9515245107442123,
+   "max_true_err_scaled_plain": 1.9515165095107283
+  },
+  "bcc65791": {
+   "cells": 246,
+   "within_5pct_of_plain": 165,
+   "gt_1_5x": 66,
+   "gt_10x": 46,
+   "unfinished_within_budget": 32,
+   "sum_attempts": 6664136,
+   "sum_plain_attempts": 99786,
+   "max_true_err_scaled_finished": 1.9515245107442123,
+   "max_true_err_scaled_plain": 1.9515165095107283
+  },
+  "7f5ba964": {
+   "cells": 246,
+   "within_5pct_of_plain": 165,
+   "gt_1_5x": 66,
+   "gt_10x": 46,
+   "unfinished_within_budget": 32,
+   "sum_attempts": 6664136,
+   "sum_plain_attempts": 99786,
+   "max_true_err_scaled_finished": 1.9515245107442123,
+   "max_true_err_scaled_plain": 1.9515165095107283
+  }
+ },
+ "survey_7f5ba964_by_case": {
+  "diffusion_n32_k1e4": {
+   "cells": 33,
+   "gt_1_5x": 9,
+   "unfinished": 3,
+   "max_ratio": 625.0
+  },
+  "diffusion_n65_k1e4": {
+   "cells": 33,
+   "gt_1_5x": 3,
+   "unfinished": 0,
+   "max_ratio": 2.70625
+  },
+  "diffusion_n8_k1e2": {
+   "cells": 36,
+   "gt_1_5x": 4,
+   "unfinished": 0,
+   "max_ratio": 36.40952380952381
+  },
+  "diffusion_n8_k1e5": {
+   "cells": 36,
+   "gt_1_5x": 2,
+   "unfinished": 0,
+   "max_ratio": 22.525
+  },
+  "oregonator": {
+   "cells": 36,
+   "gt_1_5x": 15,
+   "unfinished": 4,
+   "max_ratio": 200.0
+  },
+  "robertson": {
+   "cells": 36,
+   "gt_1_5x": 4,
+   "unfinished": 4,
+   "max_ratio": 571.4285714285714
+  },
+  "vanderpol_eps1e-6": {
+   "cells": 36,
+   "gt_1_5x": 29,
+   "unfinished": 21,
+   "max_ratio": 200.0
+  }
+ },
+ "scaling_probe_7f5ba964": {
+  "runs": 1314,
+  "classes": {
+   "stopped": 540,
+   "accurate": 774
+  },
+  "published_counterexamples_AB": {
+   "stopped": 18
+  },
+  "row_scaled_R": {
+   "0": {
+    "accurate": 120
+   },
+   "40": {
+    "accurate": 120
+   },
+   "200": {
+    "accurate": 114,
+    "stopped": 6
+   },
+   "600": {
+    "accurate": 36,
+    "stopped": 84
+   },
+   "980": {
+    "stopped": 102,
+    "accurate": 18
+   }
+  }
+ },
+ "host_advbench_mass_arm_changed_rows": [
+  {
+   "case": "E2",
+   "rtol": 1e-10,
+   "scope": "dense_trajectory",
+   "state15": "COMPLETE_OK",
+   "state06": "COMPLETE_OK",
+   "acc06": 475,
+   "acc15": 478,
+   "rej06": 0,
+   "rej15": 3,
+   "fact06": 475,
+   "fact15": 481,
+   "solves06": 8550,
+   "solves15": 8658,
+   "err06": 6.390304951864323e-12,
+   "err15": 6.3908600633766355e-12,
+   "t06_ms": 5.101118,
+   "t15_ms": 2.387799,
+   "drv15": "rodas5p-fast-client-dense-wfiltered-v1",
+   "drv06": "rodas5p-sequential-dense-v2",
+   "load15": 2.72,
+   "load06": 1.14
+  },
+  {
+   "case": "E3",
+   "rtol": 1e-08,
+   "scope": "dense_trajectory",
+   "state15": "COMPLETE_OK",
+   "state06": "COMPLETE_OK",
+   "acc06": 14063,
+   "acc15": 14063,
+   "rej06": 156,
+   "rej15": 155,
+   "fact06": 14219,
+   "fact15": 14218,
+   "solves06": 255884,
+   "solves15": 255866,
+   "err06": 3.3746194357438717e-09,
+   "err15": 3.4216798283637218e-09,
+   "t06_ms": 183.879786,
+   "t15_ms": 54.278894,
+   "drv15": "rodas5p-fast-client-dense-wfiltered-v1",
+   "drv06": "rodas5p-sequential-dense-v2",
+   "load15": 2.73,
+   "load06": 1.08
+  },
+  {
+   "case": "E3",
+   "rtol": 1e-09,
+   "scope": "dense_trajectory",
+   "state15": "COMPLETE_OK",
+   "state06": "COMPLETE_OK",
+   "acc06": 24989,
+   "acc15": 25003,
+   "rej06": 101,
+   "rej15": 118,
+   "fact06": 25090,
+   "fact15": 25121,
+   "solves06": 451594,
+   "solves15": 452100,
+   "err06": 4.427761953381311e-09,
+   "err15": 4.298898311401918e-09,
+   "t06_ms": 327.82473600000003,
+   "t15_ms": 96.56612000000001,
+   "drv15": "rodas5p-fast-client-dense-wfiltered-v1",
+   "drv06": "rodas5p-sequential-dense-v2",
+   "load15": 2.68,
+   "load06": 1.08
+  },
+  {
+   "case": "E3",
+   "rtol": 1e-10,
+   "scope": "dense_trajectory",
+   "state15": "COMPLETE_OK",
+   "state06": "COMPLETE_OK",
+   "acc06": 44490,
+   "acc15": 54124,
+   "rej06": 221,
+   "rej15": 8462,
+   "fact06": 44711,
+   "fact15": 62586,
+   "solves06": 804766,
+   "solves15": 1093784,
+   "err06": 4.293032485058745e-09,
+   "err15": 4.291326997455751e-09,
+   "t06_ms": 598.085992,
+   "t15_ms": 243.591418,
+   "drv15": "rodas5p-fast-client-dense-wfiltered-v1",
+   "drv06": "rodas5p-sequential-dense-v2",
+   "load15": 2.7,
+   "load06": 1.14
+  }
+ ],
+ "refusal_kinds_three_problems_7f5ba964": [
+  {
+   "case": "robertson",
+   "mass": "diag(2,0.5,4)",
+   "rtol": 1e-06,
+   "success": true,
+   "accepted": 2026,
+   "rejected": 1998,
+   "refusals": 1997,
+   "attempts": 4024,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 1997,
+     "h_min": 0.00040862256215121184,
+     "h_max": 0.0020431128107564096,
+     "metric_min": 4.551626840784715e-13,
+     "metric_max": 1.1061490173050888e-11,
+     "threshold": 4.547473508864641e-13
+    }
+   }
+  },
+  {
+   "case": "robertson",
+   "mass": "diag(2,0.5,4)",
+   "rtol": 1e-08,
+   "success": true,
+   "accepted": 104,
+   "rejected": 47,
+   "refusals": 43,
+   "attempts": 151,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 43,
+     "h_min": 0.0008129994308068642,
+     "h_max": 0.0008129994308068694,
+     "metric_min": 4.844506816586629e-13,
+     "metric_max": 3.2258089424890427e-12,
+     "threshold": 4.547473508864641e-13
+    }
+   }
+  },
+  {
+   "case": "robertson",
+   "mass": "diag(3,0.7,5)",
+   "rtol": 1e-06,
+   "success": true,
+   "accepted": 3726,
+   "rejected": 3698,
+   "refusals": 3697,
+   "attempts": 7424,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 3697,
+     "h_min": 0.00040862256215856707,
+     "h_max": 0.0020431128107931754,
+     "metric_min": 4.550560544310253e-13,
+     "metric_max": 1.544305736671825e-11,
+     "threshold": 4.547473508864641e-13
+    }
+   }
+  },
+  {
+   "case": "robertson",
+   "mass": "diag(3,0.7,5)",
+   "rtol": 1e-08,
+   "success": true,
+   "accepted": 72,
+   "rejected": 14,
+   "refusals": 10,
+   "attempts": 86,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 10,
+     "h_min": 0.0011212934109651454,
+     "h_max": 0.0011212934109651462,
+     "metric_min": 4.614036777680433e-13,
+     "metric_max": 1.2529208362891701e-12,
+     "threshold": 4.547473508864641e-13
+    }
+   }
+  },
+  {
+   "case": "robertson",
+   "mass": "identity",
+   "rtol": 1e-06,
+   "success": true,
+   "accepted": 31,
+   "rejected": 1,
+   "refusals": 0,
+   "attempts": 32,
+   "kinds": {}
+  },
+  {
+   "case": "robertson",
+   "mass": "identity",
+   "rtol": 1e-08,
+   "success": true,
+   "accepted": 64,
+   "rejected": 4,
+   "refusals": 0,
+   "attempts": 68,
+   "kinds": {}
+  },
+  {
+   "case": "vanderpol_eps1e-6",
+   "mass": "identity",
+   "rtol": 1e-06,
+   "success": false,
+   "accepted": 50107,
+   "rejected": 49893,
+   "refusals": 49885,
+   "attempts": 100000,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 49885,
+     "h_min": 9.052203431281214e-12,
+     "h_max": 0.0002553948452516993,
+     "metric_min": 3.4132122881885994e-13,
+     "metric_max": 1.755576791457625e-10,
+     "threshold": 3.410605131648481e-13
+    }
+   }
+  },
+  {
+   "case": "vanderpol_eps1e-6",
+   "mass": "identity",
+   "rtol": 1e-08,
+   "success": false,
+   "accepted": 50344,
+   "rejected": 49656,
+   "refusals": 49649,
+   "attempts": 100000,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 49649,
+     "h_min": 7.684246572381426e-10,
+     "h_max": 0.0006626352113742922,
+     "metric_min": 3.4110155233618586e-13,
+     "metric_max": 2.1191352785804502e-10,
+     "threshold": 3.410605131648481e-13
+    }
+   }
+  },
+  {
+   "case": "vanderpol_eps1e-6",
+   "mass": "diag(2,0.5)",
+   "rtol": 1e-06,
+   "success": false,
+   "accepted": 50108,
+   "rejected": 49892,
+   "refusals": 49883,
+   "attempts": 100000,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 49883,
+     "h_min": 2.3585577935136826e-11,
+     "h_max": 0.0002553948452516979,
+     "metric_min": 3.410688356157868e-13,
+     "metric_max": 3.891637313435314e-11,
+     "threshold": 3.410605131648481e-13
+    }
+   }
+  },
+  {
+   "case": "vanderpol_eps1e-6",
+   "mass": "diag(2,0.5)",
+   "rtol": 1e-08,
+   "success": false,
+   "accepted": 50356,
+   "rejected": 49644,
+   "refusals": 49636,
+   "attempts": 100000,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 49636,
+     "h_min": 2.879868565841548e-10,
+     "h_max": 0.00013252704227486976,
+     "metric_min": 3.410806743413642e-13,
+     "metric_max": 8.85422740339961e-10,
+     "threshold": 3.410605131648481e-13
+    }
+   }
+  },
+  {
+   "case": "oregonator",
+   "mass": "identity",
+   "rtol": 1e-06,
+   "success": true,
+   "accepted": 1913,
+   "rejected": 1105,
+   "refusals": 1077,
+   "attempts": 3018,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 1077,
+     "h_min": 0.007759283391408189,
+     "h_max": 0.013512050445058321,
+     "metric_min": 4.560043708221822e-13,
+     "metric_max": 6.1598554509091355e-12,
+     "threshold": 4.547473508864641e-13
+    }
+   }
+  },
+  {
+   "case": "oregonator",
+   "mass": "identity",
+   "rtol": 1e-08,
+   "success": true,
+   "accepted": 3501,
+   "rejected": 516,
+   "refusals": 500,
+   "attempts": 4017,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 500,
+     "h_min": 0.007772316886700992,
+     "h_max": 0.01333331884194422,
+     "metric_min": 4.550515518127823e-13,
+     "metric_max": 4.254134839893576e-12,
+     "threshold": 4.547473508864641e-13
+    }
+   }
+  },
+  {
+   "case": "oregonator",
+   "mass": "diag(2,0.5,4)",
+   "rtol": 1e-06,
+   "success": true,
+   "accepted": 4995,
+   "rejected": 4225,
+   "refusals": 4203,
+   "attempts": 9220,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 4203,
+     "h_min": 0.0018223107079506917,
+     "h_max": 0.009117181932616347,
+     "metric_min": 4.554845106663278e-13,
+     "metric_max": 1.1245270279744254e-10,
+     "threshold": 4.547473508864641e-13
+    }
+   }
+  },
+  {
+   "case": "oregonator",
+   "mass": "diag(2,0.5,4)",
+   "rtol": 1e-08,
+   "success": true,
+   "accepted": 10053,
+   "rejected": 7650,
+   "refusals": 7634,
+   "attempts": 17703,
+   "kinds": {
+    "solve:ComponentwiseResidualExceeded": {
+     "count": 7634,
+     "h_min": 0.0017493984780614369,
+     "h_max": 0.006901418730365094,
+     "metric_min": 4.548575656391037e-13,
+     "metric_max": 1.037991783618569e-10,
+     "threshold": 4.547473508864641e-13
+    }
+   }
+  }
+ ],
+ "refusal_kinds_note": "integrators-level fast client driver, MassDenseLuClient in SafeDefault, atol = 1e-2 * rtol, initial step 1e-4, 100000 attempts; every recorded refusal is ComponentwiseResidualExceeded in solve_in_place"
+}

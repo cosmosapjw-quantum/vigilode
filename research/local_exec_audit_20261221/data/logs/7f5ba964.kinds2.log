@@ -1,0 +1,50 @@
+   Compiling rodas5p-core v0.3.0-exp.2 (/tmp/bis_src/7f5ba964/crates/rodas5p-core)
+   Compiling rodas5p-integrators v0.3.0-exp.2 (/tmp/bis_src/7f5ba964/crates/rodas5p-integrators)
+   Compiling rodas5p-krylov v0.3.0-exp.2 (/tmp/bis_src/7f5ba964/crates/rodas5p-krylov)
+warning: field `t` is never read
+  --> crates/rodas5p-integrators/tests/audit_mass_defect_kinds.rs:18:5
+   |
+16 | struct Rec {
+   |        --- field in this struct
+17 |     phase: &'static str,
+18 |     t: f64,
+   |     ^
+   |
+   = note: `Rec` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rodas5p-integrators` (test "audit_mass_defect_kinds") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 43s
+     Running tests/audit_mass_defect_kinds.rs (/tmp/audit_target2/release/deps/audit_mass_defect_kinds-bc5ceb3391af7e7a)
+
+running 1 test
+test audit_mass_defect_kinds ... AUDITK case=robertson mass=diag(2,0.5,4) rtol=1e-6 success=true acc=2026 rej=1998 refusals=1997 attempts_seen=4024
+AUDITK    solve:ComponentwiseResidualExceeded count=1997 h_range=[4.0862256215121184e-4, 2.0431128107564096e-3] metric_range=[4.551626840784715e-13, 1.1061490173050888e-11] threshold=4.547473508864641e-13
+AUDITK case=robertson mass=diag(2,0.5,4) rtol=1e-8 success=true acc=104 rej=47 refusals=43 attempts_seen=151
+AUDITK    solve:ComponentwiseResidualExceeded count=43 h_range=[8.129994308068642e-4, 8.129994308068694e-4] metric_range=[4.844506816586629e-13, 3.2258089424890427e-12] threshold=4.547473508864641e-13
+AUDITK case=robertson mass=diag(3,0.7,5) rtol=1e-6 success=true acc=3726 rej=3698 refusals=3697 attempts_seen=7424
+AUDITK    solve:ComponentwiseResidualExceeded count=3697 h_range=[4.0862256215856707e-4, 2.0431128107931754e-3] metric_range=[4.550560544310253e-13, 1.544305736671825e-11] threshold=4.547473508864641e-13
+AUDITK case=robertson mass=diag(3,0.7,5) rtol=1e-8 success=true acc=72 rej=14 refusals=10 attempts_seen=86
+AUDITK    solve:ComponentwiseResidualExceeded count=10 h_range=[1.1212934109651454e-3, 1.1212934109651462e-3] metric_range=[4.614036777680433e-13, 1.2529208362891701e-12] threshold=4.547473508864641e-13
+AUDITK case=robertson mass=identity rtol=1e-6 success=true acc=31 rej=1 refusals=0 attempts_seen=32
+AUDITK case=robertson mass=identity rtol=1e-8 success=true acc=64 rej=4 refusals=0 attempts_seen=68
+AUDITK case=vanderpol_eps1e-6 mass=identity rtol=1e-6 success=false acc=50107 rej=49893 refusals=49885 attempts_seen=100000
+AUDITK    solve:ComponentwiseResidualExceeded count=49885 h_range=[9.052203431281214e-12, 2.553948452516993e-4] metric_range=[3.4132122881885994e-13, 1.755576791457625e-10] threshold=3.410605131648481e-13
+AUDITK case=vanderpol_eps1e-6 mass=identity rtol=1e-8 success=false acc=50344 rej=49656 refusals=49649 attempts_seen=100000
+AUDITK    solve:ComponentwiseResidualExceeded count=49649 h_range=[7.684246572381426e-10, 6.626352113742922e-4] metric_range=[3.4110155233618586e-13, 2.1191352785804502e-10] threshold=3.410605131648481e-13
+AUDITK case=vanderpol_eps1e-6 mass=diag(2,0.5) rtol=1e-6 success=false acc=50108 rej=49892 refusals=49883 attempts_seen=100000
+AUDITK    solve:ComponentwiseResidualExceeded count=49883 h_range=[2.3585577935136826e-11, 2.553948452516979e-4] metric_range=[3.410688356157868e-13, 3.891637313435314e-11] threshold=3.410605131648481e-13
+AUDITK case=vanderpol_eps1e-6 mass=diag(2,0.5) rtol=1e-8 success=false acc=50356 rej=49644 refusals=49636 attempts_seen=100000
+AUDITK    solve:ComponentwiseResidualExceeded count=49636 h_range=[2.879868565841548e-10, 1.3252704227486976e-4] metric_range=[3.410806743413642e-13, 8.85422740339961e-10] threshold=3.410605131648481e-13
+AUDITK case=oregonator mass=identity rtol=1e-6 success=true acc=1913 rej=1105 refusals=1077 attempts_seen=3018
+AUDITK    solve:ComponentwiseResidualExceeded count=1077 h_range=[7.759283391408189e-3, 1.3512050445058321e-2] metric_range=[4.560043708221822e-13, 6.1598554509091355e-12] threshold=4.547473508864641e-13
+AUDITK case=oregonator mass=identity rtol=1e-8 success=true acc=3501 rej=516 refusals=500 attempts_seen=4017
+AUDITK    solve:ComponentwiseResidualExceeded count=500 h_range=[7.772316886700992e-3, 1.333331884194422e-2] metric_range=[4.550515518127823e-13, 4.254134839893576e-12] threshold=4.547473508864641e-13
+AUDITK case=oregonator mass=diag(2,0.5,4) rtol=1e-6 success=true acc=4995 rej=4225 refusals=4203 attempts_seen=9220
+AUDITK    solve:ComponentwiseResidualExceeded count=4203 h_range=[1.8223107079506917e-3, 9.117181932616347e-3] metric_range=[4.554845106663278e-13, 1.1245270279744254e-10] threshold=4.547473508864641e-13
+AUDITK case=oregonator mass=diag(2,0.5,4) rtol=1e-8 success=true acc=10053 rej=7650 refusals=7634 attempts_seen=17703
+AUDITK    solve:ComponentwiseResidualExceeded count=7634 h_range=[1.7493984780614369e-3, 6.901418730365094e-3] metric_range=[4.548575656391037e-13, 1.037991783618569e-10] threshold=4.547473508864641e-13
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+

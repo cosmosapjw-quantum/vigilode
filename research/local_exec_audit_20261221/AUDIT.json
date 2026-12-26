@@ -1,0 +1,93 @@
+{
+ "schema": "vigilode.local-exec-audit.v1",
+ "unit": "VIGILODE-LOCAL-EXEC-AUDIT-20261221",
+ "date_kst": "2026-12-21",
+ "base_commit": "7f5ba96497eb9dc27a6551a2329e066c8f669d9b",
+ "scope_commits": [
+  "e818ff23",
+  "f12b5338",
+  "17064138..eeef8f42",
+  "3e490754",
+  "7f5ba964",
+  "f8653d52",
+  "b18c53d2"
+ ],
+ "environment": "cloud container x86-64, rustc 1.97.0 stable; sources from git archive per commit; repository and host unchanged",
+ "verdict": "RELEASE_HOLD_CONFIRMED; NEW_MAJOR_FINDING",
+ "findings": [
+  {
+   "id": "F1",
+   "severity": "MAJOR",
+   "title": "Default mass route false refusals (ComponentwiseResidualExceeded) on benign constant masses",
+   "introduced_at": "bcc65791 (rc-extent, 2026-12-13)",
+   "last_good": "da25e5cd (partial: 16/246 survey cells affected); fully clean at f12b5338",
+   "evidence": [
+    "data/FINDING_default_mass_false_refusals.json",
+    "data/survey/",
+    "data/logs/"
+   ],
+   "committed_test_failing": "rodas5p-integrators::mass_fast_client_contracts::nonsingular_diagonal_mass_matches_the_equivalent_ode"
+  },
+  {
+   "id": "F2",
+   "severity": "MINOR",
+   "title": "Shared research-storage cargo target can run stale binaries across worktrees of different commits"
+  },
+  {
+   "id": "F3",
+   "severity": "MINOR",
+   "title": "adv-bench baseline labels stale; frozen orchestrator edited in place; rust-toolchain.toml stable vs CLAUDE.md 1.94.1"
+  }
+ ],
+ "owner_decisions_requested": [
+  "SafeDefault componentwise residual check policy",
+  "J20-02 hold until F1 resolved and a false-refusal gate exists",
+  "source-tree hash in shared target key for evidence runs"
+ ],
+ "governance": {
+  "official_release": "HOLD",
+  "original_G0_achieved": false,
+  "production_default_changed_by_this_unit": false,
+  "oq6_locked": true,
+  "timing_authority": "diagnostic_only"
+ },
+ "report": "REPORT_KO.md",
+ "verifier": "verify_audit.py",
+ "files_sha256": {
+  "REPORT_KO.md": "2ca7923225287f2302b49d8c9b40993555903134ddbfe0b70fb5fa065ddbd027",
+  "data/FINDING_default_mass_false_refusals.json": "e802d4112a1037bfa28d3a204b01ee160a5103b59d6e7ed664dc3a4caa58f360",
+  "data/advbench_mass_arm_1206_vs_1215.json": "617c1e30434824c2535a80348db514573ffc0d6bcf6fe9b89ea23a9bc0e66034",
+  "data/fix_unit_recheck_part1.json": "2a346ec67fe49b5cb1f8197d8d0cf91c123da3c06a1e77220dbd8b18378385a0",
+  "data/h30_c8_recheck.json": "43f432946b8947a4751f4394389b4987336508c6dc784e9cf8e97754969e6c45",
+  "data/logs/7f5ba964.defaults.log": "dbf2ee47c55424bfe95e20d0af97f548427cff433a52d08340c4d174771ffb87",
+  "data/logs/7f5ba964.facade.log": "23e1c824438d9e25bd437e441f80f68396ff078faa65df50bfedca41b4168597",
+  "data/logs/7f5ba964.kinds2.log": "bf8c8e377da632132ff406cf09da41e980387ad00211630724abbd0fcd0de7ea",
+  "data/logs/bisect_mass_fast_client_contracts_7f5ba964.log": "87b0d2668811850cec78a924605f428538a248ca0357489a3ec9fcb7c1b32e9d",
+  "data/logs/bisect_mass_fast_client_contracts_bcc65791.log": "081f1810ca20484aa155d6de4e3f32eaf079ca5255583e588cd2a44f2ece3e53",
+  "data/logs/bisect_mass_fast_client_contracts_da25e5cd.log": "8668cc643afd2e9a22ddb6b6f4f5a3aca5bb3025f8f9a9d6f975eaa758bf9c2c",
+  "data/logs/bisect_mass_fast_client_contracts_eeef8f42.log": "a2899f5ee1949ca06a22011a8a8ca869827c912f79b2eb70888dfd807005cdeb",
+  "data/logs/bisect_mass_fast_client_contracts_f12b5338.log": "8668cc643afd2e9a22ddb6b6f4f5a3aca5bb3025f8f9a9d6f975eaa758bf9c2c",
+  "data/logs/da25e5cd.facade.log": "d7eacbeceb16aec56a5d618f72c206ab289c4ca718f6c5050ed3dec258c93652",
+  "data/logs/f12b5338.defaults.log": "e02ad493b98414dad88af6642b7873d046ee819613c287981062cb6bd89bd838",
+  "data/logs/f8653d52_integrators_mass_dev_measurement.log": "39c51e2a5f59a3ffa981aa5f1c576ef5074d0e89e181b085fff8604f6326a2d5",
+  "data/logs/f8653d52_integrators_subset_release.log": "c43f674b484d6620a25935f2b38b4ba6ea09a47ada3f9962514210df4480a6cb",
+  "data/logs/f8653d52_vigilode_subset_measurement.log": "8765d74489f1f91fbf47841cd18aa6403c6887b9ee561db1c5146be7f18e63a1",
+  "data/mass_form_survey_7f5ba964_summary.json": "b7e562ab2ce67e6d08163249af7b9ef4e7032549f03bf4290f3733c5a9a834cb",
+  "data/mass_form_survey_before_after.json": "f66a1b62c15a4b4b264ec29b42027db9dd33bc3a6c6bed60bc5a4510e9b37ebe",
+  "data/mass_form_survey_four_revisions.csv": "45432879e2e887997edf4ceaeff58bc7851100dbbb466ca03ea253d1cf2a3494",
+  "data/probe/scaling_probe_7f5ba964.jsonl": "03a3509ae494ecd6992529e87f525134327f84a2245021022af33b3bd9097eb9",
+  "data/quiet_campaign_recheck.json": "8e2c7c89f6a0ab2a65e3fca8be47404ba3cb8e87aa242f148d267ce9a2d98fa7",
+  "data/row_scaling_probe_summary.json": "f390f4536dd431ca6bd48d8e279111d9d5c732cdac101638280f34fe5c88bd51",
+  "data/survey/7f5ba964.survey.jsonl": "1d180325d79e483540f017cc4e372197109c8cb929cb0b9d07696ff1ed2521c0",
+  "data/survey/bcc65791.survey.jsonl": "d03e02a6b9c48848f4fd8e897e4bb4408857119daa5534db872ea7564df6643a",
+  "data/survey/da25e5cd.survey.jsonl": "7fec8f41dcfd1a48ec77f8768074ba05374d077382500d57c3bbe5cd22a4be84",
+  "data/survey/f12b5338.survey.jsonl": "e9467d17d5451b34b9be99d13d2ee2015874234b4cde7d6668f569ebc150fe46",
+  "probes/audit_facade_robertson.rs": "ca721dd4e8d43385252a6f38e49d9971084231863ff5c6efe2357eb0ffa91297",
+  "probes/audit_mass_defaults.rs": "ed9c2c650fc2727aed7aa21fd4d3985f80ecd6bda0aa5d2986789a2669dffee3",
+  "probes/audit_mass_defect_kinds.rs": "72dead8ebad3323a28e5453de760eebfdc12ab5fd7744ec1abb18d50fb4d7280",
+  "probes/audit_mass_probe.rs": "63f7866ab74d54fa709349773db1af77c1835f713872b1c281a0abdd1209cffd",
+  "probes/audit_mass_survey.rs": "ad8603820aea6711111d9d873e1799d332e4197e39b86bf8270c348d842f8b46",
+  "probes/run_survey_on_archived_revision.sh": "47cb087e30ed50b6d5a8389ca0e600f9b0a74cb8e09880ed266b99257c6221d8",
+  "verify_audit.py": "9436f71974cef130b9cef4756f8d4162d463087a466302dd89b464861ed6eb78"
+ }
+}
