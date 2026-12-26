@@ -1,0 +1,149 @@
+{
+  "metrics246": {
+    "size": 246,
+    "baseline_mse": 0.4095560923857926,
+    "candidate_mse": 0.4107333574485155,
+    "mse_ratio": 1.0028744904168436,
+    "cross_term": 0.0008624266598923518,
+    "update_energy": 0.0003148384028305853,
+    "delta_rms": 0.01774368628077563,
+    "identity_error": -1.6263032587282567e-17,
+    "extra_cost_fraction_at_break_even": -0.0028662514046486898,
+    "sign_reversed_mse": 0.40900850412873085
+  },
+  "audit": {
+    "status": "CHECKS_MATCH",
+    "event": "needs_correction",
+    "rows": [
+      {
+        "row": 1,
+        "status": "REPLAY_MATCH",
+        "bindings": {
+          "run.json": "6fad6f7aacec634594eebe051ee5df77e56e1c82cf4e17857e3604ad5f080cf7",
+          "contract.json": "0e6372d4d6f2ee377ad56097528eeb4e8f4fdce34c14eaf1c08830642a837ed8",
+          "after.json": "d207505be7b1579542b77a01617beb437a8e2f98c5b355cc54c290437050ee22"
+        },
+        "id": "F1",
+        "scope": "Robertson diag(2,0.5,4) first failing endpoint pair at rtol=1e-8",
+        "unit": "state",
+        "verdict": "FIX",
+        "p_bad": 1,
+        "evidence": "refutes",
+        "observations": [
+          [
+            {
+              "observed": "3579135313317421/5000000000000000",
+              "op": "<=",
+              "expected": "3579135309716148306137013/5000000000000000000000000",
+              "satisfied": false
+            }
+          ]
+        ],
+        "measured_relation": "refutes",
+        "controls_before": [
+          [
+            {
+              "observed": "3579135306137013/5000000000000000",
+              "op": "=",
+              "expected": "3579135306137013/5000000000000000",
+              "satisfied": true
+            }
+          ]
+        ],
+        "plan_digest": "05bfd32848afe2c185eee38a7dafc0db9d5d9904241d94c16654e4cd5dbc3143",
+        "post": [
+          [
+            {
+              "observed": "357913530613713/500000000000000",
+              "op": "<=",
+              "expected": "3579135309716148306137013/5000000000000000000000000",
+              "satisfied": true
+            }
+          ]
+        ],
+        "controls_after": [
+          [
+            {
+              "observed": "3579135306137013/5000000000000000",
+              "op": "=",
+              "expected": "3579135306137013/5000000000000000",
+              "satisfied": true
+            }
+          ]
+        ]
+      }
+    ],
+    "scope": "Scoped replay only. Independently review meaning, unit, test coverage, source authority, independence and executable regressions."
+  },
+  "post": {
+    "manifest": {
+      "run.json": "6fad6f7aacec634594eebe051ee5df77e56e1c82cf4e17857e3604ad5f080cf7",
+      "contract.json": "0e6372d4d6f2ee377ad56097528eeb4e8f4fdce34c14eaf1c08830642a837ed8",
+      "after.json": "d207505be7b1579542b77a01617beb437a8e2f98c5b355cc54c290437050ee22"
+    },
+    "claims": [
+      {
+        "id": "F1",
+        "scope": "Robertson diag(2,0.5,4) first failing endpoint pair at rtol=1e-8",
+        "unit": "state",
+        "before": "run.json",
+        "sources": [
+          "contract.json"
+        ],
+        "verdict": "FIX",
+        "p_bad": 1,
+        "evidence": "refutes",
+        "checks": [
+          [
+            [
+              "json",
+              "val"
+            ],
+            "<=",
+            [
+              "+",
+              [
+                "json",
+                "reference"
+              ],
+              [
+                "json",
+                "tolerance"
+              ]
+            ]
+          ]
+        ],
+        "controls": [
+          [
+            [
+              "json",
+              "reference"
+            ],
+            "=",
+            [
+              "json",
+              "reference"
+            ]
+          ]
+        ],
+        "frozen": "05bfd32848afe2c185eee38a7dafc0db9d5d9904241d94c16654e4cd5dbc3143",
+        "after": "after.json"
+      }
+    ]
+  },
+  "diag/run": {
+    "val": "0.7158270626634842",
+    "reference": "0.7158270612274026",
+    "tolerance": "7.158270612274026E-10"
+  },
+  "diag/after": {
+    "val": "0.715827061227426",
+    "reference": "0.7158270612274026",
+    "tolerance": "7.158270612274026E-10"
+  },
+  "diag/contract": {
+    "val": "0.7158270612274026",
+    "reference": "0.7158270612274026",
+    "tolerance": "7.158270612274026E-10"
+  }
+}

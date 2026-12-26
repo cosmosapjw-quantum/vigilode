@@ -1,0 +1,502 @@
+{
+  "schema": "vigilode.development.plan.20261226.v1",
+  "integration": "e7c730ff618cf916add46e0d473cee551e040b51",
+  "code": "956e80c7a55de48670ab271cbbc0b1be7e432de2",
+  "crates": "a3faa913bf263265222f27380157c0d9fc139fc4",
+  "release": "HOLD",
+  "OQ6": "LOCKED",
+  "P21": "HALT_MAJOR",
+  "original_G0_achieved": false,
+  "development_attempt_cap": 3,
+  "owner_approval_is_not_transferable": true,
+  "nodes": [
+    {
+      "id": "S00",
+      "deps": [],
+      "mode": "dev",
+      "title": "출처 복구",
+      "work": "origin SHA·부모 3개·crates tree와 보존 영수증을 대조하고 선택 경로만 복원한다",
+      "gate": "check.sh 및 아카이브 해시 일치, 깨진 SHA 거부",
+      "artifact": "snapshot.json"
+    },
+    {
+      "id": "S01",
+      "deps": [
+        "S00"
+      ],
+      "mode": "dev",
+      "title": "빌드 격리",
+      "work": "source tree, Cargo.lock, rustc -vV, flags, features, target, profile로 출력 경로를 분리한다. 바이너리 해시를 실행 직전과 직후에 수집한다",
+      "gate": "동일 mtime의 다른 커밋 실험에서 stale 재사용 0, 누락된 fixture는 환경 실패",
+      "artifact": "build.json"
+    },
+    {
+      "id": "S02",
+      "deps": [
+        "S01"
+      ],
+      "mode": "dev",
+      "title": "관측량 계약",
+      "work": "모든 출력 필드를 measured, derived, unavailable로 구분하고 원시 시계열과 stage trace를 독립 집계한다",
+      "gate": "peak 복제, placeholder 0, 완주하지 않은 기준해 및 누락 셀 음성 대조 기각",
+      "artifact": "schema.json"
+    },
+    {
+      "id": "H10",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "Mass 비용 꼬리",
+      "work": "Oregonator diag_1e-3..1e3_2 × 3 rtol과 나머지 4건에서 최초 거부의 원인, PLU 성장, η, 보정 전후, 재분해, dt를 저장한다",
+      "gate": "246건 × plain·전세대·현행 대응, 7건 원인별 계수 합과 실제 시도 일치",
+      "artifact": "first_failure.jsonl"
+    },
+    {
+      "id": "H11",
+      "deps": [
+        "H10"
+      ],
+      "mode": "dev",
+      "title": "잔차 보정 절제",
+      "work": "기존 1회 보정, 보상 합산, 사전 행 스케일링, 별도 인증형 평형화를 하나씩 바꾼다. 특이 DAE·비정상 입력은 제외한다",
+      "gate": "무보정 대조 포함, 기존 거부기준 유지, 같은 LU의 원래 RHS 재검사와 실패 무효화, 추가 solve 전수 계수",
+      "artifact": "refine.jsonl"
+    },
+    {
+      "id": "H12",
+      "deps": [
+        "H10"
+      ],
+      "mode": "dev",
+      "title": "전방오차 독립 심사",
+      "work": "9개 악화와 scaled>1 전부에 독립 Radau 또는 다중정밀도 해, 확산 행렬 지수와 보존량을 적용한다. t별 peak도 측정한다",
+      "gate": "서로 다른 방법·정밀도에서 참조 불확도가 목표의 1/10 이하. 미해결은 분쟁으로 보존",
+      "artifact": "oracle.json"
+    },
+    {
+      "id": "H13",
+      "deps": [
+        "H11",
+        "H12"
+      ],
+      "mode": "dev",
+      "title": "Mass 안전성",
+      "work": "두 공개 API, n=1·2·63~66·180, M 종류, pivot, subnormal, 상쇄, H22 결합 Schur, 캐시 재사용, ±1 ULP를 교차한다",
+      "gate": "1,314 및 이전 안전성 세트 거짓 성공 0, DAE 구제 오적용 0, 실패 후 새 factor와 오염 없는 재실행",
+      "artifact": "safety.json"
+    },
+    {
+      "id": "H14",
+      "deps": [
+        "H13"
+      ],
+      "mode": "dev",
+      "title": "Mass 종단 비용",
+      "work": "고정 CPU, 단일 스레드, 독립 프로세스 Williams 12블록으로 초기화·정상·retry·전체 경로 시간과 메모리를 분리한다",
+      "gate": "기존 64/65/180 witness별 <1.20, 정상 0 req/0 B, 246 완주 및 대조 대비 >1.5배 시도 0을 추가 개발 목표로 보고",
+      "artifact": "mass_wf.json"
+    },
+    {
+      "id": "A10",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "제안과 실행의 대응",
+      "work": "Rust가 실제 소비한 tableau, c, b_hat, dense, projection, preconditioner 해시와 활성 횟수를 되돌려준다. 82행을 격리 재실행한다",
+      "gate": "미소계수·미사용 축·무효 모듈의 거짓 attribution 0, 출처 다르면 캐시 miss",
+      "artifact": "bindings.jsonl"
+    },
+    {
+      "id": "A11",
+      "deps": [
+        "A10"
+      ],
+      "mode": "dev",
+      "title": "연구 하네스 교정",
+      "work": "H1 유리수 및 directed interval, 투영 off, 스칼라 split, stage permutation, embedded와 dense 독립 변이를 replay한다",
+      "gate": "음성 대조를 놓치면 하네스를 먼저 수정한다. 미판정 interval은 독립 증명 전 채택 불가",
+      "artifact": "mutants.jsonl"
+    },
+    {
+      "id": "A12",
+      "deps": [
+        "A11"
+      ],
+      "mode": "dev",
+      "title": "수학 모듈 조합",
+      "work": "자산→소비자→수학적 전제→native counter 연결 후 호환 그래프에서 소비 가능한 조합을 열거한다",
+      "gate": "전수 공간 분모와 제외 사유 보존, 예산 밖은 미실행. 쌍 및 지정 삼중 상호작용 커버리지 공개",
+      "artifact": "coverage.json"
+    },
+    {
+      "id": "M10",
+      "deps": [
+        "A11"
+      ],
+      "mode": "dev",
+      "title": "F02·F03 DAE",
+      "work": "투영 잔차와 G_z 조건수, 비선형 index-1, 비가환 분할, 비자율 f_t 및 불일치 초기조건을 분리한다",
+      "gate": "DAE.csv 15행 재현, 단계·출력·보간 제약 ≤1e-10인 지원 셀만 허용, 특이 G_z는 명시 거부",
+      "artifact": "dae.json"
+    },
+    {
+      "id": "M11",
+      "deps": [
+        "A11"
+      ],
+      "mode": "dev",
+      "title": "F04 통합 대수",
+      "work": "DOPRI 환원과 ROS·IMEX의 유색 rooted tree, stiff limit, FSAL, step rejection 후 캐시와 dense 출력을 독립 검산한다",
+      "gate": "기존 환원 비트 및 차수 유지, 비가환·내부 θ·embedded 단독 오염 검출",
+      "artifact": "rdi.json"
+    },
+    {
+      "id": "M12",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "F05 구조 판단",
+      "work": "5D 은닉 반례와 다중쌍·시간 재규격화·비선형 JVP에서 위험 판정과 보수적 abstain을 검증한다",
+      "gate": "보호 필요 반례 오선택 0, 실패·폴백·탐침 JVP 전수 계수, 입력 순열별 보고",
+      "artifact": "routing.json"
+    },
+    {
+      "id": "M13",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "F06 공개 경로",
+      "work": "행형 band scratch를 per-solve workspace에 연결하고 packed 경로를 명시 분리한다. 재진입·병렬·부분채움·오류 복구를 시험한다",
+      "gate": "비대칭·편대역·불규칙 입력에서 독립 dense와 시각·상태 일치, 정상 변환 0 req/0 B 실측, 전체 복사량 공개",
+      "artifact": "band.json"
+    },
+    {
+      "id": "M14",
+      "deps": [
+        "A10",
+        "M12"
+      ],
+      "mode": "dev",
+      "title": "F01과 전처리",
+      "work": "G3·FRG·혼합·보호군을 current/frozen W, 희소·대각 PC, Krylov 재시작에 교차 적용한다",
+      "gate": "정밀도별 6셀 모두 달성해야 합산, 실제 잔차·RHS·JVP·PC·실패 경로 보존, 독립 참조 대조",
+      "artifact": "krylov.json"
+    },
+    {
+      "id": "M15",
+      "deps": [
+        "M10",
+        "M11",
+        "M13"
+      ],
+      "mode": "dev",
+      "title": "출력과 이벤트",
+      "work": "A9·C3 지정 시각을 저장하고 E5는 보간 다항식 도함수로 구간 분할한다. E4·접촉·중복·역방향 포함",
+      "gate": "내삽과 재시작 구분, E5 A 2/2와 B 4/4, 잘못된 근·중복 0, 불확실 근 별도 분류",
+      "artifact": "events.json"
+    },
+    {
+      "id": "M20",
+      "deps": [
+        "A12",
+        "M14",
+        "M15"
+      ],
+      "mode": "dev",
+      "title": "후보 선별",
+      "work": "고정 목표에서 문제별 최소 실측 비용, 실패·제약·할당을 포함한 Pareto 전선과 leave-one-family-out 결과를 산출한다",
+      "gate": "유효한 13개 목적과 전수 분모, 하드 실패 없는 후보만. 보간·미측정 0 대체 금지",
+      "artifact": "front.json"
+    },
+    {
+      "id": "P10",
+      "deps": [
+        "S01"
+      ],
+      "mode": "dev",
+      "title": "기존 공간 계약 재현",
+      "work": "기존 c1/c7 Cartesian, reaction과 c2 sphere의 실제 차원·경계·격자·노름으로 재실행한다",
+      "gate": "1D DFT 및 원 보고서와 차이를 분해한다. 실패 행은 성공으로 수정하지 않는다",
+      "artifact": "spatial_failures.json"
+    },
+    {
+      "id": "P11",
+      "deps": [
+        "P10"
+      ],
+      "mode": "dev",
+      "title": "F07 대안 설계",
+      "work": "r=1 보존과 opt-in r=2를 구분하고 FV4/SBP 경계, 5중대각, W-대칭, W-CG 잔차 및 축 조건을 검증한다",
+      "gate": "상수 보존, 가중 NSD·flux·수렴률, 구면 극·경계 반례 및 시간 오차 분리. 단조성은 별도 검증",
+      "artifact": "spatial_options.json"
+    },
+    {
+      "id": "P12",
+      "deps": [
+        "P11"
+      ],
+      "mode": "owner",
+      "title": "공간 범위 결정",
+      "work": "P21 MAJOR에 대해 원 계약 수리, 명시적 지원 범위 개정, HOLD 중 서명된 선택을 받는다",
+      "gate": "합의된 노드·버전·계약 ID 필요. HOLD 또는 미승인은 차단 유지",
+      "artifact": "spatial_scope.json"
+    },
+    {
+      "id": "P20",
+      "deps": [
+        "P12"
+      ],
+      "mode": "dev",
+      "title": "공간 통합",
+      "work": "승인 범위에 한해 실제 Rust 연산자·수반·MOL·F07 종단 시험을 다시 실행한다",
+      "gate": "원 계약 실패 이력 불변, 새 범위 전수 및 이동 경계·격자 refinement 회귀 통과",
+      "artifact": "spatial_close.json"
+    },
+    {
+      "id": "Q10",
+      "deps": [
+        "S02"
+      ],
+      "mode": "dev",
+      "title": "외부 비교 분류",
+      "work": "8개 arm의 구조 제공량을 명세하고 372행 재분류 차이와 B1-L2 4셀의 계획을 사전 등록한다",
+      "gate": "라벨 변환 전수 대응, 216개 각 셀에 유일한 상태와 이유, stale baseline 즉시 기각",
+      "artifact": "league.json"
+    },
+    {
+      "id": "Q11",
+      "deps": [
+        "Q10"
+      ],
+      "mode": "dev",
+      "title": "외부 기준해",
+      "work": "52개 분쟁·11개 전원 실패부터 독립 고정밀 방법과 정밀도 사다리로 endpoint·peak·events를 점검한다",
+      "gate": "분쟁/미도달은 승패 분모에서 분리하며 원시 기록에서 누락하지 않는다",
+      "artifact": "reference.json"
+    },
+    {
+      "id": "Q12",
+      "deps": [
+        "Q11",
+        "M15",
+        "H14"
+      ],
+      "mode": "dev",
+      "title": "외부 재실행",
+      "work": "동일 소스·빌드·스레드로 native 솔버와 외부 adapter를 분리 측정한다. A1·D6 단계 한도 및 timeout 분석 포함",
+      "gate": "공통 목표별 양측 비용과 단측 실패·제외 셀 공개, 셔플 순서·블록별 변동·재표본 구간과 raw 일치",
+      "artifact": "external.json"
+    },
+    {
+      "id": "Q13",
+      "deps": [
+        "S01"
+      ],
+      "mode": "dev",
+      "title": "회귀 범위",
+      "work": "Cargo metadata로 workspace 타깃·features·ignored·doc·examples를 열거하고 dev/measurement/release 분리, adjoint 58건과 c5 n400/800을 샤딩한다",
+      "gate": "선언=실행+명시적 차단, 중복·누락 0. MSRV/현재 stable, fmt·all-target clippy·ABI·복원 및 자원 예산 검증",
+      "artifact": "coverage_ci.json"
+    },
+    {
+      "id": "J00",
+      "deps": [
+        "H14",
+        "M20",
+        "P20",
+        "Q12",
+        "Q13"
+      ],
+      "mode": "dev",
+      "title": "후보 조립",
+      "work": "해당 게이트를 통과한 단일 후보와 보호 fallback을 새 통합 트리에 재구축한다",
+      "gate": "원래 G0와 축소된 지원 범위를 구별하고 API별 golden 재실행. 모든 blocker 연결",
+      "artifact": "integration.json"
+    },
+    {
+      "id": "J10",
+      "deps": [
+        "J00"
+      ],
+      "mode": "review",
+      "title": "독립 반증",
+      "work": "구현자가 아닌 검토자가 최악 셀과 숨은 비용을 원시 자료에서 다시 계산하고 별도 빌드로 복원한다",
+      "gate": "MAJOR 0, 재현 불일치 0, benchmark 선택 편향·실패 누락 0",
+      "artifact": "review.json"
+    },
+    {
+      "id": "J20",
+      "deps": [
+        "J10"
+      ],
+      "mode": "owner",
+      "title": "정식 범위 승인",
+      "work": "후보·기본 경로·Epoch·P21 처분·G0 문구·버전을 소유자에게 제시한다",
+      "gate": "범위와 결정을 명시한 별도 승인 없이는 동결하지 않는다",
+      "artifact": "owner_scope.json"
+    },
+    {
+      "id": "J30",
+      "deps": [
+        "J20"
+      ],
+      "mode": "dev",
+      "title": "RC 동결",
+      "work": "manifest, 소스·도구·새 Mass 전이 파일과 실행 스크립트까지 closure를 해시한다. 과거 pin은 원본 유지",
+      "gate": "복원 빌드와 원본의 공개 결과 동일. 코드 변경 시 동결 무효",
+      "artifact": "freeze.json"
+    },
+    {
+      "id": "J40",
+      "deps": [
+        "J30"
+      ],
+      "mode": "review",
+      "title": "확인 프로토콜",
+      "work": "판정식·공정 비용·실패 분모·예산·재실행 원칙·공개 가능 요약을 미리 고정한다",
+      "gate": "독립 검토 및 봉인. 확인자료 읽기 0",
+      "artifact": "prereg.json"
+    },
+    {
+      "id": "OQ6",
+      "deps": [
+        "J40"
+      ],
+      "mode": "owner",
+      "title": "확인 접근 승인",
+      "work": "소유자가 특정 tree·대상·접근자·회수·기간을 명시한 권한을 따로 부여한다",
+      "gate": "LOCKED 기본, 부재·불일치·만료 시 열람/실행/요약 모두 금지",
+      "artifact": "access.json"
+    },
+    {
+      "id": "V10",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "역사 재검증",
+      "work": "승인된 G-E3-6 판정식으로 역사 버전을 별도 복원한다",
+      "gate": "사전 등록 ID·historical pin·결과 전수 일치",
+      "artifact": "historical.json"
+    },
+    {
+      "id": "V11",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "현행 확인",
+      "work": "새 RC의 Epoch·Mass·DAE·F06을 동결된 검정으로 확인한다",
+      "gate": "거짓 성공 0과 사전 수치·시도·할당 기준 동시 만족",
+      "artifact": "mass_confirm.json"
+    },
+    {
+      "id": "V12",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "G0 판정",
+      "work": "원 G0의 모든 conjunct를 개별 판정하고 범위가 좁은 claim을 분리한다",
+      "gate": "미평가 항목은 미달성, 임의 분모 변경 불가",
+      "artifact": "g0.json"
+    },
+    {
+      "id": "V13",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "외부 비교 확인",
+      "work": "동결한 리그/참조/시간 조건으로 일회성 비교한다",
+      "gate": "사전 등록 실패 분류·최악 비용·통계 검정 모두 충족",
+      "artifact": "benchmark_confirm.json"
+    },
+    {
+      "id": "V14",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "전체 회귀",
+      "work": "승인한 플랫폼·toolchain·feature 전체와 패키지 ABI를 검증한다",
+      "gate": "누락·무단 ignored·실패 0, shard raw와 합계 일치",
+      "artifact": "ci.json"
+    },
+    {
+      "id": "V15",
+      "deps": [
+        "OQ6"
+      ],
+      "mode": "confirm",
+      "title": "배포 리허설",
+      "work": "격리된 빈 소비자에서 package list, offline build, dry run, 문서 예제, 롤백 절차를 점검한다",
+      "gate": "공개 업로드 0, 배포물에 승인 밖 자료 0, 소비자 smoke 성공",
+      "artifact": "rehearsal.json"
+    },
+    {
+      "id": "V20",
+      "deps": [
+        "V10",
+        "V11",
+        "V12",
+        "V13",
+        "V14",
+        "V15"
+      ],
+      "mode": "review",
+      "title": "독립 종합 감사",
+      "work": "동일 freeze에서 승인한 영수증 6개, 원인별 미해결, 공표 문구와 소스 일치를 검사한다",
+      "gate": "전부 유효하며 미해결 차단 0, 변경·누출은 release HOLD",
+      "artifact": "verdict.json"
+    },
+    {
+      "id": "R00",
+      "deps": [
+        "V20"
+      ],
+      "mode": "owner",
+      "title": "출시 승인",
+      "work": "소유자가 정확한 SHA·버전·tag·registry·공표 범위와 복구 책임자를 확정한다",
+      "gate": "push 권한과 별개다. 서명된 단일 승인 전 게시 금지",
+      "artifact": "release_auth.json"
+    },
+    {
+      "id": "R10",
+      "deps": [
+        "R00"
+      ],
+      "mode": "manual",
+      "title": "수동 배포",
+      "work": "승인된 담당자가 버전 충돌과 승인 SHA를 재확인해 지정된 순서로 태그·패키지를 게시한다",
+      "gate": "대상별 readback 저장. 부분 실패 시 중복 게시 없이 즉시 정지",
+      "artifact": "publish.json"
+    },
+    {
+      "id": "R20",
+      "deps": [
+        "R10"
+      ],
+      "mode": "review",
+      "title": "배포 후 확인",
+      "work": "깨끗한 별도 소비자 환경에서 받아 원격 태그·checksum·최소 API 및 대표 해를 대조한다",
+      "gate": "불일치 시 사고 대응·소유자 통지, 승인된 복구 절차만 사용",
+      "artifact": "consumer.json"
+    },
+    {
+      "id": "R30",
+      "deps": [
+        "R20"
+      ],
+      "mode": "manual",
+      "title": "연구 종료",
+      "work": "독립 복구 시험, 호환성 표, 한계, 유지보수 일정, 영수증을 보존한다",
+      "gate": "원격 SHA·보관 해시 및 소비자 확인 일치, 활성 worktree 보호",
+      "artifact": "closeout.json"
+    }
+  ]
+}

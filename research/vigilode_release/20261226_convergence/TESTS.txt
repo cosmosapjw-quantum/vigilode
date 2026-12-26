@@ -1,0 +1,265 @@
+[toolchain]
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+[before]
+     Running tests/mass_fast_client_contracts.rs
+running 6 tests
+test identity_diagonal_mass_is_the_identity_arithmetic_bit_for_bit ... ok
+test nonsingular_dense_mass_matches_the_equivalent_ode ... ok
+test nonsingular_diagonal_mass_matches_the_equivalent_ode ... FAILED
+test problem_level_mass_stays_refused_and_bad_reports_fail_before_any_step ... ok
+test singular_dense_mass_nonlinear_dae_converges ... ok
+test singular_diagonal_mass_nonautonomous_dae_converges ... ok
+mass-form endpoint 7.158270626634842e-1 against 7.158270612274026e-1
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+[dev]
+     Running tests/mass_dense_alloc_contracts.rs
+running 3 tests
+test af5a_record_pre_edit_baseline ... ignored, one-time AF-5a pre-edit baseline recorder; run with AF5_RECORD_BASELINE set before editing mass_dense.rs
+test mass_dense_zero_alloc_and_bit_identity_above_64 ... ok
+test rl_n10_banded_and_sparse_mass_alloc_report ... ok
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.20s
+     Running tests/mass_fast_client_contracts.rs
+running 6 tests
+test identity_diagonal_mass_is_the_identity_arithmetic_bit_for_bit ... ok
+test nonsingular_dense_mass_matches_the_equivalent_ode ... ok
+test nonsingular_diagonal_mass_matches_the_equivalent_ode ... ok
+test problem_level_mass_stays_refused_and_bad_reports_fail_before_any_step ... ok
+test singular_dense_mass_nonlinear_dae_converges ... ok
+test singular_diagonal_mass_nonautonomous_dae_converges ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/autosim_evolution_contracts.rs
+running 9 tests
+test as43_repair_f05_runtime_probe_and_w0_nonautonomous_order4 ... ok
+test f01_g3_frg_hybrid_matches_g3_and_beats_unpreconditioned_work ... ok
+test f02_f03_f04_exact_orders_noncommuting_imex_and_dopri5_recovery ... ok
+test f05_deterministic_portfolio_zero_flips_and_f06_bitwise_band_identity ... ok
+test f05_hidden_pair_protected_route_matches_nilpotent_solution ... ok
+test f05_hidden_same_parity_pairs_are_discriminated_and_charged ... ok
+test f05_probe_invalid_lengths_and_nonfinite_are_errors ... ok
+test f06_facade_band_asymmetric_and_actual_solve ... ok
+test preserved_mass_safety_and_f07_r2_codesign_contracts ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.25s
+     Running tests/default_path_golden.rs
+running 11 tests
+test decision_grid ... ok
+test dopri5 ... ok
+test format_helpers_are_bit_faithful ... ok
+test general_ode ... ok
+test golden_directory_is_exactly_the_listed_files ... ok
+test production_automatic ... ok
+test rodas5p_brusselator ... ok
+test rodas5p_contracts ... ok
+test rodas5p_hires ... ok
+test rodas5p_robertson ... ok
+test rodas5p_vanderpol ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 89.33s
+     Running tests/epoch_v3_mass_default_witness.rs
+running 3 tests
+test mass_fallbacks_and_refusals_remain_bit_identical_to_base ... ok
+test non_mass_routes_remain_bit_identical_to_direct_drivers ... ok
+test promoted_default_mass_parity_and_allocation_witness ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s
+     Running tests/mass_cost_contracts.rs
+running 8 tests
+test orc1_r51_r52_zero_state_column_both_apis ... ok
+test orc2_non_identity_pivot_permutation_and_attribution ... ok
+test orc3_signed_zero_invariance ... ok
+test orc4_support_change_across_refactors_all_dims ... ok
+test orc5_extreme_exponents_and_1ulp_cancellation_straddle ... ok
+test orc6_multiple_singleton_algebraic_rows ... ok
+test orc7_singleton_exception_never_misfires ... ok
+test orc8_workspace_hint_cache_both_directions ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+     Running tests/mass_fast_contracts.rs
+running 4 tests
+test dense_singular_mass_nonautonomous_dae_converges_on_every_output_mode ... ok
+test fast_route_agrees_with_the_protected_route_on_the_robertson_dae ... ok
+test refusals_are_typed_and_the_frontend_falls_back_to_the_protected_route ... ok
+test vector_tolerance_and_failed_runs_keep_their_records ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/mass_range_regression.rs
+running 4 tests
+test assembly_cannot_silently_lose_all_motion ... ok
+test elimination_cannot_silently_change_coordinate ... ok
+test no_stale_solve_or_false_success_after_bad_refactor ... ok
+test zero_pivot_does_not_publish_valid_factors ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/mass_residual_extent.rs
+running 4 tests
+test empty_hint_validation_must_be_cache_independent ... ok
+test row_support_must_follow_the_original_equation_over_refactors ... ok
+test unrelated_component_cannot_hide_an_order_one_backward_error ... ok
+test zero_state_column_must_not_mask_a_bad_split_solve ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/mass_safe_regression.rs
+running 6 tests
+test candidate_b_recovers_tiny_split_dae_and_refuses_within_row_cancellation ... ok
+test existing_ab_and_dae_contracts_preserved ... ok
+test split_multiplier_loss_cannot_produce_false_success ... ok
+test stale_factor_invalidation_after_linearize_and_residual_failure ... ok
+test tiny_subnormal_cannot_produce_false_success ... ok
+test within_row_extreme_cancellation_cannot_produce_false_success ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.02s
+     Running tests/rc_dag_h20_assembly_and_coupled_dae.rs
+running 6 tests
+test h20_coupled_singular_mass_adversarial_false_success_still_refused ... ok
+test h20_e3_coupled_singular_mass_dae_succeeds_across_all_apis_and_matches_legacy ... ok
+test h20_multifault_assembly_nonfinite_priority_diag_and_dense ... ok
+test h20_support_change_refactors_never_leak_stale_packed_entries ... ok
+test h21_full_integration_midpoint_overflow_rejected_prec_callback_diag_dense_identity ... ok
+test h22_coupled_schur_3x3_exact_counterexample_refused_in_place_and_faer ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 51.16s
+     Running tests/rc_dag_m43_portfolio_and_bridges.rs
+running 3 tests
+test composite_portfolio_v2_deterministic_zero_route_flips_and_exact_exit_false_accurate ... ok
+test minor_j10_01_and_02_guards_reject_subnormal_shift_invalid_alpha_and_bad_span ... ok
+test module_bridges_all_7_priority_groups_activate_and_ablate_cleanly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+     Running unittests src/lib.rs
+running 16 tests
+test stage_clients::mass_dense::tests::coupled_lu_factor_indexing_reconstructs_pw_in_place_and_faer ... ok
+test stage_clients::mass_dense::tests::diagonal_detection_and_products ... ok
+test stage_clients::mass_dense::tests::diagonal_refinement_rechecks_original_rhs_bounds_and_counts_solves ... ok
+test stage_clients::mass_dense::tests::factor_and_solve_the_pencil ... ok
+test stage_clients::mass_dense::tests::h22_coupled_schur_3x3_counterexample_refused_unpermuted_and_permuted_and_64_65 ... ok
+test stage_clients::mass_dense::tests::h22_observe_rhs_copy_elision_state_machine_safe_across_all_call_orders ... ok
+test stage_clients::mass_dense::tests::nonfinite_has_priority_over_an_earlier_zero_pencil_row ... ok
+test stage_clients::mass_dense::tests::normal_cancellation_fast_path_never_disagrees_with_frexp ... ok
+test stage_clients::mass_dense::tests::normal_floor_is_stricter_than_the_oracle_text ... ok
+test stage_clients::mass_dense::tests::offdiagonal_singleton_reaches_the_postsolve_gate ... ok
+test stage_clients::mass_dense::tests::overflowing_opposite_products_exercise_scaled_branch ... ok
+test stage_clients::mass_dense::tests::refuses_bad_shapes_and_values ... ok
+test stage_clients::mass_dense::tests::rounded_slow_and_fast_are_not_exact_real_comparisons ... ok
+test stage_clients::mass_dense::tests::safe_lu_in_place_band_prefix_matches_full_scan_bit_for_bit ... ok
+test stage_clients::mass_dense::tests::slice_all_finite_simd_and_scan_jacobian_exact_boundary ... ok
+test stage_clients::mass_dense::tests::tridiag_exact_transitions_cleanly_and_preserves_solve_nonfinite_priority ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 157 filtered out; finished in 0.12s
+[measurement]
+     Running tests/mass_dense_alloc_contracts.rs
+running 3 tests
+test af5a_record_pre_edit_baseline ... ignored, one-time AF-5a pre-edit baseline recorder; run with AF5_RECORD_BASELINE set before editing mass_dense.rs
+test mass_dense_zero_alloc_and_bit_identity_above_64 ... ok
+test rl_n10_banded_and_sparse_mass_alloc_report ... ok
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests/mass_fast_client_contracts.rs
+running 6 tests
+test identity_diagonal_mass_is_the_identity_arithmetic_bit_for_bit ... ok
+test nonsingular_dense_mass_matches_the_equivalent_ode ... ok
+test nonsingular_diagonal_mass_matches_the_equivalent_ode ... ok
+test problem_level_mass_stays_refused_and_bad_reports_fail_before_any_step ... ok
+test singular_dense_mass_nonlinear_dae_converges ... ok
+test singular_diagonal_mass_nonautonomous_dae_converges ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/autosim_evolution_contracts.rs
+running 9 tests
+test as43_repair_f05_runtime_probe_and_w0_nonautonomous_order4 ... ok
+test f01_g3_frg_hybrid_matches_g3_and_beats_unpreconditioned_work ... ok
+test f02_f03_f04_exact_orders_noncommuting_imex_and_dopri5_recovery ... ok
+test f05_deterministic_portfolio_zero_flips_and_f06_bitwise_band_identity ... ok
+test f05_hidden_pair_protected_route_matches_nilpotent_solution ... ok
+test f05_hidden_same_parity_pairs_are_discriminated_and_charged ... ok
+test f05_probe_invalid_lengths_and_nonfinite_are_errors ... ok
+test f06_facade_band_asymmetric_and_actual_solve ... ok
+test preserved_mass_safety_and_f07_r2_codesign_contracts ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/default_path_golden.rs
+running 11 tests
+test decision_grid ... ok
+test dopri5 ... ok
+test format_helpers_are_bit_faithful ... ok
+test general_ode ... ok
+test golden_directory_is_exactly_the_listed_files ... ok
+test production_automatic ... ok
+test rodas5p_brusselator ... ok
+test rodas5p_contracts ... ok
+test rodas5p_hires ... ok
+test rodas5p_robertson ... ok
+test rodas5p_vanderpol ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.17s
+     Running tests/epoch_v3_mass_default_witness.rs
+running 3 tests
+test mass_fallbacks_and_refusals_remain_bit_identical_to_base ... ok
+test non_mass_routes_remain_bit_identical_to_direct_drivers ... ok
+test promoted_default_mass_parity_and_allocation_witness ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/mass_cost_contracts.rs
+running 8 tests
+test orc1_r51_r52_zero_state_column_both_apis ... ok
+test orc2_non_identity_pivot_permutation_and_attribution ... ok
+test orc3_signed_zero_invariance ... ok
+test orc4_support_change_across_refactors_all_dims ... ok
+test orc5_extreme_exponents_and_1ulp_cancellation_straddle ... ok
+test orc6_multiple_singleton_algebraic_rows ... ok
+test orc7_singleton_exception_never_misfires ... ok
+test orc8_workspace_hint_cache_both_directions ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/mass_fast_contracts.rs
+running 4 tests
+test dense_singular_mass_nonautonomous_dae_converges_on_every_output_mode ... ok
+test fast_route_agrees_with_the_protected_route_on_the_robertson_dae ... ok
+test refusals_are_typed_and_the_frontend_falls_back_to_the_protected_route ... ok
+test vector_tolerance_and_failed_runs_keep_their_records ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/mass_range_regression.rs
+running 4 tests
+test assembly_cannot_silently_lose_all_motion ... ok
+test elimination_cannot_silently_change_coordinate ... ok
+test no_stale_solve_or_false_success_after_bad_refactor ... ok
+test zero_pivot_does_not_publish_valid_factors ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/mass_residual_extent.rs
+running 4 tests
+test empty_hint_validation_must_be_cache_independent ... ok
+test row_support_must_follow_the_original_equation_over_refactors ... ok
+test unrelated_component_cannot_hide_an_order_one_backward_error ... ok
+test zero_state_column_must_not_mask_a_bad_split_solve ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/mass_safe_regression.rs
+running 6 tests
+test candidate_b_recovers_tiny_split_dae_and_refuses_within_row_cancellation ... ok
+test existing_ab_and_dae_contracts_preserved ... ok
+test split_multiplier_loss_cannot_produce_false_success ... ok
+test stale_factor_invalidation_after_linearize_and_residual_failure ... ok
+test tiny_subnormal_cannot_produce_false_success ... ok
+test within_row_extreme_cancellation_cannot_produce_false_success ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/rc_dag_h20_assembly_and_coupled_dae.rs
+running 6 tests
+test h20_coupled_singular_mass_adversarial_false_success_still_refused ... ok
+test h20_e3_coupled_singular_mass_dae_succeeds_across_all_apis_and_matches_legacy ... ok
+test h20_multifault_assembly_nonfinite_priority_diag_and_dense ... ok
+test h20_support_change_refactors_never_leak_stale_packed_entries ... ok
+test h21_full_integration_midpoint_overflow_rejected_prec_callback_diag_dense_identity ... ok
+test h22_coupled_schur_3x3_exact_counterexample_refused_in_place_and_faer ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.35s
+     Running tests/rc_dag_m43_portfolio_and_bridges.rs
+running 3 tests
+test composite_portfolio_v2_deterministic_zero_route_flips_and_exact_exit_false_accurate ... ok
+test minor_j10_01_and_02_guards_reject_subnormal_shift_invalid_alpha_and_bad_span ... ok
+test module_bridges_all_7_priority_groups_activate_and_ablate_cleanly ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs
+running 16 tests
+test stage_clients::mass_dense::tests::coupled_lu_factor_indexing_reconstructs_pw_in_place_and_faer ... ok
+test stage_clients::mass_dense::tests::diagonal_detection_and_products ... ok
+test stage_clients::mass_dense::tests::diagonal_refinement_rechecks_original_rhs_bounds_and_counts_solves ... ok
+test stage_clients::mass_dense::tests::factor_and_solve_the_pencil ... ok
+test stage_clients::mass_dense::tests::h22_coupled_schur_3x3_counterexample_refused_unpermuted_and_permuted_and_64_65 ... ok
+test stage_clients::mass_dense::tests::h22_observe_rhs_copy_elision_state_machine_safe_across_all_call_orders ... ok
+test stage_clients::mass_dense::tests::nonfinite_has_priority_over_an_earlier_zero_pencil_row ... ok
+test stage_clients::mass_dense::tests::normal_cancellation_fast_path_never_disagrees_with_frexp ... ok
+test stage_clients::mass_dense::tests::normal_floor_is_stricter_than_the_oracle_text ... ok
+test stage_clients::mass_dense::tests::offdiagonal_singleton_reaches_the_postsolve_gate ... ok
+test stage_clients::mass_dense::tests::overflowing_opposite_products_exercise_scaled_branch ... ok
+test stage_clients::mass_dense::tests::refuses_bad_shapes_and_values ... ok
+test stage_clients::mass_dense::tests::rounded_slow_and_fast_are_not_exact_real_comparisons ... ok
+test stage_clients::mass_dense::tests::safe_lu_in_place_band_prefix_matches_full_scan_bit_for_bit ... ok
+test stage_clients::mass_dense::tests::slice_all_finite_simd_and_scan_jacobian_exact_boundary ... ok
+test stage_clients::mass_dense::tests::tridiag_exact_transitions_cleanly_and_preserves_solve_nonfinite_priority ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 157 filtered out; finished in 0.00s
