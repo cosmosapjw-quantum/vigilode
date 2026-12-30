@@ -1,0 +1,1 @@
+Print[$Version];Print[Module[{w,r,p0,p1,p2,p3},w=Solve[{p0+2(p1+p2+p3)==1,2(p1+4p2+9p3)==2r,2(p1+16p2+81p3)==12r^2,2(p1+64p2+729p3)==120r^3},{p0,p1,p2,p3}][[1]]; {Factor[{p0,p1,p2,p3}/.w],Resolve[ForAll[r, 1/5<=r<=2/5,And@@Thread[({p0,p1,p2,p3}/.w)>=0]],Reals],Factor[(2(p1+256p2+6561p3)-1680r^4)/.w]}]]
