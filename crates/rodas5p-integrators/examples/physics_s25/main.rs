@@ -1,6 +1,7 @@
 //! VigilODE S25 opt-in research examples. No changes to solver defaults or S24 examples.
 mod a1_choose_audit;
 mod a2_rigorous_choose;
+mod a3_error_decomposition;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -8,8 +9,9 @@ fn main() {
     match mode {
         "a1" => a1_choose_audit::run_cli(),
         "a2" => a2_rigorous_choose::run_cli(),
+        "a3" => a3_error_decomposition::run_cli(),
         _ => {
-            eprintln!("expected subcommand: a1 | a2");
+            eprintln!("expected subcommand: a1 | a2 | a3");
             std::process::exit(2);
         }
     }

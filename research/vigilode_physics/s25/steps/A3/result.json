@@ -1,0 +1,106 @@
+{
+  "step_id": "A3",
+  "title": "저차 네 좌표 5종 오차 분해 및 시간 오차 지배 진단·차수 상승 중단 분기",
+  "parent_sha": "b30f4d5a28482cf6bb96ac3ec67d1d9d14818ecf",
+  "prev_receipt": {
+    "step_id": "A2",
+    "sha": "b30f4d5a28482cf6bb96ac3ec67d1d9d14818ecf",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/A2/b30f4d5a28482cf6bb96ac3ec67d1d9d14818ecf/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "454770e4d54c80ba3d4c563df87648687a564a3811b9b3b8e36430b267ba84ee",
+    "push_tsv_line": "A2\tresearch/vigilode-physics-s25-agy-af567c63\tb30f4d5a28482cf6bb96ac3ec67d1d9d14818ecf\te2999f256fa5982b3968c4a548932ed84c218ef4\tb30f4d5a28482cf6bb96ac3ec67d1d9d14818ecf"
+  },
+  "question": "저차 4좌표 오차를 절단·초기 누락·시간 적분·반올림·각도 기준 해상도로 분리하고, 시간 오차 지배 시 차수 L 상승 대신 rtol 축소를 강제할 수 있는가?",
+  "competing_hypotheses": [
+    "H0: 5종 오차원이 분리되며 시간 지배 구간(p=4, budget=1e-7)에서 L 증가 없이 temporal_dominated로 분기된다.",
+    "H1: 상계와 실측 오차 혼동 또는 단순 합/제곱합 가정이 필요하다."
+  ],
+  "varied_variable": "RODAS5P 허용오차 지수 p ∈ {4,6,8,10,12} 및 초기 고차 누락 eta_i3 ∈ {0, 5e-8}",
+  "fixed_inputs": {
+    "cases": "(t,nu,q,budget) 4종",
+    "reference_high_L": 64,
+    "jones_nodes": [
+      80,
+      120,
+      160
+    ]
+  },
+  "error_norm_and_unit": "저차 4좌표 (E, I1_norm, I2_norm, Q2_norm) 유클리드 2-노름 (무차원)",
+  "decision_criterion": "실측 절단 오차 <= A2 상계, p=4에서 temporal_dominated 분기, 각 오차원 독립 열 기록(합/제곱합 동일시 금지)",
+  "failure_branch": "절단 상계 초과 또는 진단 오분류 시 원인 분석 후 수정",
+  "command": "python3 research/vigilode_physics/s25/steps/A3/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208315260928,
+    "hdd_free_bytes": 574815424512,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "43e711949269522766a76a905e01b61450f8d9473585c683086c5258877f1fcd",
+    "crates/rodas5p-integrators/examples/physics_s25/a3_error_decomposition.rs": "b24564829404f476e8b67d645266242ef8365f711f55ba0429e16e2f7867536a",
+    "research/vigilode_physics/s25/steps/A3/check.py": "fb6ceccf9e1466a3c4ca887ce2a795b3a8b35d20e9e87a65f9c7343eea9d6cf2",
+    "research/vigilode_physics/s25/steps/A3/error_decomposition.csv": "51ef5da410615d967aafe7d9b1558c691911ae71335eb2da7f72324350da2350"
+  },
+  "input_sha256": {
+    "research/vigilode_physics/20261231_s24/jones.py": "f296d6bda2ae1f4ab4ccde91fddd70f63421c6c05151e87d8d437d6fb305e4c8"
+  },
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/A3/rodas5p_a3.csv",
+      "rel_from_backup": "raw/A3/rodas5p_a3.csv",
+      "bytes": 4506,
+      "sha256": "e54c69da6cc47e0d03caa9f0e780d48df7909d02f750f45cbca6d57b8d809978"
+    }
+  ],
+  "before": {
+    "error_decomposition_present": false,
+    "temporal_dominance_guard": false
+  },
+  "after": {
+    "rows": 20,
+    "max_truncation_minus_bound": 0.0,
+    "roundoff_floor_l4_decimal80": 5.238750013840908e-17,
+    "sample_p4_t8_nu1": {
+      "L": 18,
+      "regime": "temporal_dominated",
+      "a_priori_bound_hi": 1.9189990146618027e-08,
+      "measured_truncation": 8.529929702763022e-10,
+      "temporal_error_vs_expm": 7.134535030161329e-06
+    },
+    "sample_p10_t8_nu1": {
+      "L": 18,
+      "regime": "balanced",
+      "a_priori_bound_hi": 1.9189990146618027e-08,
+      "measured_truncation": 8.529929702763022e-10,
+      "temporal_error_vs_expm": 4.3914249712277246e-13
+    },
+    "sample_eta_i3_5e8": {
+      "eta_i3": 5e-08,
+      "initial_omission_effect": 1.3165168108155246e-09,
+      "contraction_ratio": 0.026330336216310493
+    }
+  },
+  "independent_oracle": {
+    "method": "scipy.linalg.expm (L and L=64), 80-digit Decimal Taylor (L=4), S24 jones.py (80/120/160 nodes)",
+    "max_jones_gap_120_160": 6.601973391012312e-14
+  },
+  "root_cause_class": "time",
+  "tests": {
+    "rust": "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "python": "Ran 4 tests in 0.008s | OK"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "4조건 × p∈{4..12} 20행에서 5종 오차원 독립 분리 및 시간 오차 지배 진단/분기 확인 (총오차를 개별 오차 합/제곱합으로 대체하지 않음)",
+  "next_id": "B1",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:40:25+00:00"
+}
