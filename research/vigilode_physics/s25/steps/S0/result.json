@@ -1,0 +1,94 @@
+{
+  "step_id": "S0",
+  "title": "기준점 확인, 격리 작업트리 생성, S24 저장 자료 재생 및 최소 검산기 구축",
+  "parent_sha": "75f81d6fe714bf58084f72ff7a03ad4576cca87e",
+  "prev_receipt": null,
+  "question": "기준 커밋 75f81d6의 S24 저장 자료(12파일·8표)가 무결하고 재현되며, 격리된 S25 작업트리와 최소 검산기·원장이 일관되게 동작하는가?",
+  "competing_hypotheses": [
+    "H0: S24 체크섬·8표·기준 지표가 일치한다.",
+    "H1: sparse checkout 누락·권한·파일 손상·수치 불일치가 존재한다."
+  ],
+  "varied_variable": "S24 저장 근거 재생 및 S25 최소 검산기 추가 (코드 계산 변경 없음)",
+  "fixed_inputs": {
+    "base_sha": "75f81d6fe714bf58084f72ff7a03ad4576cca87e",
+    "s24_impl_sha": "1345d60e800def140f6ec0bb0e16f6f61c3e1ee8",
+    "concurrent_isolation": "research/vigilode-physics-s25 (e455b79138e3f093967c5feee401b07f9d18c5b3) was actively held by live session PID 1325928; isolated on research/vigilode-physics-s25-agy-af567c63.",
+    "replay_mode": "stored_evidence_no_native"
+  },
+  "error_norm_and_unit": "S24 기존 표별 오차 노름·무차원 단위 그대로 (polar rel RMS, density max abs / rel mass, periodic rel RMS, thomson low-block L2)",
+  "decision_criterion": "SHA256SUMS 12/12 OK, reproduce.sh 8개 표 일치, metrics.json 기준값 일치, Python 단위테스트 전수 통과",
+  "failure_branch": "불일치 시 S24 재현 불가로 FAIL_REPRODUCED 기록 후 원인 분류",
+  "command": "bash research/vigilode_physics/20261231_s24/reproduce.sh && python3 research/vigilode_physics/s25/steps/S0/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208372465664,
+    "hdd_free_bytes": 575503032320,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "research/vigilode_physics/s25/s25_common.py": "a0fe522aac3ddd94874f63a7e74b4b064f349673a0c8047b7da53d9da9277b06",
+    "research/vigilode_physics/s25/test_s25_common.py": "1f83fe1d32faa88fb5e25af82b9ed88b84c0fc713d0746180393eeac104a8af5",
+    "research/vigilode_physics/s25/steps/S0/check.py": "45ee56f8f3879a7cc7d2af392da769a214b3d161f0a14b1715d1587d9a68e877",
+    "research/vigilode_physics/s25/steps/S0/s24_baseline.csv": "c9bed5c3cec36cdfa36a00d886e51e192b98158abcbc2dfa45e69d736ee2ff7a"
+  },
+  "input_sha256": {
+    "research/vigilode_physics/20261231_s24/results/SHA256SUMS": "05514f990fee5a6f1551f38489b0e204e1d2953e6103256045c4bb9b5078ed61",
+    "research/vigilode_physics/20261231_s24/results/metrics.json": "95aedf453f1372f011ed8cdb9af620e68434483f9a7f142032a17a5c631fc7ca",
+    "crates/rodas5p-integrators/examples/physics_s24/thomson.rs": "1772c6b979dc359fc80bb613336cebca84ec759cdc7ced448215a9ad34f88489"
+  },
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/s0_s24_reproduce.log",
+      "bytes": 5773,
+      "sha256": "5076d201c7c150629871968238827adda0d5963d8483b11b3bab1f5417adfac5"
+    }
+  ],
+  "before": {
+    "s25_checker_present": false,
+    "s24_tables_verified": 0
+  },
+  "after": {
+    "s25_checker_present": true,
+    "s24_sha256_verified": 12,
+    "s24_tables_verified": 8,
+    "table_counts": {
+      "low_block.csv": 120,
+      "periodic.csv": 24,
+      "periodic8.csv": 24,
+      "periodic_check.csv": 32,
+      "polar.csv": 9,
+      "positive.csv": 21,
+      "pulse_check.csv": 9,
+      "thomson.csv": 120
+    },
+    "polar_max": 6.9366672269023125e-15,
+    "density_min": 0.0,
+    "density_gap": 3.397282455352979e-14,
+    "periodic8_n32_k1": 3.7119932796111557e-11,
+    "thomson_L2_max_l2": 1.1137165534212201,
+    "thomson_1e7_max_l2": 2.2041139685614062e-09
+  },
+  "independent_oracle": {
+    "method": "S24 jones.py (80/120 Gauss-Legendre) + verify.py stored replay + Fraction B_L check",
+    "ref_gap_80_120": 1.5174891401443185e-13
+  },
+  "root_cause_class": "none",
+  "tests": {
+    "rust": "not_run_in_S0_no_rust_change",
+    "python": "Ran 4 tests in 0.007s | OK"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "저장된 S24 근거 12파일·8표 재생 및 S25 최소 검산기/원장 검증 완료 (native 198행 재적분은 S24 영수증 유효하므로 미실행)",
+  "next_id": "A1",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:33:51+00:00"
+}
