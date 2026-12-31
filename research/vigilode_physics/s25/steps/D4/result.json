@@ -1,0 +1,86 @@
+{
+  "step_id": "D4",
+  "title": "구면 6개 장족(상수·극/적도충격·양의평활·영점접촉·회전) 검증과 경로 선택기",
+  "parent_sha": "781f5ee7cf27306bd6bd7bfd11ec057b437f4e57",
+  "prev_receipt": {
+    "step_id": "D3",
+    "sha": "781f5ee7cf27306bd6bd7bfd11ec057b437f4e57",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/D3/781f5ee7cf27306bd6bd7bfd11ec057b437f4e57/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "f87a7d94ebb2b6b32c84ffba3526048f391738209074d1a3fd6f5482081a2ccb",
+    "push_tsv_line": "D3\tresearch/vigilode-physics-s25-agy-af567c63\t781f5ee7cf27306bd6bd7bfd11ec057b437f4e57\t5a2c5e173463e37e5cec6c44e374bc52ddd0dd5c\t781f5ee7cf27306bd6bd7bfd11ec057b437f4e57"
+  },
+  "question": "SphereFctFv4가 6개 시험 장족 전수에서 비음수·질량보존을 유지하면서 평활 내부 고차와 영점 부근 제한기 활성/차수 저하를 분리하는가?",
+  "competing_hypotheses": [
+    "H0: FCT 제한기가 매끄러운 장과 회전된 장의 내부 고차 수렴을 파괴한다.",
+    "H1: 양의 평활·회전 장에서는 제한기 활성률 0으로 내부 >3.5차가 유지되고, 영점 접촉 장에서만 제한기가 켜지며, 전수 비음수·질량보존이 유지된다."
+  ],
+  "varied_variable": "장족 6종 × N_t ∈ {8,16,32}",
+  "fixed_inputs": {
+    "R": 1.0,
+    "D": 0.5,
+    "T": 0.0002,
+    "cfl_safety": 0.5
+  },
+  "error_norm_and_unit": "극관/전이/내부/전역/영점근처 상대 L2_A 오차, 최소값, 질량표류, 제한기 비율, 비용(ms)",
+  "decision_criterion": "18행 전수 min>=0 및 |mass_drift|<1e-12, 양의 평활·회전 내부 차수>3.5 및 제한기=0",
+  "failure_branch": "음수·질량표류 또는 양의 평활 고차 손실 시 실패",
+  "command": "python3 research/vigilode_physics/s25/steps/D4/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208480579584,
+    "hdd_free_bytes": 574802690048,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "cf1c5eb49be985744b9c480a3b97e604b7f5db1eb00170102da4e31bfced6695",
+    "crates/rodas5p-integrators/examples/physics_s25/d4_sphere_suite.rs": "a3baf70cf3936507bdbbf6422585ebe1c554b6a1c19d43408d5b31fb49bfbd9d",
+    "research/vigilode_physics/s25/steps/D4/check.py": "b1b8b4f4bf3600188f4974c7c58e202043c255fd9c176ca90498d6abc8668b03",
+    "research/vigilode_physics/s25/steps/D4/sphere_6families_suite.csv": "29e3c8adfa0f55d7ee5ac897b8d0545456a48d5f964c11e45bb6f45273c909a2"
+  },
+  "input_sha256": {},
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/D4/d4_sphere_suite.csv",
+      "rel_from_backup": "raw/D4/d4_sphere_suite.csv",
+      "bytes": 4005,
+      "sha256": "29e3c8adfa0f55d7ee5ac897b8d0545456a48d5f964c11e45bb6f45273c909a2"
+    }
+  ],
+  "before": {
+    "sphere_route_selector_verified": false
+  },
+  "after": {
+    "smooth_positive_interior_order_16_32": 4.001807892825638,
+    "rotated_quadrupole_interior_order_16_32": 3.953842115889865,
+    "zero_grazing_away_order_16_32": 0.9038694788062476,
+    "zero_grazing_limiter_16": 0.0,
+    "zero_grazing_limiter_32": 0.0,
+    "smooth_positive_limiter_32": 0.0,
+    "rows_count": 18
+  },
+  "independent_oracle": {
+    "method": "Exact harmonic heat eigenvalues (exp(-2Dt), exp(-6Dt)) including rotated x-axis quadrupole and (1+sinθcosφ)^2",
+    "smooth_positive_order": 4.001807892825638,
+    "rotated_quadrupole_order": 3.953842115889865
+  },
+  "root_cause_class": "model",
+  "tests": {
+    "rust": "test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+    "python": "Ran 4 tests in 0.008s | OK"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "6개 장족 × N_t={8,16,32} 비음수·질량보존·대역별 오차·회전·비용 측정 및 select_verified_sphere_route 양립 불가 요구 거부 검증",
+  "next_id": "E1",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:58:14+00:00"
+}
