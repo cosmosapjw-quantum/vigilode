@@ -1,0 +1,117 @@
+{
+  "step_id": "C1",
+  "title": "동일 저차 초기값·상이한 고차 꼬리 반례, Stokes 실현 가능성, InitialTail 타입 분리",
+  "parent_sha": "b9c9a2a996b85d36237ceefbe84bdabc6e2f95ac",
+  "prev_receipt": {
+    "step_id": "B5",
+    "sha": "b9c9a2a996b85d36237ceefbe84bdabc6e2f95ac",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/B5/b9c9a2a996b85d36237ceefbe84bdabc6e2f95ac/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "e2e2fb8e08d9717a3715228c361e95e92930ddeec801c88368fee7a29d132bd3",
+    "push_tsv_line": "B5\tresearch/vigilode-physics-s25-agy-af567c63\tb9c9a2a996b85d36237ceefbe84bdabc6e2f95ac\t7420eae6022a4460a8ef1b82a5d4af877fc2aad0\tb9c9a2a996b85d36237ceefbe84bdabc6e2f95ac"
+  },
+  "question": "동일한 저차 초기값(l<=2)에 다른 고차 꼬리(l>=3)를 더하면 뒤의 저차 관측량이 달라지는가? Unknown을 0으로 간주하지 않는 타입 가드가 작동하는가?",
+  "competing_hypotheses": [
+    "H0: 초기 저차 자료만으로 이후 저차 관측량이 결정된다.",
+    "H1: 비음수 Stokes 분포와 부호 있는 Fourier 섭동 모두에서 l>=3 꼬리가 t>0 저차 관측량을 1e-4·1e-7 이상 변화시킨다."
+  ],
+  "varied_variable": "초기 고차 성분 (u_{3,0}=±0.1/√7 비음수 Stokes, u_{4,0}=±1.0 부호 있는 Fourier)",
+  "fixed_inputs": {
+    "L": 24,
+    "k_phys": 1.0,
+    "nu": 0.5,
+    "t": 4.0,
+    "low_state": "(1, 0, -0.2/√5, 0)"
+  },
+  "error_norm_and_unit": "저차 4좌표 유클리드 2-노름 차이 (무차원)",
+  "decision_criterion": "두 분포군 모두 diff > 1e-4, Stokes I>=|Q| 확인, InitialTail::Unknown 명시적 거부",
+  "failure_branch": "차이 미달 또는 Unknown 묵시적 0 처리 시 타입 계약 수정",
+  "command": "python3 research/vigilode_physics/s25/steps/C1/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208488992768,
+    "hdd_free_bytes": 574809137152,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "cc7be657cbac25a0fb8e8a3cfc3a2be1a000691f21631764b64fc1ce4ea57de9",
+    "crates/rodas5p-integrators/examples/physics_s25/c1_unknown_tail.rs": "c8f3039ea22d7da0da4ad1676c232b6f02e4a11beceb6d2227418248f94a645b",
+    "research/vigilode_physics/s25/steps/C1/check.py": "7b03f378362d5d505fbc405e856eba8997e2826147754ac758a4508ccefdef33",
+    "research/vigilode_physics/s25/steps/C1/unknown_tail_counterexamples.csv": "fd6977cae93f08863894b31bfbb18676960bd25cdafe813fab37d6e275544747"
+  },
+  "input_sha256": {},
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/C1/c1_tails.csv",
+      "rel_from_backup": "raw/C1/c1_tails.csv",
+      "bytes": 347,
+      "sha256": "831b3178710d6bced9dcdaefa91ab3e4280a85870b100479b404b52507500e8f"
+    }
+  ],
+  "before": {
+    "initial_tail_typed": false
+  },
+  "after": {
+    "counterexamples": [
+      {
+        "pair": "stokes_p3_pm",
+        "realizability": "nonnegative_stokes",
+        "tail_norm_each": 0.03779644730092272,
+        "t": 4.0,
+        "low_obs_diff_l2": 0.013381082190978411,
+        "exceeds_1e4": true,
+        "exceeds_1e7": true
+      },
+      {
+        "pair": "stokes_vs_zero_p3",
+        "realizability": "nonnegative_stokes",
+        "tail_norm_each": 0.03779644730092272,
+        "t": 4.0,
+        "low_obs_diff_l2": 0.006690541095489143,
+        "exceeds_1e4": true,
+        "exceeds_1e7": true
+      },
+      {
+        "pair": "fourier_p4_pm",
+        "realizability": "signed_fourier",
+        "tail_norm_each": 1.0,
+        "t": 4.0,
+        "low_obs_diff_l2": 0.2374049213098401,
+        "exceeds_1e4": true,
+        "exceeds_1e7": true
+      }
+    ],
+    "realizability": {
+      "stokes_pos_min": 0.8839999999999999,
+      "stokes_neg_min": 0.8839999999999999,
+      "stokes_with_p32_Q_min_margin": 0.8532834644223697,
+      "fourier_a_min": -0.2588567493900005,
+      "fourier_b_min": -1.8
+    },
+    "unknown_refused": true
+  },
+  "independent_oracle": {
+    "method": "2001-node mu grid Stokes realizability verification (I >= |Q| >= 0 vs signed Fourier)",
+    "stokes_min": 0.8839999999999999,
+    "fourier_min": -1.8
+  },
+  "root_cause_class": "model",
+  "tests": {
+    "rust": "test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+    "python": "Ran 4 tests in 0.009s | OK"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "비음수 Stokes 분포 및 부호 있는 Fourier 섭동의 고차 꼬리 발산 반례 재현 및 InitialTail::{KnownZero, Bounded, Unknown} 거부 계약 검증",
+  "next_id": "C2",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:52:07+00:00"
+}
