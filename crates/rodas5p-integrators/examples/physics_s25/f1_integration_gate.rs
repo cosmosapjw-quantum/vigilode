@@ -34,6 +34,9 @@ use crate::e1_moment_obstruction::{
 };
 use crate::e2_periodic_regimes::{AnisotropicPeriodicHeat, PeriodicError};
 use crate::e3_consumer_cost::advance_fast;
+use crate::g1_bianchi_damped_closure::{
+    DampedClosureError, certify_timedep_bianchi_closure, choose_timedep_bianchi_l,
+};
 
 pub struct GateCheck {
     pub id: &'static str,
@@ -304,6 +307,30 @@ pub fn run_all_checks() -> Vec<GateCheck> {
         id: "E1_E2_E3_periodic_gate",
         passed: e1_ok && e2_ref && bit_ok && meta_ok,
         detail: format!("e1={e1_ok};short_ref={e2_ref};bitwise={bit_ok};meta={meta_ok}"),
+    });
+
+    // G1: time-dependent damped 2-block Metzler closure & strict refusals
+    let g1_hist = |t: f64| BianchiStateParams {
+        k_phys: 0.8 / (1.0 + 0.3 * t),
+        sigma_par: 0.6 * (2.5 * t).cos(),
+        nu: 12.0,
+    };
+    let g1_rep =
+        certify_timedep_bianchi_closure(8, 16, &g1_hist, &[], 1.2, 1.0, InitialTail::KnownZero, 64);
+    let g1_tight = g1_rep
+        .map(|r| {
+            r.tier2_damped_adjoint_certified <= r.tier1_damped_metzler
+                && r.tier1_damped_metzler < r.undamped_tier1_ref
+        })
+        .unwrap_or(false);
+    let g1_err =
+        choose_timedep_bianchi_l(&g1_hist, &[], 1.2, 1.0, InitialTail::Unknown, 1e-3, 12, 6)
+            .unwrap_err();
+    let g1_unk = g1_err == DampedClosureError::UnknownInitialTail && !g1_err.as_str().is_empty();
+    out.push(GateCheck {
+        id: "G1_damped_bianchi_closure",
+        passed: g1_tight && g1_unk,
+        detail: format!("tight={g1_tight};unknown_refused={g1_unk}"),
     });
 
     out

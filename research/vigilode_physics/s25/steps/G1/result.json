@@ -1,0 +1,131 @@
+{
+  "step_id": "G1",
+  "parent_sha": "1b5b2e85827b336bee5210a6b80f67e5d7eabd04",
+  "verdict": "PASS_SCOPED",
+  "all_sound": true,
+  "cases": [
+    {
+      "case": "osc_shear_nu0",
+      "L": 8,
+      "top_adj": 16,
+      "true_err_expm_L40": "4.583843839866e-06",
+      "undamped_tier1_ref": "5.502320489328e-2",
+      "tier1_damped_metzler": "1.150480423415e-2",
+      "tier2_damped_adjoint_certified": "7.870534185863e-6",
+      "certified_init_gain": "1.224811553365e-4",
+      "certified_adj_tail": "6.282016856010e-8",
+      "tighten_vs_undamped_t1": "4.783",
+      "tighten_vs_undamped_t2": "6991.038",
+      "sound": "True"
+    },
+    {
+      "case": "osc_shear_nu2",
+      "L": 8,
+      "top_adj": 16,
+      "true_err_expm_L40": "4.229928257829e-07",
+      "undamped_tier1_ref": "2.609916297363e-2",
+      "tier1_damped_metzler": "2.135745871187e-3",
+      "tier2_damped_adjoint_certified": "7.750286978385e-7",
+      "certified_init_gain": "2.785351885369e-5",
+      "certified_adj_tail": "6.037390126117e-9",
+      "tighten_vs_undamped_t1": "12.220",
+      "tighten_vs_undamped_t2": "33675.092",
+      "sound": "True"
+    },
+    {
+      "case": "osc_shear_nu10",
+      "L": 8,
+      "top_adj": 16,
+      "true_err_expm_L40": "5.496546453778e-10",
+      "undamped_tier1_ref": "2.253753742813e-3",
+      "tier1_damped_metzler": "4.562602388349e-5",
+      "tier2_damped_adjoint_certified": "7.240491040089e-10",
+      "certified_init_gain": "6.066652949086e-7",
+      "certified_adj_tail": "7.694974569396e-13",
+      "tighten_vs_undamped_t1": "49.396",
+      "tighten_vs_undamped_t2": "3112708.420",
+      "sound": "True"
+    },
+    {
+      "case": "osc_shear_nu25",
+      "L": 8,
+      "top_adj": 16,
+      "true_err_expm_L40": "2.377597146458e-12",
+      "undamped_tier1_ref": "1.784376804288e-4",
+      "tier1_damped_metzler": "1.495244766361e-6",
+      "tier2_damped_adjoint_certified": "3.627893964879e-12",
+      "certified_init_gain": "1.310866528904e-8",
+      "certified_adj_tail": "1.321410432445e-16",
+      "tighten_vs_undamped_t1": "119.337",
+      "tighten_vs_undamped_t2": "49184921.653",
+      "sound": "True"
+    },
+    {
+      "case": "step_switch_nu_shear",
+      "L": 8,
+      "top_adj": 16,
+      "true_err_expm_L40": "8.832239143992e-09",
+      "undamped_tier1_ref": "1.431439549584e-1",
+      "tier1_damped_metzler": "3.996188260002e-3",
+      "tier2_damped_adjoint_certified": "7.956911083589e-8",
+      "certified_init_gain": "2.918995175267e-5",
+      "certified_adj_tail": "2.293757524642e-9",
+      "tighten_vs_undamped_t1": "35.820",
+      "tighten_vs_undamped_t2": "1798988.998",
+      "sound": "True"
+    },
+    {
+      "case": "zero_shear_timedep_nu",
+      "L": 8,
+      "top_adj": 16,
+      "true_err_expm_L40": "0.000000000000e+00",
+      "undamped_tier1_ref": "1.168623342183e-7",
+      "tier1_damped_metzler": "1.106364125601e-10",
+      "tier2_damped_adjoint_certified": "1.000012409370e-12",
+      "certified_init_gain": "4.024416798138e-8",
+      "certified_adj_tail": "4.419120297977e-30",
+      "tighten_vs_undamped_t1": "1056.274",
+      "tighten_vs_undamped_t2": "116860.884",
+      "sound": "True"
+    }
+  ],
+  "formal_evidence": {
+    "mathharness_claims": {
+      "M1a": {
+        "claim_id": "C22edd4ec02",
+        "ledger_status": "PROVED_EXACT_CERTIFICATE",
+        "defined_where": [
+          "(2 * l + 1) * (2 * l + 3) != 0",
+          "(2 * l - 1) * (2 * l + 1) != 0"
+        ]
+      },
+      "M1b": {
+        "claim_id": "C154b0f8ae0",
+        "ledger_status": "PROVED_EXACT_CERTIFICATE",
+        "defined_where": [
+          "(2 * l + 1) * (2 * l + 3) != 0",
+          "(2 * l - 1) * (2 * l + 1) != 0"
+        ]
+      },
+      "M1c": {
+        "claim_id": "Cb00ab214b1",
+        "ledger_status": "PROVED_FORMAL_KERNEL",
+        "theorem": "mh_b00ab214b16055bc"
+      },
+      "M1c_pos": {
+        "claim_id": "C78ec2aa55c",
+        "ledger_status": "PROVED_EXACT_CERTIFICATE"
+      }
+    },
+    "lean4_file": "research/vigilode_physics/s25/formal/s25_upgraded_theorems.lean",
+    "wolfram_xact": "W1_shear_sym_vs_minus5half_P2_residuals = {{0,0},{2,0}}; dlnE_res=0; dmu_res=0"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/g1_bianchi_damped_closure.rs": "be49d8bdbb943e42390876ef188616a764173423aee942b7568ccbe8d033c73c",
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "48b4bc2ac771bb9adc14d06c35e7905bcbfd881f99230e92f9ff0eda8ae4ec51",
+    "crates/rodas5p-integrators/examples/physics_s25/f1_integration_gate.rs": "477382fa96aa7d099debba22072b9ef350417be457fd0131cb2c76c0b45d6c16",
+    "research/vigilode_physics/s25/formal/s25_upgraded_theorems.lean": "9106b2098144b39b48ba0c6fe63967e06deedf7431f4dd66f257b1e86f83a899"
+  },
+  "oracle": "scipy.linalg.expm segmented midpoint product at L_ref=40 vs L=8 (n_seg=160)",
+  "next_step": "G2"
+}

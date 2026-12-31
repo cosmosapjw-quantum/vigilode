@@ -18,6 +18,7 @@ mod e1_moment_obstruction;
 mod e2_periodic_regimes;
 mod e3_consumer_cost;
 mod f1_integration_gate;
+mod g1_bianchi_damped_closure;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -42,9 +43,10 @@ fn main() {
         "e2" => e2_periodic_regimes::run_cli(),
         "e3" => e3_consumer_cost::run_cli(),
         "f1" => f1_integration_gate::run_cli(),
+        "g1" => g1_bianchi_damped_closure::run_cli(),
         _ => {
             eprintln!(
-                "expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2 | c3 | d1 | d2 | d3 | d4 | e1 | e2 | e3 | f1"
+                "expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2 | c3 | d1 | d2 | d3 | d4 | e1 | e2 | e3 | f1 | g1"
             );
             std::process::exit(2);
         }
