@@ -14,6 +14,7 @@ mod d1_sphere_barrier;
 mod d2_polar_contract;
 mod d3_sphere_fct;
 mod d4_sphere_suite;
+mod e1_moment_obstruction;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -34,8 +35,9 @@ fn main() {
         "d2" => d2_polar_contract::run_cli(),
         "d3" => d3_sphere_fct::run_cli(),
         "d4" => d4_sphere_suite::run_cli(),
+        "e1" => e1_moment_obstruction::run_cli(),
         _ => {
-            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2 | c3 | d1 | d2 | d3 | d4");
+            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2 | c3 | d1 | d2 | d3 | d4 | e1");
             std::process::exit(2);
         }
     }

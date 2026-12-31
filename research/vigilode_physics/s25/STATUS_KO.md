@@ -4,20 +4,21 @@
 - 작업트리: `/home/cosmosapjw/worktrees/vigilode-physics-s25-agy-af567c63`
 - 기준 S24 SHA: `75f81d6fe714bf58084f72ff7a03ad4576cca87e` (구현 `1345d60e800def140f6ec0bb0e16f6f61c3e1ee8`)
 - 동시 세션 격리: research/vigilode-physics-s25 (e455b79138e3f093967c5feee401b07f9d18c5b3) was actively held by live session PID 1325928; isolated on research/vigilode-physics-s25-agy-af567c63.
-- 최근 완료 단계: `D4`
-- 현재 최선 결과: 구면 6장족×3격자(18행) 전수 min≥0·질량표류<1e-12; 내부 차수(16→32) 평활=4.002·회전=3.954(제한기=0), 영점접촉 제한기(16/32)=0.000e+00/0.000e+00
-- 직전값 대비 변화: FCT 검증(D3) → 6장족 전수 비교·회전·영점분리·경로 선택기(D4)
-- 유효범위: R=1, D=0.5, T=2e-4, N_t ∈ {8,16,32}; 극환 4차 동시 요구는 거부
-- 폐기한 가설: 위경도 격자 극환에서의 4차 정확도와 비음수성 동시 보장 요구는 거부
-- 다음 한 가지 실험: `E1`
+- 최근 완료 단계: `E1`
+- 현재 최선 결과: 주기 모멘트 5구간 정확 유리수 검산 완료: 보편 불가 <1/6, 5점만 비음수 [1/6, 0.183772), 7점 비음수 [0.183772, 1/5), S24 구현 [1/5, 2/5]
+- 직전값 대비 변화: 구면 6장족(D4) → 주기 R<1/6 장애·[1/6,1/5) 분리·목표 열거형(E1)
+- 유효범위: 정수 격자 Z 기반 대칭 국소 스텐실 및 S24 7점 열핵 커널
+- 폐기한 가설: R>=1/5가 수학적 필요조건이라는 오해 폐기(필요조건 1/6, 7점 경계 r_-≈0.183772)
+- 다음 한 가지 실험: `E2`
 - 다음 실행 명령:
   ```bash
-  python3 research/vigilode_physics/s25/steps/E1/check.py
+  python3 research/vigilode_physics/s25/steps/E2/check.py
   ```
 - 공식 릴리스 상태: `HOLD` (기본 솔버·기존 S24·원본 BRR·holdout 미변경)
 
 ## 누적 이력 (Append-only)
 
+- `E1` | `PASS_SCOPED` | 정확 유리수 검산: `R<1/6` 보편 불가, `[1/6,0.18377)` 5점만 비음수(`w_2<0`), `[0.18377,1/5)` 7점 `m=1` 비음수, 목표 열거형 분리.
 - `D4` | `PASS_SCOPED` | 18행 전수 `min≥0`·질량표류`<1e-12`, 내부차수 평활 `4.00`·회전 `3.95`(제한기 `0`), 영점접촉 제한기 `0.00e+00`, `select_verified_sphere_route` 거부 가드.
 - `D3` | `PASS_SCOPED` | `SphereFctFv4` 발산차 `4.55e-13`, 충격 `min≥0`·표류 `0.00e+00`, 매끄러운 장 제한기 `0.0`, `dt>dt_pos` 거부.
 - `D2` | `PASS_SCOPED` | S24 polar 5종 실패 재현(극환 `-1.88e-02`, 혼합 `-5.39e-01`, 평균차수 `1.99`), 비가시 alias 3종 정직 표기, `GuardedPolarGrid` 거부.
