@@ -1,0 +1,65 @@
+{
+  "step_id": "G2",
+  "parent_sha": "48cb22a68c429641ad2bb06e4d1c26c170dd7fa2",
+  "verdict": "PASS_SCOPED",
+  "all_nonneg": true,
+  "all_mass_ok": true,
+  "smooth_zero_limiter": true,
+  "max_abs_mass_drift": 7.673861546209e-13,
+  "temporal_orders": {
+    "ssp_rk2": [
+      2.0584577102424237,
+      2.028368908863326,
+      2.0139953756614646
+    ],
+    "ssp_rk3": [
+      3.0759788432496946,
+      3.0373649206495013,
+      3.008283968071448
+    ],
+    "ssp_rk104": [
+      4.17799875324706,
+      4.096979587509741,
+      4.094659894900375
+    ]
+  },
+  "joint_interior_orders": {
+    "smooth_pos": {
+      "16->32": 3.1545467543914847,
+      "32->64": 4.372136435476207
+    },
+    "rotated_smooth": {
+      "16->32": 4.036981212852952,
+      "32->64": 3.987202341340411
+    }
+  },
+  "joint_row_count": 18,
+  "formal_evidence": {
+    "mathharness_claims": {
+      "M2a": {
+        "claim_id": "C215340cb4c",
+        "ledger_status": "PROVED_FORMAL_KERNEL",
+        "theorem": "mh_215340cb4c5c3202"
+      },
+      "M2b": {
+        "claim_id": "C57356e8fd3",
+        "ledger_status": "PROVED_FORMAL_KERNEL",
+        "theorem": "mh_57356e8fd345a6b3"
+      }
+    },
+    "lean4_theorems": [
+      "stencil_fourth_moment_barrier",
+      "fct_pairwise_mass_conservation",
+      "fct_donor_step_nonneg",
+      "ssp_rk104_weights_convex",
+      "ssp_rk104_butcher_trees_order4_exact"
+    ],
+    "wolfram_w2": "W2_SSPRK104_8_trees = {1, 1/2, 1/3, 1/6, 1/4, 1/8, 1/12, 1/24} (True)"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/g2_sphere_fct_rk4.rs": "fb3c5d0531996f99bf1a08b7ee8359a719da228c5ad7d526d2ab187c058185b8",
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "cc5d5d1e777c32e4c2d1684f82434add9eb15ad1e867ea0df3d35c0f2d7b4a91",
+    "crates/rodas5p-integrators/examples/physics_s25/f1_integration_gate.rs": "3823a40d10586f6ad754d759a7991147df74c519607c4c621eb2636d01e74a6e"
+  },
+  "next_step": "G3"
+}

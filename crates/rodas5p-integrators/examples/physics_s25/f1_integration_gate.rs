@@ -37,6 +37,7 @@ use crate::e3_consumer_cost::advance_fast;
 use crate::g1_bianchi_damped_closure::{
     DampedClosureError, certify_timedep_bianchi_closure, choose_timedep_bianchi_l,
 };
+use crate::g2_sphere_fct_rk4::SphereFctSspRk104;
 
 pub struct GateCheck {
     pub id: &'static str,
@@ -331,6 +332,27 @@ pub fn run_all_checks() -> Vec<GateCheck> {
         id: "G1_damped_bianchi_closure",
         passed: g1_tight && g1_unk,
         detail: format!("tight={g1_tight};unknown_refused={g1_unk}"),
+    });
+
+    // G2: 4th-order space-time SSP-RK(10,4) sphere FCT operator & CFL refusal
+    let g2_grid = SphereGrid::new(16, 32, 1.0).unwrap();
+    let g2_op = SphereFctSspRk104::new(g2_grid.clone(), 0.1).unwrap();
+    let mut g2_shock = vec![0.0_f64; g2_grid.count()];
+    g2_shock[0] = 10.0 / g2_grid.ring_area(0);
+    let g2_rep = g2_op.advance_ssp_rk104(&g2_shock, 0.02, 0.85).unwrap();
+    let g2_cfl_ref = g2_op
+        .euler_mass_step_2pass(&vec![1.0; g2_grid.count()], g2_op.dt_pos() * 1.1)
+        .err()
+        == Some(FctError::ExceedsPositivityCfl);
+    let g2_ok = g2_rep.inner.min_val >= 0.0 && g2_rep.inner.mass_drift.abs() < 1e-12 && g2_cfl_ref;
+    out.push(GateCheck {
+        id: "G2_sphere_fct_ssprk104",
+        passed: g2_ok,
+        detail: format!(
+            "min_ok={};drift_ok={};cfl_ref={g2_cfl_ref}",
+            g2_rep.inner.min_val >= 0.0,
+            g2_rep.inner.mass_drift.abs() < 1e-12
+        ),
     });
 
     out

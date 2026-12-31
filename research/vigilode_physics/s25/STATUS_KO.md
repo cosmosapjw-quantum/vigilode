@@ -4,12 +4,12 @@
 - 작업트리: `/home/cosmosapjw/worktrees/vigilode-physics-s25-agy-af567c63`
 - 기준 S24 SHA: `75f81d6fe714bf58084f72ff7a03ad4576cca87e` (구현 `1345d60e800def140f6ec0bb0e16f6f61c3e1ee8`)
 - 동시 세션 격리: research/vigilode-physics-s25 (e455b79138e3f093967c5feee401b07f9d18c5b3) was actively held by live session PID 1325928; isolated on research/vigilode-physics-s25-agy-af567c63.
-- 최근 완료 단계: `G1`
-- 현재 최선 결과: `G1` 완료(`PASS_SCOPED`) — 시간 의존 Bianchi I 2-블록 감쇠 Metzler + 수반 폐쇄 상계(`osc_shear_nu25`: `B4` 대비 T1 `119.3×`·T2 `49.2M×` 협소화, 6조건 전수 sound, `MathHarness` `M1a/M1b/M1c/M1c_pos` + `Lean 4.36.0` 검증)
-- 직전값 대비 변화: `F2` 최종 보고서 → `G1` 감쇠 다중극 결합 폐쇄 상계 일반화
+- 최근 완료 단계: `G2`
+- 현재 최선 결과: `G2` 완료(`PASS_SCOPED`) — `SphereFctSspRk104` 시간차수 `4.10`(`30` vs `177` 스텝), 시공간 `32→64` 내부차수 `smooth_pos=4.372`·`rotated_smooth=3.987`, `18/18`행 `min≥0`·`|표류|≤7.674e-13`·평활 제한기 `0.0`
+- 직전값 대비 변화: `G1` 감쇠 다중극 결합 폐쇄 상계 → `G2` 4차 시공간 볼록 SSP 구면 FCT 연산자
 - 유효범위: 선택형 research/vigilode-physics-s25-agy-af567c63 연구 브랜치 한정(기본 솔버·S24·BRR 원본 무수정)
 - 폐기한 가설: S24 thomson choose 경계 정확성(A1), 미지의 η 0 가정(C1), 유한표본 꼬리 인증(C2), 비음수 4차 국소 생성자(D1), R<1/6 비음수 4차 열핵(E1), 짧은 반복호출 8차 주장(E2), boost 꼬리 유리상계 초안 `64/63`(`M3b` `REFUTED_EXACT` → `64/7`로 정정)
-- 다음 한 가지 실험: `G2` (`SphereFctSspRk104` 4차 시공간 비음수·질량보존 구면 확산 연산자)
+- 다음 한 가지 실험: `G3` (실제 BRR 입력 기반 초기 고차 모멘트 불확실성 `η` 제한 및 최종 인계)
 - 다음 실행 명령:
   ```bash
   bash research/vigilode_physics/s25/reproduce_s25.sh
@@ -18,6 +18,7 @@
 
 ## 누적 이력 (Append-only)
 
+- `G2` | `PASS_SCOPED` | `SphereFctSspRk104`(2-pass Zalesak, 무클리핑/무재정규화): 시간차수 `4.10`(`30` vs `177` 스텝), `32→64` 내부차수 `smooth_pos=4.372`·`rotated_smooth=3.987`, `18/18`행 `min≥0`·`|표류|≤7.674e-13`, `MathHarness` `M2a/M2b`·`Lean 4.36.0` 검증.
 - `G1` | `PASS_SCOPED` | 시간 의존 Bianchi I 2-블록 감쇠 Metzler+수반 상계: 6조건 전수 `true ≤ T2 ≤ T1 < B4_ref`(`osc_shear_nu25` T1 `119.3×`·T2 `49.2M×` 협소화), `MathHarness` `M1a/M1b/M1c/M1c_pos`·`Lean 4.36.0` 검증.
 
 - `F2` | `PASS_SCOPED` | 최종 보고서(`FINAL_REPORT_KO.md`), `reproduce_s25.sh` 저장 재생 및 20건 원장 커밋 해시 감사 완료(외부 보존본·독립 복원은 커밋 직후 실행).
