@@ -3,6 +3,7 @@ mod a1_choose_audit;
 mod a2_rigorous_choose;
 mod a3_error_decomposition;
 mod b1_timedep_nu;
+mod b2_bianchi_i_derivation;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -12,8 +13,9 @@ fn main() {
         "a2" => a2_rigorous_choose::run_cli(),
         "a3" => a3_error_decomposition::run_cli(),
         "b1" => b1_timedep_nu::run_cli(),
+        "b2" => b2_bianchi_i_derivation::run_cli(),
         _ => {
-            eprintln!("expected subcommand: a1 | a2 | a3 | b1");
+            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2");
             std::process::exit(2);
         }
     }
