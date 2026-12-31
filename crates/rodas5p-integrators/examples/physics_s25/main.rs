@@ -5,6 +5,7 @@ mod a3_error_decomposition;
 mod b1_timedep_nu;
 mod b2_bianchi_i_derivation;
 mod b3_shear_contractivity;
+mod b4_residual_adjoint_bound;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -16,8 +17,9 @@ fn main() {
         "b1" => b1_timedep_nu::run_cli(),
         "b2" => b2_bianchi_i_derivation::run_cli(),
         "b3" => b3_shear_contractivity::run_cli(),
+        "b4" => b4_residual_adjoint_bound::run_cli(),
         _ => {
-            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3");
+            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4");
             std::process::exit(2);
         }
     }

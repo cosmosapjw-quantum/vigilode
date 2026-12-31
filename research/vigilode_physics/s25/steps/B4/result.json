@@ -1,0 +1,172 @@
+{
+  "step_id": "B4",
+  "title": "경계 잔차와 수반 전파 기반 무한 꼬리 보증 상계 및 과소 추정 회귀",
+  "parent_sha": "a4e3cefbc59f22ca9c46c62378ea4bab14e309a6",
+  "prev_receipt": {
+    "step_id": "B3",
+    "sha": "a4e3cefbc59f22ca9c46c62378ea4bab14e309a6",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/B3/a4e3cefbc59f22ca9c46c62378ea4bab14e309a6/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "5070787a7c5f95407e803327d4886385e8fedd298fc90cab308900313d0f50ef",
+    "push_tsv_line": "B3\tresearch/vigilode-physics-s25-agy-af567c63\ta4e3cefbc59f22ca9c46c62378ea4bab14e309a6\t7f86a131813d4f3850c9e7c94f53ce84e861930d\ta4e3cefbc59f22ca9c46c62378ea4bab14e309a6"
+  },
+  "question": "유한 고차 해 없이 경계 잔차(L+1, L+2)와 수반 전파(+수반 꼬리 잔차)만으로 무한 계층 오차 상계를 인증하고, 미패딩 수반 과소 추정을 차단할 수 있는가?",
+  "competing_hypotheses": [
+    "H0: 보수적 잔차 노름(Tier 1) 및 패딩 수반+꼬리 상계(Tier 2)가 모두 실측 절단 오차 이상이며 Tier 2가 훨씬 좁다.",
+    "H1: L_adj=L+1 미패딩 수반은 Δl=2 전단 잔차를 놓쳐 과소 추정한다."
+  ],
+  "varied_variable": "상계 계층 (Tier 1 잔차 노름 vs Tier 2 패딩 수반+꼬리 vs 미패딩 L+1 수반)",
+  "fixed_inputs": {
+    "cases": [
+      "shear_k0_L4",
+      "mixed_weak_L6",
+      "mixed_neg_L6",
+      "strong_scat_L6",
+      "shear_free_L8"
+    ],
+    "ref_proxy_L": 48,
+    "n_steps": 400
+  },
+  "error_norm_and_unit": "저차 4좌표 유클리드 2-노름 (무차원)",
+  "decision_criterion": "전 케이스에서 Tier 1 >= actual, Tier 2 >= actual, 미패딩 L+1 과소 추정 재현 및 API 거부",
+  "failure_branch": "Tier 2 < actual 발견 시 수반 경계 잔차 항과 전치 부호 재검증",
+  "command": "python3 research/vigilode_physics/s25/steps/B4/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208495386624,
+    "hdd_free_bytes": 574809374720,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "c57a6773eb97d9a46b6cd668b4fd92bed47b066219c046c9fc6d6268b356d992",
+    "crates/rodas5p-integrators/examples/physics_s25/b4_residual_adjoint_bound.rs": "d55428bcbdef399bf3e9ac6c8da57291b202d684cfc69c9dd5b0f635251d0d28",
+    "research/vigilode_physics/s25/steps/B4/check.py": "3ad7424e33eba100f2d6f70fb50da61591372fbf21eabb20f0601d2b6a42d1da",
+    "research/vigilode_physics/s25/steps/B4/certified_bounds.csv": "dc87c84909fa0e43ac48029e7b0542d4678b87cf84d34309350ebcef2e5c037c"
+  },
+  "input_sha256": {},
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/B4/b4_bounds.csv",
+      "rel_from_backup": "raw/B4/b4_bounds.csv",
+      "bytes": 830,
+      "sha256": "ef711c9e6f5bca72f31156506fcb200ae00a23955d07e5b81ad35c6cb9f53880"
+    }
+  ],
+  "before": {
+    "naive_L_plus_1_est": 0.0,
+    "actual_shear_k0_L4": 0.00014270406526607792,
+    "underestimated": true
+  },
+  "after": {
+    "certified_cases": 5,
+    "all_tier1_ge_actual": true,
+    "all_tier2_ge_actual": true,
+    "tier2_shear_k0_L4": 0.0001451801596557801,
+    "max_tightening_ratio": 196170.1644936509,
+    "bounds": [
+      {
+        "case": "shear_k0_L4",
+        "L": 4,
+        "L_adj": 14,
+        "k_phys": 0.0,
+        "sigma_par": 0.6,
+        "nu": 0.0,
+        "t": 1.0,
+        "actual_vs_L48": 0.00014270406526607792,
+        "tier1_res_norm": 0.21881067839063717,
+        "tier2_adj_main": 0.00014271306284529658,
+        "tier2_adj_tail": 2.467096810483526e-06,
+        "tier2_certified_total": 0.0001451801596557801,
+        "tightening_t1_over_t2": 1507.16653645673,
+        "growth": 2.117000016612675
+      },
+      {
+        "case": "mixed_weak_L6",
+        "L": 6,
+        "L_adj": 16,
+        "k_phys": 0.8,
+        "sigma_par": 0.4,
+        "nu": 0.5,
+        "t": 1.5,
+        "actual_vs_L48": 7.09108820026479e-05,
+        "tier1_res_norm": 0.14252698752422557,
+        "tier2_adj_main": 7.091068718962423e-05,
+        "tier2_adj_tail": 2.1071085443075986e-07,
+        "tier2_certified_total": 7.112139804405499e-05,
+        "tightening_t1_over_t2": 2003.995864028707,
+        "growth": 2.117000016612675
+      },
+      {
+        "case": "mixed_neg_L6",
+        "L": 6,
+        "L_adj": 16,
+        "k_phys": 0.8,
+        "sigma_par": -0.4,
+        "nu": 0.5,
+        "t": 1.5,
+        "actual_vs_L48": 0.0014704151459504257,
+        "tier1_res_norm": 0.7303504223209708,
+        "tier2_adj_main": 0.0014704168274056399,
+        "tier2_adj_tail": 2.4179618625157667e-06,
+        "tier2_certified_total": 0.0014728347892681557,
+        "tightening_t1_over_t2": 495.8807516244767,
+        "growth": 4.4816890703380645
+      },
+      {
+        "case": "strong_scat_L6",
+        "L": 6,
+        "L_adj": 16,
+        "k_phys": 0.8,
+        "sigma_par": 0.3,
+        "nu": 10.0,
+        "t": 2.0,
+        "actual_vs_L48": 1.0420011445498397e-08,
+        "tier1_res_norm": 0.0020444850065118865,
+        "tier2_adj_main": 1.0420020949380568e-08,
+        "tier2_adj_tail": 1.9767676986620323e-12,
+        "tier2_certified_total": 1.042199771707923e-08,
+        "tightening_t1_over_t2": 196170.1644936509,
+        "growth": 2.117000016612675
+      },
+      {
+        "case": "shear_free_L8",
+        "L": 8,
+        "L_adj": 18,
+        "k_phys": 1.0,
+        "sigma_par": 0.0,
+        "nu": 1.0,
+        "t": 4.0,
+        "actual_vs_L48": 6.01148556515483e-10,
+        "tier1_res_norm": 8.833539447099695e-05,
+        "tier2_adj_main": 6.011584577424313e-10,
+        "tier2_adj_tail": 1.4444351677336507e-19,
+        "tier2_certified_total": 6.011584578868748e-10,
+        "tightening_t1_over_t2": 146941.94735528415,
+        "growth": 1.0
+      }
+    ]
+  },
+  "independent_oracle": {
+    "method": "Cross-check against L=48 dense matrix exponential (used strictly for validation, NOT inside bound computation)",
+    "naive_L_plus_1_underestimate_ratio": 0.0
+  },
+  "root_cause_class": "math",
+  "tests": {
+    "rust": "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+    "python": "Ran 4 tests in 0.008s | OK"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "5개 조건(k=0 전단, 양/음 전단 혼합, 강산란, 영전단)에서 무한 계층 잔차·수반 상계 검증 및 미패딩 L_adj=L+1 과소 추정 회귀 차단(quadrature 안전 계수 1.01/1.05 포함, 구간 적분 오차 엄밀 포위 미포함)",
+  "next_id": "B5",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:47:38+00:00"
+}
