@@ -1,0 +1,146 @@
+{
+  "step_id": "D1",
+  "title": "구면 FV4 단시간 음수 반례 vs Markov r=1 정련, 평균·중심 변환, 4차 모멘트 장벽",
+  "parent_sha": "0bb7fc5e21ea520f65a9bfa255dca0199ed11899",
+  "prev_receipt": {
+    "step_id": "C3",
+    "sha": "0bb7fc5e21ea520f65a9bfa255dca0199ed11899",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/C3/0bb7fc5e21ea520f65a9bfa255dca0199ed11899/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "6d68246f67d3c278dd0edf26090616f629636ad25c5830add2f38a46f8f31dfc",
+    "push_tsv_line": "C3\tresearch/vigilode-physics-s25-agy-af567c63\t0bb7fc5e21ea520f65a9bfa255dca0199ed11899\td9906ba7492e93d490234e5d2ec1513fb1d9ad92\t0bb7fc5e21ea520f65a9bfa255dca0199ed11899"
+  },
+  "question": "고정 선형 국소 생성자에서 FV4 단시간 음수와 radius-1 Markov 2차 오차의 원인을 분리하고, 셀 평균·중심 변환 차이 및 비음수 고차 장벽을 입증할 수 있는가?",
+  "competing_hypotheses": [
+    "H0: 고정 선형 국소 비음수 생성자로 4차 정확도를 달성할 수 있다.",
+    "H1: j^4 >= j^2 때문에 모든 비음수 국소 생성자는 M_4 >= h^2 M_2 = 2Dh^2 > 0 장벽에 묶이고, FV4는 음의 비대각 때문에 단시간에 음수가 된다."
+  ],
+  "varied_variable": "연산자(FV4 vs Markov r=1), 시간 분수 t/(h^2/D), 격자 N_t ∈ {8,16,32,64}",
+  "fixed_inputs": {
+    "R": 1.0,
+    "D": 0.5,
+    "fields": [
+      "1+0.5 Y21",
+      "1+0.5 Y32"
+    ]
+  },
+  "error_norm_and_unit": "내부 [pi/6,5pi/6] 면적가중 상대 L2 오차 및 최소 밀도 (무차원)",
+  "decision_criterion": "FV4 3시각 음수·Markov 비음수, 내부 수렴차수 FV4>3.85 vs r=1~2.0, 변환차 O(h^2), 장벽 성립",
+  "failure_branch": "FV4 비음수 또는 비음수 고차 반례 발견 시 재검토",
+  "command": "python3 research/vigilode_physics/s25/steps/D1/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208476336128,
+    "hdd_free_bytes": 574803038208,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "d75a2ceca91a677e926dcd01ffc302dadc2570b6137205bb90c6b4dd93616bfa",
+    "crates/rodas5p-integrators/examples/physics_s25/d1_sphere_barrier.rs": "51833b01be48c23c0a4ed941f1e21fb26df84cd3308d1942b714fc18574f84a6",
+    "research/vigilode_physics/s25/steps/D1/check.py": "85b1d3d1166726d9a34c0641c2d5c9d7d899467ce2457bb196fb58e658a28638",
+    "research/vigilode_physics/s25/steps/D1/sphere_barrier_summary.csv": "1af45b4acb185a6bb1521524d4e13bdffea647731b398b461ee4863a9a5a06ee"
+  },
+  "input_sha256": {},
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/D1/d1_sphere_barrier.csv",
+      "rel_from_backup": "raw/D1/d1_sphere_barrier.csv",
+      "bytes": 1867,
+      "sha256": "1af45b4acb185a6bb1521524d4e13bdffea647731b398b461ee4863a9a5a06ee"
+    }
+  ],
+  "before": {
+    "fv4_min_frac_1e4": -0.00023567678575949115,
+    "r1_min_frac_1e4": 5.05979080581096e-97
+  },
+  "after": {
+    "orders": {
+      "y21": {
+        "fv4_interior_order_32_64": 3.9668224186445284,
+        "r1_interior_order_32_64": 1.9723093191469412,
+        "fv4_err_64": 1.5741521158002638e-06,
+        "r1_err_64": 0.0007727792815784956
+      },
+      "y32": {
+        "fv4_interior_order_32_64": 4.016512408300433,
+        "r1_interior_order_32_64": 1.9911310746659465,
+        "fv4_err_64": 3.858294495320744e-06,
+        "r1_err_64": 0.001207596395405281
+      }
+    },
+    "conversion_order_32_64": 1.998160507215581,
+    "negativity": [
+      {
+        "kind": "negativity",
+        "label": "frac_1e-5",
+        "nt": "16",
+        "value_a": "-2.36014707574381344e-5",
+        "value_b": "4.76176863004861142e-119",
+        "value_c": "1.00000000000000022e0",
+        "value_d": "1.00000000000000000e0"
+      },
+      {
+        "kind": "negativity",
+        "label": "frac_1e-4",
+        "nt": "16",
+        "value_a": "-2.35676785759491149e-4",
+        "value_b": "5.05979080581096043e-97",
+        "value_c": "1.00000000000000000e0",
+        "value_d": "1.00000000000000000e0"
+      },
+      {
+        "kind": "negativity",
+        "label": "frac_1e-2",
+        "nt": "16",
+        "value_a": "-2.00195004204977746e-2",
+        "value_b": "8.19167615325841429e-52",
+        "value_c": "9.99999999999999889e-1",
+        "value_d": "9.99999999999999556e-1"
+      }
+    ],
+    "barrier": [
+      {
+        "kind": "barrier",
+        "label": "radius1_markov",
+        "nt": "16",
+        "value_a": "1.00000000000000000e0",
+        "value_b": "3.85531421917553047e-2",
+        "value_c": "3.85531421917553047e-2",
+        "value_d": "1"
+      },
+      {
+        "kind": "barrier",
+        "label": "radius2_fv4",
+        "nt": "16",
+        "value_a": "9.99999999999999889e-1",
+        "value_b": "0.00000000000000000e0",
+        "value_c": "3.85531421917553047e-2",
+        "value_d": "0"
+      }
+    ]
+  },
+  "independent_oracle": {
+    "method": "Exact spherical harmonic eigenvalues (-6, -12), exact cell-average antiderivative, algebraic j^4 >= j^2 proof",
+    "y32_fv4_order": 4.016512408300433,
+    "y32_r1_order": 1.9911310746659465
+  },
+  "root_cause_class": "math",
+  "tests": {
+    "rust": "test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+    "python": "Ran 4 tests in 0.009s | OK"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "SphereLaplacian4Fv 단시간 음수 반례, Markov r=1 대 FV4 공간 정련, 셀 평균/중심 O(h^2) 변환차, 고정 선형 비음수 4차 장벽 검증",
+  "next_id": "D2",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:55:30+00:00"
+}

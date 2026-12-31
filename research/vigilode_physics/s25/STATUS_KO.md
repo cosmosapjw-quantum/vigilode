@@ -4,20 +4,21 @@
 - 작업트리: `/home/cosmosapjw/worktrees/vigilode-physics-s25-agy-af567c63`
 - 기준 S24 SHA: `75f81d6fe714bf58084f72ff7a03ad4576cca87e` (구현 `1345d60e800def140f6ec0bb0e16f6f61c3e1ee8`)
 - 동시 세션 격리: research/vigilode-physics-s25 (e455b79138e3f093967c5feee401b07f9d18c5b3) was actively held by live session PID 1325928; isolated on research/vigilode-physics-s25-agy-af567c63.
-- 최근 완료 단계: `C3`
-- 현재 최선 결과: 전달 이득 ν=10 γ_cert=2.381e-04, ν=100 γ_cert=2.202e-07 (<< 1); 초기 오차 지배 시 재적분 단락 거부 및 필요 감축 배수(2.04×) 반환
-- 직전값 대비 변화: 조건부 η 상한(C2) → 수반 전달 이득 γ_est/γ_cert 분리 및 재적분 단락 거부(C3)
-- 유효범위: 상수 파라미터 Bianchi I, cutoff_l=2, L_adj >= cutoff_l + 6
-- 폐기한 가설: 강산란에서도 초기 꼬리가 전역 성장인자 G=1만큼만 감쇠한다는 보수적 가정 완화(수반 보증으로 입증)
-- 다음 한 가지 실험: `D1`
+- 최근 완료 단계: `D1`
+- 현재 최선 결과: FV4 t=1e-4·h²/D min=-2.357e-04 (<0) vs r=1 5.060e-97; 내부 차수(Y32) FV4=4.017 vs r=1=1.991; 평균/중심 차수=1.998; 비음수 M_4>=2Dh² 장벽 확인
+- 직전값 대비 변화: 초기 꼬리 전달(C3) → 구면 FV4 음수/Markov r=1 오차 분리·장벽 증명(D1)
+- 유효범위: SphereGrid(R=1, D=0.5), N_t ∈ {8,16,32,64}, 내부 대역 [π/6, 5π/6]
+- 폐기한 가설: 고정 선형 국소 비음수 생성자로 4차 정확도를 동시에 달성한다는 가설 폐기(j^4>=j^2)
+- 다음 한 가지 실험: `D2`
 - 다음 실행 명령:
   ```bash
-  python3 research/vigilode_physics/s25/steps/D1/check.py
+  python3 research/vigilode_physics/s25/steps/D2/check.py
   ```
 - 공식 릴리스 상태: `HOLD` (기본 솔버·기존 S24·원본 BRR·holdout 미변경)
 
 ## 누적 이력 (Append-only)
 
+- `D1` | `PASS_SCOPED` | FV4 단시간 음수(`-2.36e-04`), 내부 차수 `FV4=4.02` vs `r=1=1.99`, 평균/중심 차수 `2.00`, `M_4≥2Dh²` 장벽 검증.
 - `C3` | `PASS_SCOPED` | 전 6조건 `γ_cert≥γ_est,expm(L=32)`, 강산란 `ν=10: 2.38e-04`·`ν=100: 2.20e-07`, 지배 시 재적분 단락 거부.
 - `C2` | `PASS_SCOPED` | BRR 개발 3건 감사(`HOLD_AWAITING_PRIOR`), 조건부 `η` 5종(Parseval·Stokes·Sobolev) 일치, GL8 `100·P_8` 잔차 `2.72e-13` vs 실제 `L2=24.254`, 유한표본 거부.
 - `C1` | `PASS_SCOPED` | 동일 저차 초기값 반례: Stokes `P3±` 차 `1.338e-02`, Fourier `P4±` 차 `2.374e-01`; `InitialTail::Unknown` 명시적 거부.
