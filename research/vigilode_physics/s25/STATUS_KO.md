@@ -4,20 +4,21 @@
 - 작업트리: `/home/cosmosapjw/worktrees/vigilode-physics-s25-agy-af567c63`
 - 기준 S24 SHA: `75f81d6fe714bf58084f72ff7a03ad4576cca87e` (구현 `1345d60e800def140f6ec0bb0e16f6f61c3e1ee8`)
 - 동시 세션 격리: research/vigilode-physics-s25 (e455b79138e3f093967c5feee401b07f9d18c5b3) was actively held by live session PID 1325928; isolated on research/vigilode-physics-s25-agy-af567c63.
-- 최근 완료 단계: `F1`
-- 현재 최선 결과: F1 통합 게이트·f1 CLI 11항목 PASS, physics_s25 rustc 경고=0·F1 clippy/fmt=0, S24/MOL/epoch 회귀 통과, 원장 19건 해시 일치
-- 직전값 대비 변화: E3 ABAB 최적화(경고 28건) → f1 통합 게이트 연결·rustc 경고 0·전 회귀·F1 clippy/fmt 통과(F1)
-- 유효범위: 선택형 examples/physics_s25 및 기존 S24/MOL/epoch 계약(기존 lib clippy·이전 해시 고정 파일 무수정)
-- 폐기한 가설: 없음(기존 계약 무수정 보존 확인)
-- 다음 한 가지 실험: `F2`
+- 최근 완료 단계: `F2`
+- 현재 최선 결과: S25 21단계(S0..F2) 완료·최종 보고서 및 reproduce_s25.sh 검증 통과(PASS_SCOPED 20건, FAIL_REPRODUCED 1건[A1]); 공식 릴리스 HOLD
+- 직전값 대비 변화: F1 통합 게이트 → 최종 보고서·재현 스크립트·외부 보존 인계(F2)
+- 유효범위: 선택형 research/vigilode-physics-s25-agy-af567c63 연구 브랜치 한정(기본 솔버·S24·BRR 원본 무수정)
+- 폐기한 가설: S24 thomson choose 경계 정확성(A1), 미지의 η 0 가정(C1), 유한표본 꼬리 인증(C2), 비음수 4차 국소 생성자(D1), R<1/6 비음수 4차 열핵(E1), 짧은 반복호출 8차 주장(E2)
+- 다음 한 가지 실험: `COMPLETE_HOLD_RELEASE`
 - 다음 실행 명령:
   ```bash
-  python3 research/vigilode_physics/s25/steps/F2/check.py
+  bash research/vigilode_physics/s25/reproduce_s25.sh
   ```
 - 공식 릴리스 상태: `HOLD` (기본 솔버·기존 S24·원본 BRR·holdout 미변경)
 
 ## 누적 이력 (Append-only)
 
+- `F2` | `PASS_SCOPED` | 최종 보고서(`FINAL_REPORT_KO.md`), `reproduce_s25.sh` 저장 재생 및 20건 원장 커밋 해시 감사 완료(외부 보존본·독립 복원은 커밋 직후 실행).
 - `F1` | `PASS_SCOPED` | 통합 게이트·CLI `11`항목 PASS, `rustc 경고=0`·F1 `clippy/fmt=0`, S24/MOL/epoch 회귀 및 원장 `19`건 해시 일치.
 - `E3` | `PASS_SCOPED` | ABAB 비트-동등 가속비(2D-64:7.34×, 3D-32:5.95×, 3D-48:7.32×), 수명주기 미달 `19`건 분리(`달성 쌍 5`건).
 - `E2` | `PASS_SCOPED` | `4.5/5.5·r*` 반올림 점프, 짧은 반복호출 `6.09`차 저하, 고주파 `k=15` RMS `3.43e-03`, 비등방 `1.08e-08`, `m=2000` 표류 `1.38e-13`.

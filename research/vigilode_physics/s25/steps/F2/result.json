@@ -1,0 +1,104 @@
+{
+  "step_id": "F2",
+  "title": "최종 보고서, 재현 스크립트, 외부 보존본·증분 번들 구분 및 독립 복원 검증",
+  "parent_sha": "3f1b35ba9b18d0314c24f2f8a403ed530a151988",
+  "prev_receipt": {
+    "step_id": "F1",
+    "sha": "3f1b35ba9b18d0314c24f2f8a403ed530a151988",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/F1/3f1b35ba9b18d0314c24f2f8a403ed530a151988/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "f4b91cd14720557c3ac01739824e83ab1a6a5fbd198568e5d0a3779463b8b8e6",
+    "push_tsv_line": "F1\tresearch/vigilode-physics-s25-agy-af567c63\t3f1b35ba9b18d0314c24f2f8a403ed530a151988\tf7a874b8ffd611e9421ad3ce6c44c6acb80499f2\t3f1b35ba9b18d0314c24f2f8a403ed530a151988"
+  },
+  "question": "S25의 21단계 원장·보고서·재현 스크립트·외부 보존본이 일관되고 별도 디렉터리에서 복원·검산 가능한가?",
+  "competing_hypotheses": [
+    "H0: 단계 누락, 원장 해시 불일치 또는 보존본 복원 실패가 존재한다.",
+    "H1: S0..F2 21단계가 최종 보고서와 reproduce_s25.sh에 연결되고, 단독 아카이브와 증분 번들이 구분되어 외부에 해시 검증·복원된다."
+  ],
+  "varied_variable": "저장 재생(reproduce_s25.sh) 및 최종 보고서 전수 연결",
+  "fixed_inputs": {
+    "prior_steps": [
+      "S0",
+      "A1",
+      "A2",
+      "A3",
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "C1",
+      "C2",
+      "C3",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "E1",
+      "E2",
+      "E3",
+      "F1"
+    ],
+    "base_sha": "75f81d6fe714bf58084f72ff7a03ad4576cca87e"
+  },
+  "error_norm_and_unit": "종료 코드(0), 단계 수(21), SHA-256 일치",
+  "decision_criterion": "21개 ID 전수 연결, prior 20건 finite/verdict 정상, reproduce_s25.sh exit 0(후속 외부 아카이브/복원 검증 별도 기록)",
+  "failure_branch": "누락·불일치·복원 실패 시 게시 보류",
+  "command": "python3 research/vigilode_physics/s25/steps/F2/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 202948128768,
+    "hdd_free_bytes": 574698848256,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "research/vigilode_physics/s25/FINAL_REPORT_KO.md": "0202b76b8c53a160a4f8b05c59e6f29d6b59c8010dad0964c0a8c3822cc0f481",
+    "research/vigilode_physics/s25/reproduce_s25.sh": "bc76c8e0c06f3818f1853895184c7bc065c58a8b34d97ecb360d2e84bac4f77d",
+    "research/vigilode_physics/s25/steps/F2/check.py": "18bcb7258774f99178808f32559baf773ed6f68fbf8da67b3283e2de857ca1ab"
+  },
+  "input_sha256": {},
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/F2/f2_reproduce_stored.log",
+      "rel_from_backup": "raw/F2/f2_reproduce_stored.log",
+      "bytes": 7276,
+      "sha256": "2b292ac1f00315647ee1499b28cf739c1293617bc839eb505267731940ac6289"
+    }
+  ],
+  "before": {
+    "final_report_and_reproducer": false
+  },
+  "after": {
+    "prior_steps_audited": 20,
+    "prior_verdict_counts": {
+      "PASS_SCOPED": 19,
+      "FAIL_REPRODUCED": 1
+    },
+    "reproduce_stored_exit_0": true,
+    "official_release_status": "HOLD",
+    "archive_note": "S25-source.tar.zst (standalone) vs S25.bundle (incremental, requires base 75f81d6fe714bf58084f72ff7a03ad4576cca87e); written post-commit under $backup/final/<FINAL_SHA>/"
+  },
+  "independent_oracle": {
+    "method": "reproduce_s25.sh (S24 SHA256SUMS + reproduce.sh + Python unittest + 20-step commit-level SHA audit)",
+    "reproduce_ok": true
+  },
+  "root_cause_class": "implementation",
+  "tests": {
+    "reproduce_s25": "REPRODUCE_S25_OK (stored)",
+    "prior_steps": 20
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "FINAL_REPORT_KO.md 21단계 연결, reproduce_s25.sh 저장 재생, 원장 20건 감사 완료(커밋 직후 최종 아카이브·번들·복원 테스트 수행)",
+  "next_id": "COMPLETE_HOLD_RELEASE",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T05:09:06+00:00"
+}
