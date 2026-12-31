@@ -6,6 +6,7 @@ mod b1_timedep_nu;
 mod b2_bianchi_i_derivation;
 mod b3_shear_contractivity;
 mod b4_residual_adjoint_bound;
+mod b5_bianchi_rodas5p;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -18,8 +19,9 @@ fn main() {
         "b2" => b2_bianchi_i_derivation::run_cli(),
         "b3" => b3_shear_contractivity::run_cli(),
         "b4" => b4_residual_adjoint_bound::run_cli(),
+        "b5" => b5_bianchi_rodas5p::run_cli(),
         _ => {
-            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4");
+            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5");
             std::process::exit(2);
         }
     }
