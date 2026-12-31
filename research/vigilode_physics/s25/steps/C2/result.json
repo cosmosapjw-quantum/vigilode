@@ -1,0 +1,186 @@
+{
+  "step_id": "C2",
+  "title": "BRR 개발 입력 읽기 전용 감사 및 조건부 η 사전조건 상한·유한표본 거부",
+  "parent_sha": "62a29826ff33e8e0a2cae3abd9ac44c65db3acac",
+  "prev_receipt": {
+    "step_id": "C1",
+    "sha": "62a29826ff33e8e0a2cae3abd9ac44c65db3acac",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/C1/62a29826ff33e8e0a2cae3abd9ac44c65db3acac/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "f9d93357c5a332b9f676bc6e8fcc3ae671bf68c9a99609bf9651a64611e30c73",
+    "push_tsv_line": "C1\tresearch/vigilode-physics-s25-agy-af567c63\t62a29826ff33e8e0a2cae3abd9ac44c65db3acac\t1ed12227f5f2c602fe68ce93e6ccebb343f18e7d\t62a29826ff33e8e0a2cae3abd9ac44c65db3acac"
+  },
+  "question": "허용된 BRR 개발 자료에 초기 고차 꼬리 η를 제한하는 사전조건이 있는가? 없으면 어떤 조건부 사전조건이 필요하며 유한 표본만으로 η 인증을 거부할 수 있는가?",
+  "competing_hypotheses": [
+    "H0: BRR 개발 픽스처나 계층 모듈이 초기 η 또는 유한 각도 표본만으로 꼬리를 제한한다.",
+    "H1: BRR 개발 자료에는 η 상한이 없고(HOLD_AWAITING_PRIOR), 에너지·Stokes 유계·Sobolev 사전조건 하에서만 조건부 상한이 성립하며 유한 표본은 Gauss 근 비가시 모드 때문에 거부되어야 한다."
+  ],
+  "varied_variable": "사전조건 종류 (Parseval L2, Stokes unpol/pol L∞, Sobolev m=1,2, 유한 표본 전용)",
+  "fixed_inputs": {
+    "low_l2_norm": 1.0039920318408906,
+    "cutoff_l": 2,
+    "n_gl": 8
+  },
+  "error_norm_and_unit": "초기 고차 꼬리 L2(dmu/2) 노름 상한 η (무차원)",
+  "decision_criterion": "조건부 상한이 해석값 이상(오차<=1e-13), 유한 표본 거부, GL 근 P_8 잔차 <1e-12 vs 실제 L2=100/√17",
+  "failure_branch": "조건부 상한이 해석값을 밑돌거나 유한 표본 인증 허용 시 실패",
+  "command": "python3 research/vigilode_physics/s25/steps/C2/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208484257792,
+    "hdd_free_bytes": 574809059328,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "fa8fc8f37ce464b7a58d4ef00dea9c01e131b343cc1fb2004211fd9de94926fd",
+    "crates/rodas5p-integrators/examples/physics_s25/c2_conditional_eta.rs": "bada719d636fc1d13ab48d7c5504da42010ad19829b353a38159d38abcd21cc2",
+    "research/vigilode_physics/s25/steps/C2/check.py": "831b5b37e86158ff4c959529b48f51866d27c1c8144dc48ea217c8b13ee4a49d",
+    "research/vigilode_physics/s25/steps/C2/conditional_eta_bounds.csv": "dacacc840a6d70bb66b7a94fbc26dd77fa9de466ce3398e22895ee938e95722e"
+  },
+  "input_sha256": {
+    "/home/cosmosapjw/bass/scripts/fixtures/q18_small_fixture.json": "18031b04be07b83836589fe249e490ffda816dbe9bff2615c5abf8b36a4ff4d5",
+    "/home/cosmosapjw/bass/scripts/fixtures/brr_joint_small_fixture.json": "f56278ad736766e48e98be9f4473de2cd4a3a38ae4bff64006ca67a45e8ec26c",
+    "/home/cosmosapjw/bass/bianchi/matter/hierarchy.py": "27f81acd681acc34537ad59ad2bec923d95c0adb7ac6d52413c4e3b2e0980aa6"
+  },
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/C2/c2_priors.csv",
+      "rel_from_backup": "raw/C2/c2_priors.csv",
+      "bytes": 546,
+      "sha256": "4096a3040d0d07c0cf785051ff91adf516acd09610dea74f44b3be3eb4574549"
+    }
+  ],
+  "before": {
+    "brr_eta_prior_found": false,
+    "finite_sample_refused": false
+  },
+  "after": {
+    "brr_dev_audit": {
+      "input_sha256": {
+        "/home/cosmosapjw/bass/scripts/fixtures/q18_small_fixture.json": "18031b04be07b83836589fe249e490ffda816dbe9bff2615c5abf8b36a4ff4d5",
+        "/home/cosmosapjw/bass/scripts/fixtures/brr_joint_small_fixture.json": "f56278ad736766e48e98be9f4473de2cd4a3a38ae4bff64006ca67a45e8ec26c",
+        "/home/cosmosapjw/bass/bianchi/matter/hierarchy.py": "27f81acd681acc34537ad59ad2bec923d95c0adb7ac6d52413c4e3b2e0980aa6"
+      },
+      "q18_golden_keys": [
+        "Omega",
+        "Sigma2",
+        "gauss",
+        "lnH",
+        "lnOm",
+        "q"
+      ],
+      "q18_grid": {
+        "n_theta": 16,
+        "n_phi": 32,
+        "nu": 1.0
+      },
+      "joint_top_keys": [
+        "bass_background_probe",
+        "description",
+        "rec_seam_probe",
+        "rei_parcel_probe",
+        "schema",
+        "seed",
+        "tolerance"
+      ],
+      "hierarchy_l_max_supported": 6,
+      "hierarchy_truncation": "zero-truncation above l_max (no eta bound)",
+      "eta_prior_found": false,
+      "real_input_status": "HOLD_AWAITING_PRIOR"
+    },
+    "conditional_bounds": [
+      {
+        "case_id": "parseval_l2_1p05",
+        "status": "conditional_ok",
+        "eta_upper": 0.30740852297878946,
+        "analytic_ref": 0.30740852297878835,
+        "ratio": 1.0000000000000036,
+        "reason": "none",
+        "real_input_status": "HOLD_AWAITING_PRIOR"
+      },
+      {
+        "case_id": "stokes_unpol_imax_1p2",
+        "status": "conditional_ok",
+        "eta_upper": 0.6572670690062018,
+        "analytic_ref": 0.6572670690061995,
+        "ratio": 1.0000000000000036,
+        "reason": "none",
+        "real_input_status": "HOLD_AWAITING_PRIOR"
+      },
+      {
+        "case_id": "stokes_pol_imax_1p2",
+        "status": "conditional_ok",
+        "eta_upper": 1.3682105101189705,
+        "analytic_ref": 1.3682105101189657,
+        "ratio": 1.0000000000000036,
+        "reason": "none",
+        "real_input_status": "HOLD_AWAITING_PRIOR"
+      },
+      {
+        "case_id": "sobolev_m1_s1_L2",
+        "status": "conditional_ok",
+        "eta_upper": 0.08333333333333362,
+        "analytic_ref": 0.08333333333333333,
+        "ratio": 1.0000000000000036,
+        "reason": "none",
+        "real_input_status": "HOLD_AWAITING_PRIOR"
+      },
+      {
+        "case_id": "sobolev_m2_s1_L2",
+        "status": "conditional_ok",
+        "eta_upper": 0.006944444444444468,
+        "analytic_ref": 0.006944444444444444,
+        "ratio": 1.0000000000000036,
+        "reason": "none",
+        "real_input_status": "HOLD_AWAITING_PRIOR"
+      },
+      {
+        "case_id": "finite_gl8_only",
+        "status": "refused",
+        "eta_upper": null,
+        "analytic_ref": null,
+        "ratio": null,
+        "reason": "finite_sample_cannot_bound_infinite_tail",
+        "real_input_status": "HOLD_AWAITING_PRIOR"
+      }
+    ],
+    "gl_invisible_mode": {
+      "n_gl_nodes": 8,
+      "alpha": 100.0,
+      "max_sample_residual": 2.7200464103316335e-13,
+      "true_tail_l2_exact": 24.253562503633297,
+      "true_tail_l2_quad": 24.253562503633347
+    },
+    "required_moments_l2": [
+      "angular_l2_energy_or_pointwise_I_max",
+      "sobolev_regularity_bound_laplace_beltrami_m",
+      "polarization_Q_bound_if_polarized",
+      "optical_depth_and_shear_history_on_t_interval"
+    ],
+    "real_input_status": "HOLD_AWAITING_PRIOR"
+  },
+  "independent_oracle": {
+    "method": "SciPy roots_legendre(8)/eval_legendre(8) Gauss-root invisibility check + analytic Parseval/Sobolev formulas",
+    "gl8_sample_residual": 2.7200464103316335e-13,
+    "gl8_true_l2": 24.253562503633297
+  },
+  "root_cause_class": "model",
+  "tests": {
+    "rust": "test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+    "python": "Ran 4 tests in 0.009s | OK"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "BRR 개발 입력(q18/brr_joint/hierarchy.py) 읽기 전용 점검 완료(실입력 HOLD_AWAITING_PRIOR) 및 합성 조건부 η 상한·유한표본 거부 검증",
+  "next_id": "C3",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:53:07+00:00"
+}
