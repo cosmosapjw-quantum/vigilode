@@ -1,0 +1,89 @@
+{
+  "step_id": "B1",
+  "title": "평탄 단일 모드 시간 의존 nu(t), 평균 산란률 반례 및 불연속 분할 적분",
+  "parent_sha": "6c1f683c99db27bf0760ad29ee925b8f5202f76a",
+  "prev_receipt": {
+    "step_id": "A3",
+    "sha": "6c1f683c99db27bf0760ad29ee925b8f5202f76a",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/A3/6c1f683c99db27bf0760ad29ee925b8f5202f76a/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "c6880f90c28e34fda5fbc7995ec20ef95b2b0d14bcc7a71e280e1fa3296381f8",
+    "push_tsv_line": "A3\tresearch/vigilode-physics-s25-agy-af567c63\t6c1f683c99db27bf0760ad29ee925b8f5202f76a\t560370533947b89f61022f87965098a398bfda57\t6c1f683c99db27bf0760ad29ee925b8f5202f76a"
+  },
+  "question": "총 광학 깊이 tau_opt=40.8가 동일한 반대 산란 순서 nu_early/nu_late와 평균 치환 nu_mean이 같은 결과를 주는가? 불연속점 분할 적분은 시간 순서 행렬지수 곱 및 S24 상수 극한과 일치하는가?",
+  "competing_hypotheses": [
+    "H0: 평균 산란률 치환이 동일 결과를 준다.",
+    "H1: [S,C] != 0 때문에 순서 반전과 평균 치환이 O(1e-1) 이상 달라진다."
+  ],
+  "varied_variable": "산란 이력 nu(t) (동일 tau_opt=40.8) 및 불연속점 분할 여부",
+  "fixed_inputs": {
+    "T": 8.0,
+    "L": 18,
+    "q": 0.5,
+    "p": 10,
+    "tau_opt": 40.8
+  },
+  "error_norm_and_unit": "저차 4좌표 유클리드 2-노름 (무차원)",
+  "decision_criterion": "const_s24 오차 < 1e-10, 분할 step_early/late 오차 < 1e-10, 순서 반전 차 > 0.1",
+  "failure_branch": "상수 극한 불일치 또는 분할 오차 초과 시 non-autonomous partial_t/knot 처리 점검",
+  "command": "python3 research/vigilode_physics/s25/steps/B1/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208480264192,
+    "hdd_free_bytes": 574815195136,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "2133a79c573d4f8910f79e612c20efcf08b7ece71b234db5a1e066f3b620b34f",
+    "crates/rodas5p-integrators/examples/physics_s25/b1_timedep_nu.rs": "c2260819aedd484c0920b9b982e3c8e244f66938a8805f08026d66a84224bb26",
+    "research/vigilode_physics/s25/steps/B1/check.py": "e30d75241f0a3e64565ac9bba62ef18f95ed51b7a16fe0e85531f2c6ebd7cd42",
+    "research/vigilode_physics/s25/steps/B1/timedep_nu.csv": "b0d4bbeec0de0fdcde8bbfe3f58b367bc21e61fecd645f99ec81684b09f32599"
+  },
+  "input_sha256": {
+    "research/vigilode_physics/20261231_s24/jones.py": "f296d6bda2ae1f4ab4ccde91fddd70f63421c6c05151e87d8d437d6fb305e4c8"
+  },
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/B1/b1_timedep_nu.csv",
+      "rel_from_backup": "raw/B1/b1_timedep_nu.csv",
+      "bytes": 1267,
+      "sha256": "8707a0e413e62ab32c707daad63d99074c9ea449f7246324551af26875d3c192"
+    }
+  ],
+  "before": {
+    "unsplit_jump_err": 3.761040436637626e-11,
+    "unsplit_jump_rhs": 2574
+  },
+  "after": {
+    "const_s24_err_vs_expm": 4.6698791028615736e-14,
+    "step_early_segmented_err": 1.6046697791394426e-13,
+    "step_early_segmented_rhs": 2047,
+    "diff_step_early_vs_late": 0.40500829386751896,
+    "diff_step_early_vs_mean": 0.7288670566896405,
+    "diff_step_late_vs_mean": 0.716543206724039,
+    "diff_smooth_early_vs_late": 0.44213673340319265
+  },
+  "independent_oracle": {
+    "method": "Time-ordered product of segment scipy.linalg.expm (640 midpoint segments for smooth) and time-ordered Jones directional expm (80 nodes)",
+    "max_step_err_vs_jones": 1.7143699463976183e-13
+  },
+  "root_cause_class": "math",
+  "tests": {
+    "rust": "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+    "python": "Ran 4 tests in 0.007s | OK"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "평탄 단일 모드 시간 의존 nu(t)에서 평균 산란률 치환 반례 입증, 불연속점 분할 적분·상수 극한 S24 복귀·매끄러운 비자율 partial_t 검증 완료",
+  "next_id": "B2",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:44:10+00:00"
+}
