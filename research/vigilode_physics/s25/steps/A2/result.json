@@ -1,0 +1,150 @@
+{
+  "step_id": "A2",
+  "title": "외향 반올림 구간 + 모호 경계 정확 BigUint 유리수 전환 엄밀 선택기 구현",
+  "parent_sha": "10579bbda63b3a97cad9d500adbd49ffb6436c65",
+  "prev_receipt": {
+    "step_id": "A1",
+    "sha": "10579bbda63b3a97cad9d500adbd49ffb6436c65",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/A1/10579bbda63b3a97cad9d500adbd49ffb6436c65/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "a4b816afad0844e280a771737ff1b95db4da4b986c28479c4e56ee46e865c660",
+    "push_tsv_line": "A1\tresearch/vigilode-physics-s25-agy-af567c63\t10579bbda63b3a97cad9d500adbd49ffb6436c65\tef115424997871e4abdbba3f2b12af9bf5ae5da6\t10579bbda63b3a97cad9d500adbd49ffb6436c65"
+  },
+  "question": "ln/exp 없이 TwoSum/FMA 외향 구간 + 모호 경계 정확 BigUint 유리수 비교로 전환하면 A1의 모든 과소 인증·과차수가 0건이 되는가?",
+  "competing_hypotheses": [
+    "H0: 2단계(외향 구간 + 정확 유리수) 선택기가 A1 919건 및 소차수 전수 경계에서 정확 판정과 100% 일치한다.",
+    "H1: subnormal/overflow 처리 누락 또는 BigUint 비트 시프트 오류로 불일치나 패닉이 남는다."
+  ],
+  "varied_variable": "choose_s24(일반 f64) → choose_rigorous(외향 구간 + BigUint 정확 유리수)",
+  "fixed_inputs": {
+    "a1_cases": 919,
+    "extra_small_l_cases": 96,
+    "max_l": 64
+  },
+  "error_norm_and_unit": "정확 유리수 판정 불일치 건수 및 구간 포함 위반 건수",
+  "decision_criterion": "mismatch=0, enclosure_violation=0, S24 T=64 성공/T=128 거부 보존",
+  "failure_branch": "불일치·극단 스케일 오류 시 원인 분류 후 수정 또는 명시적 오류 반환",
+  "command": "python3 research/vigilode_physics/s25/steps/A2/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208327106560,
+    "hdd_free_bytes": 574825582592,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "d6a2dc4311362a0a625bd25687a3b4ee4d036895ce659763cc7b47b1c2607bec",
+    "crates/rodas5p-integrators/examples/physics_s25/a2_rigorous_choose.rs": "57d60dfd49dcdcde8931f1dd04c963557bb7daae6118c267d2fbe4550f55fff5",
+    "research/vigilode_physics/s25/steps/A2/check.py": "95b74cb64ac14eca291451c17c400f803c8f9e07c530370597a80ee994e25a25",
+    "research/vigilode_physics/s25/steps/A2/rigorous_sweep.csv": "cc873e1c470b52af79d9daed0592bd03a220e2d8887eadf2cde607ef53413508"
+  },
+  "input_sha256": {
+    "research/vigilode_physics/s25/steps/A1/counterexamples.csv": "6398191e17216d0ee82c63835b27b438b822e6ff72a740921971fc10c28d7823"
+  },
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/A2/rigorous_audit.log",
+      "rel_from_backup": "raw/A2/rigorous_audit.log",
+      "bytes": 63,
+      "sha256": "f84ad5a723b43c81edfd2e926bb0d624dddd0e6b5a1e911c94e1c8ca3e9425a3"
+    }
+  ],
+  "before": {
+    "cases_tested": 919,
+    "under_cert": 119,
+    "over_order_or_cap": 48
+  },
+  "after": {
+    "cases_tested": 1015,
+    "under_cert": 0,
+    "over_order_or_cap": 0,
+    "mismatch": 0,
+    "enclosure_violation": 0,
+    "interval_resolved": 795,
+    "exact_fallback_used": 209,
+    "group_stats": [
+      {
+        "group": "edge",
+        "total": 25,
+        "guard_ok": 10,
+        "agree_interval": 11,
+        "agree_exact_fallback": 3,
+        "agree_cap": 1,
+        "mismatch": 0,
+        "enclosure_violation": 0
+      },
+      {
+        "group": "exhaustive_small_l",
+        "total": 96,
+        "guard_ok": 0,
+        "agree_interval": 58,
+        "agree_exact_fallback": 38,
+        "agree_cap": 0,
+        "mismatch": 0,
+        "enclosure_violation": 0
+      },
+      {
+        "group": "random",
+        "total": 400,
+        "guard_ok": 0,
+        "agree_interval": 400,
+        "agree_exact_fallback": 0,
+        "agree_cap": 0,
+        "mismatch": 0,
+        "enclosure_violation": 0
+      },
+      {
+        "group": "s24_grid",
+        "total": 24,
+        "guard_ok": 0,
+        "agree_interval": 24,
+        "agree_exact_fallback": 0,
+        "agree_cap": 0,
+        "mismatch": 0,
+        "enclosure_violation": 0
+      },
+      {
+        "group": "threshold_eta0",
+        "total": 430,
+        "guard_ok": 0,
+        "agree_interval": 265,
+        "agree_exact_fallback": 165,
+        "agree_cap": 0,
+        "mismatch": 0,
+        "enclosure_violation": 0
+      },
+      {
+        "group": "threshold_eta_abs",
+        "total": 40,
+        "guard_ok": 0,
+        "agree_interval": 37,
+        "agree_exact_fallback": 3,
+        "agree_cap": 0,
+        "mismatch": 0,
+        "enclosure_violation": 0
+      }
+    ]
+  },
+  "independent_oracle": {
+    "method": "Python fractions.Fraction exact dyadic rational comparison (zero rounding)",
+    "exhaustive_small_l_range": "2..=20"
+  },
+  "root_cause_class": "float",
+  "tests": {
+    "rust": "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "python": "Ran 4 tests in 0.008s | OK"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "선언된 도메인(T<=128, nu<=1000, norm0<=4, budget>=1e-13, L<=64) 내 1015건 및 소차수 L=2..20 전수 경계에서 불일치 0·포함 위반 0 확인 (시간 적분 오차·물리 모델 오차 제외)",
+  "next_id": "A3",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:39:15+00:00"
+}
