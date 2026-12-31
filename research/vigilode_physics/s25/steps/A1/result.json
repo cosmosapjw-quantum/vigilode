@@ -1,0 +1,208 @@
+{
+  "step_id": "A1",
+  "title": "thomson.rs::choose 선택 경계의 정확 유리수 대조 및 최소 반례 격리",
+  "parent_sha": "e4cb95d00fb9c8eb553549eb4c01f53f4ca155fd",
+  "prev_receipt": {
+    "step_id": "S0",
+    "sha": "e4cb95d00fb9c8eb553549eb4c01f53f4ca155fd",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/S0/e4cb95d00fb9c8eb553549eb4c01f53f4ca155fd/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "b19e2599a00c9b747b1347128d91d7784d40c52dceb9b2e8e3147566b8b48f56",
+    "push_tsv_line": "S0\tresearch/vigilode-physics-s25-agy-af567c63\te4cb95d00fb9c8eb553549eb4c01f53f4ca155fd\t0a714402711e8e6409505a3ef24a109242289488\te4cb95d00fb9c8eb553549eb4c01f53f4ca155fd"
+  },
+  "question": "S24 thomson.rs::choose의 f64 부동소수점 계산이 budget 인접 경계, eta≈budget, nu*t≈1, 작은 수에서 과소 인증 또는 보수적 거부를 일으키는가?",
+  "competing_hypotheses": [
+    "H0: S24 f64 계산이 모든 유효 입력에서 정확 유리수 판정과 일치한다.",
+    "H1: f64 반올림·흡수(missing+tail) 및 sqrt/곱셈 누적 반올림으로 과소 인증(under_cert)과 보수적 과차수(over_order)가 모두 발생한다."
+  ],
+  "varied_variable": "독립 유리수 기준 대비 S24 choose_s24 경계 스윕 (입력군 5종, 총 919건)",
+  "fixed_inputs": {
+    "seed": 2026123125,
+    "max_l": 64,
+    "s24_formula": "eta + M*B_L*min(T^(2r)/(2r)!, T/nu^(2r-1))"
+  },
+  "error_norm_and_unit": "무차원 정규화 2-노름 오차 상계 초과량 (ulp 단위)",
+  "decision_criterion": "과소 인증 0건이면 PASS_SCOPED, 과소 인증 >= 1건이면 FAIL_REPRODUCED 및 반례 테스트 박제",
+  "failure_branch": "FAIL_REPRODUCED 확인 즉시 A2에서 외향 반올림 + 모호 경계 정확 유리수 비교로 교체",
+  "command": "python3 research/vigilode_physics/s25/steps/A1/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208334077952,
+    "hdd_free_bytes": 574825766912,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "9113e907b339f22f030f8a383f6d9e302000a53807303ec96c42e7f37179f6ce",
+    "crates/rodas5p-integrators/examples/physics_s25/a1_choose_audit.rs": "91c605e2f7a80b23f089c95aabfc3bc4ec08a53ab2ff2cb7834611be4eecccf9",
+    "research/vigilode_physics/s25/steps/A1/check.py": "7e45d2a5f0c05a61e374d51b85f5da48e655a564e0fd695c2024b4454e45fc80",
+    "research/vigilode_physics/s25/steps/A1/boundary_sweep.csv": "a07c34e5302fb3014c04c27a765b0ef58caa40b6891e79ac3b7635b8bec9716f",
+    "research/vigilode_physics/s25/steps/A1/counterexamples.csv": "6398191e17216d0ee82c63835b27b438b822e6ff72a740921971fc10c28d7823"
+  },
+  "input_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s24/thomson.rs": "1772c6b979dc359fc80bb613336cebca84ec759cdc7ced448215a9ad34f88489"
+  },
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/A1/cases.tsv",
+      "rel_from_backup": "raw/A1/cases.tsv",
+      "bytes": 101154,
+      "sha256": "fbd908d76f38015b84712dd25878f4aab0ed4cb1b6d1a52addfa9fe2d5ad15cb"
+    }
+  ],
+  "before": {
+    "s24_boundary_audited": false,
+    "known_under_cert_cases": 0
+  },
+  "after": {
+    "cases_tested": 919,
+    "under_cert_total": 119,
+    "over_order_or_cap_total": 48,
+    "agree_L_term_low_total": 335,
+    "s24_grid_under_cert": 0,
+    "s24_grid_over_order": 0,
+    "sweep_summary": [
+      {
+        "group": "edge",
+        "total": 25,
+        "guard_ok": 10,
+        "agree_exact": 10,
+        "agree_cap": 1,
+        "agree_L_term_low": 3,
+        "under_cert": 1,
+        "over_order": 0,
+        "over_cap_refusal": 0
+      },
+      {
+        "group": "random",
+        "total": 400,
+        "guard_ok": 0,
+        "agree_exact": 212,
+        "agree_cap": 0,
+        "agree_L_term_low": 188,
+        "under_cert": 0,
+        "over_order": 0,
+        "over_cap_refusal": 0
+      },
+      {
+        "group": "s24_grid",
+        "total": 24,
+        "guard_ok": 0,
+        "agree_exact": 16,
+        "agree_cap": 0,
+        "agree_L_term_low": 8,
+        "under_cert": 0,
+        "over_order": 0,
+        "over_cap_refusal": 0
+      },
+      {
+        "group": "threshold_eta0",
+        "total": 430,
+        "guard_ok": 0,
+        "agree_exact": 156,
+        "agree_cap": 0,
+        "agree_L_term_low": 118,
+        "under_cert": 108,
+        "over_order": 48,
+        "over_cap_refusal": 0
+      },
+      {
+        "group": "threshold_eta_abs",
+        "total": 40,
+        "guard_ok": 0,
+        "agree_exact": 12,
+        "agree_cap": 0,
+        "agree_L_term_low": 18,
+        "under_cert": 10,
+        "over_order": 0,
+        "over_cap_refusal": 0
+      }
+    ],
+    "min_under_cert_eta0": {
+      "kind": "under_cert",
+      "group": "threshold_eta0",
+      "tag": "t=8.0_nu=0.0_L=10_off=0",
+      "t": "0x1.0000000000000p+3",
+      "nu": "0x0.0p+0",
+      "norm0": "0x1.06526aa25a13bp+0",
+      "missing": "0x0.0p+0",
+      "budget": "0x1.8ed6c5799bd11p-17",
+      "s24_L": 10,
+      "exact_L": 11,
+      "excess_ulp": 0.34740988104425347,
+      "x": [
+        8.0,
+        0.0,
+        1.02469507659596,
+        0.0,
+        1.1886326990422196e-05
+      ],
+      "s24_total": 1.1886326990422196e-05
+    },
+    "min_under_cert_eta_absorption": {
+      "kind": "under_cert",
+      "group": "edge",
+      "tag": "edge_eta_minus_1ulp_absorb",
+      "t": "0x1.0000000000000p-25",
+      "nu": "0x0.0p+0",
+      "norm0": "0x1.0000000000000p+0",
+      "missing": "0x1.fffffffffffffp-1",
+      "budget": "0x1.0000000000000p+0",
+      "s24_L": 2,
+      "exact_L": 3,
+      "excess_ulp": 0.014285714285714285,
+      "x": [
+        2.9802322387695312e-08,
+        0.0,
+        1.0,
+        0.9999999999999999,
+        1.0
+      ],
+      "s24_total": 1.0
+    },
+    "min_over_order": {
+      "kind": "over_order",
+      "group": "threshold_eta0",
+      "tag": "t=2.0_nu=0.0_L=3_off=1",
+      "t": "0x1.0000000000000p+1",
+      "nu": "0x0.0p+0",
+      "norm0": "0x1.0000000000000p+0",
+      "missing": "0x0.0p+0",
+      "budget": "0x1.64a893adcd260p-5",
+      "s24_L": 4,
+      "exact_L": 3,
+      "excess_ulp": 0.0,
+      "x": [
+        2.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0435374149659864
+      ],
+      "s24_total": 0.0014659062278109902
+    },
+    "term_low_detected": true
+  },
+  "independent_oracle": {
+    "method": "Python fractions.Fraction exact dyadic rational evaluation of IEEE-754 inputs",
+    "max_excess_ulp_observed": 2.9840031427974223
+  },
+  "root_cause_class": "float",
+  "tests": {
+    "rust": "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "python": "Ran 4 tests in 0.008s | OK"
+  },
+  "verdict": "FAIL_REPRODUCED",
+  "verdict_scope": "S24 thomson.rs::choose의 기존 24격자 조건은 일치하나(under=0, over=0), 경계 인접/eta 흡수/반올림 입력에서 과소 인증과 과차수 선택을 재현(FAIL_REPRODUCED)",
+  "next_id": "A2",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:38:03+00:00"
+}

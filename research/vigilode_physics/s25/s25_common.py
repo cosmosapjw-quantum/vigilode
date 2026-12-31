@@ -113,7 +113,7 @@ def ensure_finite(obj: Any, path: str = "$") -> None:
         if not math.isfinite(obj):
             raise ValueError(f"Non-finite float at {path}: {obj!r}")
         return
-    if isinstance(obj, list):
+    if isinstance(obj, (list, tuple)):
         for i, item in enumerate(obj):
             ensure_finite(item, f"{path}[{i}]")
         return
