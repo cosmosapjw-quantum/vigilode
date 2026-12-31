@@ -1,0 +1,23 @@
+name,value,basis,s24_condition,s24_limit,s24_refusal,unseen_by_table_comparison,handoff,handoff_minus_value_in_last_digits
+polar_max,6.9366672269023125e-15,read from native output,0 <= value < limit,1e-10,angular,True,6.94e-15,0.33327730976874936
+impulse_min,0.0,read from native output,value >= limit,0.0,state or sign,False,,
+impulse_gap,3.397282455352979e-14,native output against independent solution,value < limit,1e-09,semigroup accuracy,True,3.40e-14,0.27175446470209863
+impulse_drift,4.440892098500626e-16,read from native output,value <= limit,1e-10,density,True,,
+periodic,7.142915850984833e-10,"read from native output, confirmed by an independent Fourier symbol",|value - error of the independent symbol| < limit,1e-11,symbol,False,,
+periodic8,3.7119932796111557e-11,"read from native output, confirmed by an independent Fourier symbol",|value - error of the independent symbol| < limit,1e-11,symbol,True,3.71e-11,-0.19932796111556558
+refinement,1.00044003554081e-12,read from native output,value < limit,1e-08,temporal refinement,True,,
+ref_gap,1.5174891401443185e-13,independent of native output,value < limit,1e-10,integrator or Jones mismatch,True,,
+temporal,2.7043200991139853e-12,native output against independent solution,value < limit,1e-08,integrator or Jones mismatch,True,,
+scalar_only,0.009661482509742053,independent of native output,none,,,False,,
+closure_b0,1.1137165534214615,independent of native output,none,,,False,,
+total_b0,1.1137165534212201,native output against independent solution,|native state - matrix exponential| < limit,1e-08,integrator or Jones mismatch,False,1.11372,0.3446578779887659
+E_error_b0,1.022565510388488,native output against independent solution,|native state - matrix exponential| < limit,1e-08,integrator or Jones mismatch,False,,
+Q2_error_b0,0.03272280089514212,native output against independent solution,|native state - matrix exponential| < limit,1e-08,integrator or Jones mismatch,False,,
+closure_b1e4,5.613148061661698e-06,independent of native output,value <= bound + limit,1e-10,closure failure,False,,
+total_b1e4,5.613147933499109e-06,native output against independent solution,|native state - matrix exponential| < limit,1e-08,integrator or Jones mismatch,False,,
+E_error_b1e4,2.3156837967650001e-07,native output against independent solution,|native state - matrix exponential| < limit,1e-08,integrator or Jones mismatch,False,,
+Q2_error_b1e4,6.687992754744743e-08,native output against independent solution,|native state - matrix exponential| < limit,1e-08,integrator or Jones mismatch,False,,
+closure_b1e7,2.203822742453364e-09,independent of native output,value <= bound + limit,1e-10,closure failure,False,,
+total_b1e7,2.2041139685614062e-09,native output against independent solution,|native state - matrix exponential| < limit,1e-08,integrator or Jones mismatch,False,2.20412e-9,0.6031438593793037
+E_error_b1e7,7.883352304283164e-11,native output against independent solution,|native state - matrix exponential| < limit,1e-08,integrator or Jones mismatch,True,,
+Q2_error_b1e7,3.574335272205076e-12,native output against independent solution,|native state - matrix exponential| < limit,1e-08,integrator or Jones mismatch,True,,

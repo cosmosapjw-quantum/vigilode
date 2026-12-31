@@ -1,0 +1,275 @@
+{
+ "schema": "vigilode.s25.step.v1",
+ "id": "S0",
+ "title_ko": "S24 저장 근거의 재생과 S25 공용 검산기",
+ "question_ko": "저장된 S24 근거가 공개된 기준 커밋에서 재생되는가? 어떤 값을 S25의 정확한 회귀 기준으로 쓸 수 있는가?",
+ "hypotheses_ko": [
+  "자료와 검산 코드가 기준 커밋 그대로여서 다시 계산한 결과가 바이트까지 같다.",
+  "라이브러리나 스레드 환경이 달라 허용오차 안에서만 같다.",
+  "자료나 검산 코드가 바뀌어 해시 또는 표가 맞지 않는다."
+ ],
+ "variable_ko": "작업트리와 실행 시점. S24 작업트리에서 저장한 결과를 S25 작업트리에서 다시 계산한다. 음성 대조에서는 저장된 작은 값만 바꾼다.",
+ "fixed_ko": "기준 커밋의 저장 자료와 S24 검산 코드, 단일 스레드 BLAS, 라이브러리 버전.",
+ "norm_ko": "편광은 정규화한 저차 네 좌표의 2-노름이고 단위는 초기 단극자 진폭이다. 구면은 초기장 대비 면적 가중 상대 RMS, 충격은 단위 충격에 대한 셀 밀도의 최대 절대차, 주기 모드는 초기 섭동 대비 상대 RMS다.",
+ "criterion_ko": "파일 해시는 모두 같아야 한다. S24의 표 대조(절대 {before.limit.table_atol:g}, 상대 {before.limit.table_rtol:g})는 그대로 통과해야 한다. 정확한 기준값으로 부르려면 metrics.json과 다시 계산한 표가 바이트까지 같아야 한다. 인계문의 반올림값은 인쇄된 마지막 자리보다 세밀한 정보가 없으므로 그 자리 한 단위 안인지만 본다. lib25는 S24 검산의 기존 한계(상계 상대 {before.limit.bound_rel:g}, 기준해 {before.limit.ref_gap:g})로 판정한다.",
+ "on_failure_ko": "해시나 표가 어긋나면 기록하지 않고 자료 변경으로 조사한다. 바이트만 다르고 허용오차 안이면 환경 차이로 분류하고 정확한 기준이라는 판정을 내리지 않는다.",
+ "sources": {
+  "research/vigilode_physics/s25/lib25.py": "0a5e6f297061ea49ea20d185c813c312015f2fa0e074a844e9bd52db10c1d2ea",
+  "research/vigilode_physics/s25/ledger.py": "474245540f7a07cb58c9b330ecb6b49adaa139d1e8018cd7d7278b5e50052a52",
+  "research/vigilode_physics/s25/test_tools.py": "7e4ffca0f4d4c7f1d7b58ef2e72051bf8051a4cb056e0e6760270577640ed2ed",
+  "research/vigilode_physics/s25/steps/S0/check.py": "c63b4d0b5bdb1f2270bb8137bb3ffc0bb220da487d5ef1ebd8abd52a622c4f37",
+  "research/vigilode_physics/s25/steps/S0/NOTE_KO.md": "ee229fa638ce316e15cdf573b000a5c424cb3c62a2892ef2f342767187f9b20f",
+  "research/vigilode_physics/s25/README_KO.md": "1dc5481c883ef8ff33b48538dd3aa3ec02c8380422da146e302dd106b4059068"
+ },
+ "inputs": {
+  "crates/rodas5p-integrators/examples/physics_s24/main.rs": "3a89f5a8f6e2a1969de3385bd84f5953b9b4b2462954870a1b2515e08c91daa6",
+  "crates/rodas5p-integrators/examples/physics_s24/periodic.rs": "8f5c8be6f83aa3ad02944f72e6ad9807cd03ae67172df47e71c85589f2c61abb",
+  "crates/rodas5p-integrators/examples/physics_s24/polar.rs": "96d6112e63745787ffd17e4f8a1bdf50f880e58a3751bc3d4bf799f682384f43",
+  "crates/rodas5p-integrators/examples/physics_s24/positive.rs": "834f60a3ef7781a7e7eea3d9c84d12d7548c7b39297caaf58afece474a768305",
+  "crates/rodas5p-integrators/examples/physics_s24/thomson.rs": "1772c6b979dc359fc80bb613336cebca84ec759cdc7ced448215a9ad34f88489",
+  "research/vigilode_physics/20261231_s24/verify.py": "3803ab247297ffa90f1fe479b02896c253c2417ac5170f49a7d88edec5e0320d",
+  "research/vigilode_physics/20261231_s24/jones.py": "f296d6bda2ae1f4ab4ccde91fddd70f63421c6c05151e87d8d437d6fb305e4c8",
+  "research/vigilode_physics/20261231_s24/reproduce.sh": "659cceff1eddb8c0c6495c51d03faea1a2ff3adbc5aed1a096c3eb149e9de3c7",
+  "research/vigilode_physics/20261231_s24/results/SHA256SUMS": "05514f990fee5a6f1551f38489b0e204e1d2953e6103256045c4bb9b5078ed61",
+  "/home/cosmosapjw/vigilode-preserved/VigilODE_S25_Claude_Code_Handoff_KO.md": "eca3dfa141e26f57637e205ec95954f8c4303aac20125e9470d09ee1b876f935"
+ },
+ "raw": [
+  {
+   "path": "raw/S0/damaged_replay.log",
+   "sha256": "778e4f23764a12a4ac77833124c6291fa49eafacac8534947a055c26354f8324"
+  },
+  {
+   "path": "raw/S0/shifted_replay.log",
+   "sha256": "f802f27fd85bce60850f1a3ce905deca9d853239921067f4f24b42b3fa331d44"
+  },
+  {
+   "path": "raw/S0/replay.log",
+   "sha256": "778e4f23764a12a4ac77833124c6291fa49eafacac8534947a055c26354f8324"
+  },
+  {
+   "path": "raw/S0/sha256_check.log",
+   "sha256": "e86cf0ab5b695cb4901413894a6d174f69fcc5d24d40bd69bbb025e80e3bc8c1"
+  },
+  {
+   "path": "raw/S0/reproduce.log",
+   "sha256": "83b0a9838abc146d42219f6d072db536fcaa93c0d6f1326ea1cdcaa7d8f346c5"
+  },
+  {
+   "path": "raw/S0/cargo_warm.log",
+   "sha256": "bbe29a7113b523acfa3a386275f4d7a6ee9b54c60cb0ef6b8e12508b829cd65a"
+  }
+ ],
+ "commands": [
+  "python3 research/vigilode_physics/s25/steps/S0/check.py",
+  "bash research/vigilode_physics/20261231_s24/reproduce.sh",
+  "python3 research/vigilode_physics/s25/test_tools.py",
+  "cargo25 test --no-run --offline --locked --profile measurement -p rodas5p-integrators --example physics_s24",
+  "cargo25 test --no-run --offline --locked --profile measurement -p rodas5p-integrators --test mol_v2_r2_contracts",
+  "python3 research/vigilode_physics/s25/ledger.py",
+  "python3 research/vigilode_physics/s25/ledger.py --check"
+ ],
+ "environment": {
+  "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+  "kernel": "7.0.0-56-generic",
+  "python": "3.12.3",
+  "numpy": "2.4.2",
+  "scipy": "1.17.0",
+  "mpmath": "1.3.0",
+  "blas": "scipy-openblas 0.3.31.dev",
+  "blas_threads": 1,
+  "cargo_target": "/home/cosmosapjw/.cache/research-build/ee57e9e614cafe4d/9aca62777dbe34b2"
+ },
+ "before": {
+  "polar_max": 6.9366672269023125e-15,
+  "impulse_min": 0.0,
+  "impulse_gap": 3.397282455352979e-14,
+  "impulse_drift": 4.440892098500626e-16,
+  "periodic": 7.142915850984833e-10,
+  "periodic8": 3.7119932796111557e-11,
+  "refinement": 1.00044003554081e-12,
+  "ref_gap": 1.5174891401443185e-13,
+  "temporal": 2.7043200991139853e-12,
+  "scalar_only": 0.009661482509742053,
+  "closure_b0": 1.1137165534214615,
+  "total_b0": 1.1137165534212201,
+  "E_error_b0": 1.022565510388488,
+  "Q2_error_b0": 0.03272280089514212,
+  "closure_b1e4": 5.613148061661698e-06,
+  "total_b1e4": 5.613147933499109e-06,
+  "E_error_b1e4": 2.3156837967650001e-07,
+  "Q2_error_b1e4": 6.687992754744743e-08,
+  "closure_b1e7": 2.203822742453364e-09,
+  "total_b1e7": 2.2041139685614062e-09,
+  "E_error_b1e7": 7.883352304283164e-11,
+  "Q2_error_b1e7": 3.574335272205076e-12,
+  "limit": {
+   "polar": 1e-10,
+   "impulse_gap": 1e-09,
+   "impulse_sign": 0.0,
+   "impulse_mass": 1e-10,
+   "density_mass": 1e-10,
+   "density_truncation": 1e-13,
+   "periodic_symbol": 1e-11,
+   "periodic_rms": 1e-11,
+   "periodic_mass": 1e-10,
+   "temporal": 1e-08,
+   "ref_gap": 1e-10,
+   "bound_rel": 1e-12,
+   "closure_slack": 1e-10,
+   "total_slack": 1e-08,
+   "refinement": 1e-08,
+   "table_atol": 1e-10,
+   "table_rtol": 1e-08
+  },
+  "handoff": {
+   "polar_max": "6.94e-15",
+   "impulse_gap": "3.40e-14",
+   "periodic8": "3.71e-11",
+   "total_b0": "1.11372",
+   "total_b1e7": "2.20412e-9",
+   "impulse_negative": "0"
+  },
+  "damaged": {
+   "zeroed": 582,
+   "matched": 8,
+   "sphere": 9e-11,
+   "E": 5e-11
+  },
+  "shift": {
+   "inside": 0.9,
+   "outside": 1.1
+  }
+ },
+ "after": {
+  "polar_max": 6.9366672269023125e-15,
+  "impulse_min": 0.0,
+  "impulse_gap": 3.397282455352979e-14,
+  "impulse_drift": 4.440892098500626e-16,
+  "periodic": 7.142915850984833e-10,
+  "periodic8": 3.7119932796111557e-11,
+  "refinement": 1.00044003554081e-12,
+  "ref_gap": 1.5174891401443185e-13,
+  "temporal": 2.7043200991139853e-12,
+  "scalar_only": 0.009661482509742053,
+  "closure_b0": 1.1137165534214615,
+  "total_b0": 1.1137165534212201,
+  "E_error_b0": 1.022565510388488,
+  "Q2_error_b0": 0.03272280089514212,
+  "closure_b1e4": 5.613148061661698e-06,
+  "total_b1e4": 5.613147933499109e-06,
+  "E_error_b1e4": 2.3156837967650001e-07,
+  "Q2_error_b1e4": 6.687992754744743e-08,
+  "closure_b1e7": 2.203822742453364e-09,
+  "total_b1e7": 2.2041139685614062e-09,
+  "E_error_b1e7": 7.883352304283164e-11,
+  "Q2_error_b1e7": 3.574335272205076e-12,
+  "damaged": {
+   "refused": 3,
+   "copies": 2
+  },
+  "impulse_negative": 0,
+  "manifest_files": 12,
+  "budget": {
+   "coarse": 0.0001,
+   "fine": 1e-07
+  },
+  "fields": {
+   "sphere": 9,
+   "impulse": 9
+  },
+  "jones_nodes": [
+   80,
+   120
+  ],
+  "tables": {
+   "matched": 8,
+   "recomputed": 3,
+   "copied": 5,
+   "native_rows": 198,
+   "cells": 1539
+  },
+  "references": 22,
+  "conditions": {
+   "shifted": 17,
+   "none": 2
+  },
+  "small": {
+   "references": 9,
+   "guarded_percent": 27,
+   "others": 8,
+   "others_least_ratio": 126.84958903291464
+  },
+  "handoff_units": {
+   "polar_max": 0.33327730976874936,
+   "impulse_gap": 0.27175446470209863,
+   "periodic8": -0.19932796111556558,
+   "total_b0": 0.3446578779887659,
+   "total_b1e7": 0.6031438593793037
+  },
+  "lib": {
+   "conditions": 24,
+   "orders": 48,
+   "bound_rel_gap": 8.881784197001252e-16,
+   "distance": 0.29279281166672044,
+   "evolve_gap": 7.874956775073054e-16,
+   "closure_gap": 2.8363511510516394e-16,
+   "digits": 40,
+   "rounding": 3.4263159922518154e-14,
+   "closure_rounding": 8.608859535573615e-14,
+   "closure_b1e7": 2.2038251854567817e-09,
+   "closure_b1e7_relative": 1.1085286771850278e-06
+  }
+ },
+ "reference_ko": "편광 벡터 내적을 제곱한 Jones 방향 적분, 같은 차수의 행렬지수, 구면 자오 연산자의 행렬지수, 모멘트 방정식에서 얻은 Fourier 승수. native 적분기와 다른 Python 코드다. 행렬지수의 반올림은 다른 기저에서 정수로 계산한 Taylor 급수로 잰다.",
+ "change_ko": "Rust 변경 없음. 바이트 대조를 더한 S0 재생 검사, 공용 검산기 lib25.py, 원장 ledger.py, 음성 대조 test_tools.py를 추가했다.",
+ "failures_ko": {
+  "S0-1": "S24 reproduce.sh는 metrics.json을 비우고 0이 아닌 표 값 {before.damaged.zeroed}개를 0으로 바꾼 저장본에도 표 {before.damaged.matched}개가 모두 일치한다고 답한다.",
+  "S0-2": "S24 검산은 native 표의 구면 상대 RMS를 모두 {before.damaged.sphere:g}로 바꾸고 편광의 E를 {before.damaged.E:g}만큼 옮긴 저장본도 통과시킨다."
+ },
+ "resolved": [
+  "S0-1",
+  "S0-2"
+ ],
+ "corrections_ko": [
+  "인계문의 전체 오차 {before.handoff.total_b1e7}(예산 {after.budget.fine:g})는 저장값의 최근접 반올림 {after.total_b1e7:.5e}가 아니라 올림한 표기다. 회귀에는 저장값 {after.total_b1e7!r}를 쓴다.",
+  "게시 전 첫 판은 주기 모드 두 값에 S24 한계가 없다고 적고, {before.limit.table_atol:g}보다 작은 값에는 모두 별도 허용오차가 필요하다고 했다. 실제로 verify.py는 두 값을 독립 Fourier 승수의 오차와 {before.limit.periodic_rms:g} 이내인지 비교하며, 이 때문에 8차 값에서는 {after.small.guarded_percent}%가 넘는 변화가 거부된다. 편광 오차와 절단 오차, 충격 최솟값에 걸린 조건도 빠져 있었다.",
+  "게시 전 첫 판은 표 대조 {after.tables.matched}개를 모두 시험 수에 넣었다. 그중 {after.tables.copied}개는 사본을 자기 자신과 비교한 것이어서 뺐다.",
+  "게시 전 첫 판의 README는 노트의 숫자가 모두 확인된다고 읽혔다. 검사는 자주 쓰는 표기만 찾는다. 찾는 표기를 늘리고 한계를 적었다."
+ ],
+ "discarded_ko": [
+  "환경 차이 때문에 허용오차 안에서만 같다는 가설. 이 호스트의 단일 스레드 실행에서는 바이트까지 같았다.",
+  "자료나 검산 코드가 바뀌었다는 가설. S24 파일은 기준 커밋과 같고 저장 결과 {after.manifest_files}개는 해시 목록과 같았다."
+ ],
+ "evidence": {
+  "proof": "없음. S24의 상계 증명은 이 단계에서 다시 검토하지 않았다.",
+  "independent_numerics": "저장된 native 상태를 Jones 적분, 행렬지수, Fourier 승수와 다시 비교했다. lib25의 행렬지수는 다른 기저의 {after.lib.digits}자리 급수와 {after.lib.rounding:.1e} 이내로 같다. 구면 값은 저장 표에서 읽은 것이므로 여기에 들지 않는다.",
+  "implementation_regression": "lib25의 정확 판정이 S24 차수 {after.lib.orders}건을 모두 재현했다. 생성자의 결과는 S24 검산과 {after.lib.evolve_gap:.1e} 이내로 같다. 둘은 같은 행렬을 같은 scipy 함수로 계산하므로 이 일치는 정확도를 말해 주지 않는다. 도구 시험은 모두 통과했다.",
+  "real_input": "없음. 실제 BRR 입력을 쓰지 않았다."
+ },
+ "tests": {
+  "bash research/vigilode_physics/20261231_s24/reproduce.sh": {
+   "passed": 3,
+   "failed": 0
+  },
+  "python3 research/vigilode_physics/s25/test_tools.py": {
+   "passed": 72,
+   "failed": 0
+  }
+ },
+ "verdict": "PASS_SCOPED",
+ "scope_ko": "저장된 native 출력 {after.tables.native_rows}행을 다시 검산한 결과다. Rust 적분기를 새로 실행하지 않았다. 표 {after.tables.copied}개는 저장본을 복사해 대조하므로 일치가 자명하며 시험 수에 넣지 않았다. 바이트 동일성은 이 호스트의 단일 스레드 환경에서만 확인했다. 기준값의 모든 자리가 참값인 것은 아니다. 예산 {after.budget.fine:g}의 절단 오차는 {after.lib.digits}자리 계산과 상대 {after.lib.closure_b1e7_relative:.1e}만큼 다르다.",
+ "headline_ko": "S24 저장 근거가 기준 커밋에서 재생된다. 표 {after.tables.matched}개가 일치하고, 다시 계산한 표 {after.tables.recomputed}개와 metrics.json은 바이트까지 같다. 편광 저차 전체 오차의 최댓값은 고정 L=2에서 {after.total_b0:.5f}, 예산 {after.budget.fine:g}에서 {after.total_b1e7:.5e}다.",
+ "delta_ko": "기준값 {after.references}개는 저장값과 재생값이 모두 같다(충격 {before.impulse_gap:.3e} → {after.impulse_gap:.3e}, 편광 {before.total_b1e7:.3e} → {after.total_b1e7:.3e}). 작은 값을 바꾼 저장본 {after.damaged.copies}벌은 S24 검산을 통과했으나 S25의 바이트 대조는 모두 거부한다.",
+ "next": {
+  "id": "A1",
+  "experiment_ko": "thomson.rs::choose가 고른 차수를 판정 경계에서 정확 유리수 상계와 비교해 과소 인증과 보수적 거부를 나눈다. 아래 스크립트는 A1에서 작성한다.",
+  "command": "python3 research/vigilode_physics/s25/steps/A1/check.py"
+ },
+ "tables": {
+  "research/vigilode_physics/s25/steps/S0/tables.csv": "4f6dcbb92a47f7a5a3ff6c8d0ee6db36b08627725c03afc190f63c3c5ced75a7",
+  "research/vigilode_physics/s25/steps/S0/references.csv": "2864c5f2a7c1f30fb66aeb699a6dbc8c8cad481a61f2fc37e5618268aeed00a2",
+  "research/vigilode_physics/s25/steps/S0/lib_vs_s24.csv": "d46587169a28645fed97a838fcd9a02cd0902253bd7197abbd96f281784aba66"
+ },
+ "parent_sha": "75f81d6fe714bf58084f72ff7a03ad4576cca87e",
+ "previous_receipt": null
+}
