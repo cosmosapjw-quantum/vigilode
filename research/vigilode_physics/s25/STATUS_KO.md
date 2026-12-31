@@ -4,20 +4,21 @@
 - 작업트리: `/home/cosmosapjw/worktrees/vigilode-physics-s25-agy-af567c63`
 - 기준 S24 SHA: `75f81d6fe714bf58084f72ff7a03ad4576cca87e` (구현 `1345d60e800def140f6ec0bb0e16f6f61c3e1ee8`)
 - 동시 세션 격리: research/vigilode-physics-s25 (e455b79138e3f093967c5feee401b07f9d18c5b3) was actively held by live session PID 1325928; isolated on research/vigilode-physics-s25-agy-af567c63.
-- 최근 완료 단계: `C2`
-- 현재 최선 결과: BRR 개발 입력 3건 η 사전조건 없음(HOLD_AWAITING_PRIOR); 조건부 상한 5종 해석 일치(Sobolev m=2: 6.9444e-03), GL8 비가시 모드 잔차 2.72e-13 vs 실제 L2=24.254
-- 직전값 대비 변화: Unknown 거부(C1) → 조건부 η 사전조건(Parseval/Stokes/Sobolev) 및 유한표본 거부(C2) 추가
-- 유효범위: 합성 조건부 상한 검증(실입력 인증은 사전조건 확보 전 HOLD_AWAITING_PRIOR)
-- 폐기한 가설: 거시 l<=2 모멘트 또는 유한 GL 표본만으로 무한 고차 꼬리 η가 결정된다는 가설 폐기
-- 다음 한 가지 실험: `C3`
+- 최근 완료 단계: `C3`
+- 현재 최선 결과: 전달 이득 ν=10 γ_cert=2.381e-04, ν=100 γ_cert=2.202e-07 (<< 1); 초기 오차 지배 시 재적분 단락 거부 및 필요 감축 배수(2.04×) 반환
+- 직전값 대비 변화: 조건부 η 상한(C2) → 수반 전달 이득 γ_est/γ_cert 분리 및 재적분 단락 거부(C3)
+- 유효범위: 상수 파라미터 Bianchi I, cutoff_l=2, L_adj >= cutoff_l + 6
+- 폐기한 가설: 강산란에서도 초기 꼬리가 전역 성장인자 G=1만큼만 감쇠한다는 보수적 가정 완화(수반 보증으로 입증)
+- 다음 한 가지 실험: `D1`
 - 다음 실행 명령:
   ```bash
-  python3 research/vigilode_physics/s25/steps/C3/check.py
+  python3 research/vigilode_physics/s25/steps/D1/check.py
   ```
 - 공식 릴리스 상태: `HOLD` (기본 솔버·기존 S24·원본 BRR·holdout 미변경)
 
 ## 누적 이력 (Append-only)
 
+- `C3` | `PASS_SCOPED` | 전 6조건 `γ_cert≥γ_est,expm(L=32)`, 강산란 `ν=10: 2.38e-04`·`ν=100: 2.20e-07`, 지배 시 재적분 단락 거부.
 - `C2` | `PASS_SCOPED` | BRR 개발 3건 감사(`HOLD_AWAITING_PRIOR`), 조건부 `η` 5종(Parseval·Stokes·Sobolev) 일치, GL8 `100·P_8` 잔차 `2.72e-13` vs 실제 `L2=24.254`, 유한표본 거부.
 - `C1` | `PASS_SCOPED` | 동일 저차 초기값 반례: Stokes `P3±` 차 `1.338e-02`, Fourier `P4±` 차 `2.374e-01`; `InitialTail::Unknown` 명시적 거부.
 - `C1` | `PASS_SCOPED` | 동일 저차 초기값 반례: Stokes `P3±` 차 `1.338e-02`, Fourier `P4±` 차 `2.374e-01`; `InitialTail::Unknown` 명시적 거부.

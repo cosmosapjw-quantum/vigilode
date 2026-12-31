@@ -9,6 +9,7 @@ mod b4_residual_adjoint_bound;
 mod b5_bianchi_rodas5p;
 mod c1_unknown_tail;
 mod c2_conditional_eta;
+mod c3_tail_gain;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -24,8 +25,9 @@ fn main() {
         "b5" => b5_bianchi_rodas5p::run_cli(),
         "c1" => c1_unknown_tail::run_cli(),
         "c2" => c2_conditional_eta::run_cli(),
+        "c3" => c3_tail_gain::run_cli(),
         _ => {
-            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2");
+            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2 | c3");
             std::process::exit(2);
         }
     }

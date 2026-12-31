@@ -1,0 +1,170 @@
+{
+  "step_id": "C3",
+  "title": "초기 꼬리 전달 이득 γ_est / γ_cert 분리, 허용 η_max, 재적분 단락 거부",
+  "parent_sha": "b00de0b4417fcfa66e1d6260c08c4c97d8273882",
+  "prev_receipt": {
+    "step_id": "C2",
+    "sha": "b00de0b4417fcfa66e1d6260c08c4c97d8273882",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/C2/b00de0b4417fcfa66e1d6260c08c4c97d8273882/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "efbc1ef2b9f6a3139cfbbc92dc931d687a9d31a819adc95ed4b34fc2b6f8846f",
+    "push_tsv_line": "C2\tresearch/vigilode-physics-s25-agy-af567c63\tb00de0b4417fcfa66e1d6260c08c4c97d8273882\t63da8423f5b5bde7abaff1a95ccec3434c8c2a8f\tb00de0b4417fcfa66e1d6260c08c4c97d8273882"
+  },
+  "question": "초기 고차 꼬리(l>2)가 저차 관측량(l<=2)에 미치는 전달 이득을 수반 행렬로 추정·보증하고, 초기 오차가 예산을 지배할 때 재적분 없이 입력 개선량을 반환할 수 있는가?",
+  "competing_hypotheses": [
+    "H0: 강산란에서도 초기 꼬리 전달 이득은 전역 성장 인자 G(T,0)=1 수준으로만 제한된다.",
+    "H1: 수반 행렬과 인증 꼬리 여백을 쓰면 nu=10, 100에서 γ_cert << 1이 입증되며, 지배 사례는 재적분 없이 단락 거부된다."
+  ],
+  "varied_variable": "산란률 ν ∈ {0, 1, 10, 100}, 전단 σ_∥ ∈ {0, 0.3}, 시험 η ∈ {1e-3, 1e-6}",
+  "fixed_inputs": {
+    "cutoff_l": 2,
+    "budget": 0.0001,
+    "top_adj": "18..20"
+  },
+  "error_norm_and_unit": "초기 꼬리 → 저차 4좌표 유도 2-노름 전달 이득 (무차원)",
+  "decision_criterion": "전 6조건 cert >= est 및 cert >= expm(L=32), nu=10/100 γ_cert < 1e-3, 지배 사례 단락 거부",
+  "failure_branch": "보증 상계가 참조해를 하회하거나 단락 거부 실패 시 수정",
+  "command": "python3 research/vigilode_physics/s25/steps/C3/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208484962304,
+    "hdd_free_bytes": 574803443712,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "ec2ffeed1efd06d69f5e35521a804b26e8a1baacbe8400c22c284b6f21800547",
+    "crates/rodas5p-integrators/examples/physics_s25/c3_tail_gain.rs": "251de96cc6cb36f0017fed4dd1ac6d98d5f89aebfbc9011ae00219241a82db3e",
+    "research/vigilode_physics/s25/steps/C3/check.py": "e17f7137f55153dfe8bb2ac3b9b39e35747a92347a97cd46968109fbd32ecb45",
+    "research/vigilode_physics/s25/steps/C3/tail_transfer_gain.csv": "4c0b0fe2241f4975a0fe53b870683973f28272d7d01c08a5ea9ea73aa71b3089"
+  },
+  "input_sha256": {},
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/C3/c3_gain.csv",
+      "rel_from_backup": "raw/C3/c3_gain.csv",
+      "bytes": 1597,
+      "sha256": "0e3a19903bf9a7ca3a56e2b3360bec1663fdf271f7df429a2f75288b908ebe6e"
+    }
+  ],
+  "before": {
+    "tail_gain_short_circuit": false
+  },
+  "after": {
+    "rows": [
+      {
+        "case_id": "free_stream_nu0",
+        "nu": 0.0,
+        "sigma_par": 0.0,
+        "estimated_gain": 0.799571190389762,
+        "certified_gain_upper": 0.7995711905289508,
+        "oracle_expm_L32_gain": 0.7995711903913262,
+        "adj_tail_err": 1.3918877617429373e-10,
+        "eta_max_est": 0.00012506703743446989,
+        "eta_max_cert": 0.0001250670374126983,
+        "test_eta": 0.001,
+        "decision": "tail_dominated_refusal",
+        "reintegration_skipped": true,
+        "required_reduction": 7.995711905289508
+      },
+      {
+        "case_id": "moderate_nu1",
+        "nu": 1.0,
+        "sigma_par": 0.0,
+        "estimated_gain": 0.20362303289118425,
+        "certified_gain_upper": 0.20362303300954757,
+        "oracle_expm_L32_gain": 0.20362303289156866,
+        "adj_tail_err": 1.1836333230816655e-10,
+        "eta_max_est": 0.0004911035779210685,
+        "eta_max_cert": 0.0004911035776355967,
+        "test_eta": 0.001,
+        "decision": "tail_dominated_refusal",
+        "reintegration_skipped": true,
+        "required_reduction": 2.0362303300954756
+      },
+      {
+        "case_id": "strong_nu10",
+        "nu": 10.0,
+        "sigma_par": 0.0,
+        "estimated_gain": 0.00023807963739272154,
+        "certified_gain_upper": 0.00023807965935827716,
+        "oracle_expm_L32_gain": 0.00023807963723257192,
+        "adj_tail_err": 2.1965555610332442e-11,
+        "eta_max_est": 0.42002752144252536,
+        "eta_max_cert": 0.4200274826902106,
+        "test_eta": 0.001,
+        "decision": "admissible",
+        "reintegration_skipped": false,
+        "required_reduction": 1.0
+      },
+      {
+        "case_id": "very_strong_nu100",
+        "nu": 100.0,
+        "sigma_par": 0.0,
+        "estimated_gain": 2.2013171621531845e-07,
+        "certified_gain_upper": 2.2023271621531857e-07,
+        "oracle_expm_L32_gain": 2.20135385269537e-07,
+        "adj_tail_err": 1.0100000000011838e-10,
+        "eta_max_est": 454.273476440744,
+        "eta_max_cert": 454.0651439917371,
+        "test_eta": 0.001,
+        "decision": "admissible",
+        "reintegration_skipped": false,
+        "required_reduction": 1.0
+      },
+      {
+        "case_id": "sheared_pos_nu1",
+        "nu": 1.0,
+        "sigma_par": 0.3,
+        "estimated_gain": 0.20147005962134362,
+        "certified_gain_upper": 0.20147126431076948,
+        "oracle_expm_L32_gain": 0.2014700596213255,
+        "adj_tail_err": 1.2046894258545677e-06,
+        "eta_max_est": 0.0004963516672797275,
+        "eta_max_cert": 0.0004963486993646398,
+        "test_eta": 0.001,
+        "decision": "tail_dominated_refusal",
+        "reintegration_skipped": true,
+        "required_reduction": 2.0147126431076945
+      },
+      {
+        "case_id": "moderate_nu1_eta1e6",
+        "nu": 1.0,
+        "sigma_par": 0.0,
+        "estimated_gain": 0.20362303289118425,
+        "certified_gain_upper": 0.20362303300954757,
+        "oracle_expm_L32_gain": 0.20362303289156866,
+        "adj_tail_err": 1.1836333230816655e-10,
+        "eta_max_est": 0.0004911035779210685,
+        "eta_max_cert": 0.0004911035776355967,
+        "test_eta": 1e-06,
+        "decision": "admissible",
+        "reintegration_skipped": false,
+        "required_reduction": 1.0
+      }
+    ]
+  },
+  "independent_oracle": {
+    "method": "SciPy expm(T*A_{L=32}) subblock SVD on l>2 -> l<=2",
+    "nu10_oracle": 0.00023807963723257192,
+    "nu100_oracle": 2.20135385269537e-07
+  },
+  "root_cause_class": "model",
+  "tests": {
+    "rust": "test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+    "python": "Ran 4 tests in 0.008s | OK"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "일정 파라미터 Bianchi I에서 γ_est/γ_cert 분리, 강산란 감쇠, η_max 및 재적분 단락 거부 검증",
+  "next_id": "D1",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:54:44+00:00"
+}
