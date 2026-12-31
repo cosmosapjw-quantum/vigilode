@@ -12,6 +12,7 @@ mod c2_conditional_eta;
 mod c3_tail_gain;
 mod d1_sphere_barrier;
 mod d2_polar_contract;
+mod d3_sphere_fct;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -30,8 +31,9 @@ fn main() {
         "c3" => c3_tail_gain::run_cli(),
         "d1" => d1_sphere_barrier::run_cli(),
         "d2" => d2_polar_contract::run_cli(),
+        "d3" => d3_sphere_fct::run_cli(),
         _ => {
-            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2 | c3 | d1 | d2");
+            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2 | c3 | d1 | d2 | d3");
             std::process::exit(2);
         }
     }
