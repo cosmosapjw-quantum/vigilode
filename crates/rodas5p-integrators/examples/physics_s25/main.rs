@@ -16,6 +16,7 @@ mod d3_sphere_fct;
 mod d4_sphere_suite;
 mod e1_moment_obstruction;
 mod e2_periodic_regimes;
+mod e3_consumer_cost;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -38,8 +39,9 @@ fn main() {
         "d4" => d4_sphere_suite::run_cli(),
         "e1" => e1_moment_obstruction::run_cli(),
         "e2" => e2_periodic_regimes::run_cli(),
+        "e3" => e3_consumer_cost::run_cli(),
         _ => {
-            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2 | c3 | d1 | d2 | d3 | d4 | e1 | e2");
+            eprintln!("expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2 | c3 | d1 | d2 | d3 | d4 | e1 | e2 | e3");
             std::process::exit(2);
         }
     }

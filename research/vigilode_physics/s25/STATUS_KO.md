@@ -4,20 +4,21 @@
 - 작업트리: `/home/cosmosapjw/worktrees/vigilode-physics-s25-agy-af567c63`
 - 기준 S24 SHA: `75f81d6fe714bf58084f72ff7a03ad4576cca87e` (구현 `1345d60e800def140f6ec0bb0e16f6f61c3e1ee8`)
 - 동시 세션 격리: research/vigilode-physics-s25 (e455b79138e3f093967c5feee401b07f9d18c5b3) was actively held by live session PID 1325928; isolated on research/vigilode-physics-s25-agy-af567c63.
-- 최근 완료 단계: `E2`
-- 현재 최선 결과: 반올림 경계 4.5/5.5·r* 스텝 점프 확인; 짧은 반복호출(r≈0.25) 차수=6.09(~6차) vs 단일 r*=8.87; 비등방 RMS=1.08e-08, m=2000 표류=1.38e-13
-- 직전값 대비 변화: 주기 모멘트 장애(E1) → 비등방 커널 및 5종 경계 영역 검증(E2)
-- 유효범위: 활성 축별 n>=7, s_a>=0.2; 임의 짧은 호출 반복에 8차 주장 금지
-- 폐기한 가설: 고정 끝점 8차 분할이 짧은 반복 호출에서도 8차를 유지한다는 가설 폐기
-- 다음 한 가지 실험: `E3`
+- 최근 완료 단계: `E3`
+- 현재 최선 결과: ABAB 비트-동등(to_bits) 가속비 2D-64:7.34×, 3D-32:5.95×, 3D-48:7.32×; 수명주기 미달 19건은 TARGET_NOT_REACHED로 분리(달성 쌍 5건만 비교)
+- 직전값 대비 변화: 주기 경계 검증(E2) → 전체 수명주기 비교·나눗셈 제거 비트-동등 ABAB 최적화(E3)
+- 유효범위: 2D 32/64, 3D 16/32 (ABAB: 2D 64², 3D 32³/48³), CPU 단일 스레드
+- 폐기한 가설: 오차 목표 미달 사례를 가속비에 포함시키는 비교 금지
+- 다음 한 가지 실험: `F1`
 - 다음 실행 명령:
   ```bash
-  python3 research/vigilode_physics/s25/steps/E3/check.py
+  python3 research/vigilode_physics/s25/steps/F1/check.py
   ```
 - 공식 릴리스 상태: `HOLD` (기본 솔버·기존 S24·원본 BRR·holdout 미변경)
 
 ## 누적 이력 (Append-only)
 
+- `E3` | `PASS_SCOPED` | ABAB 비트-동등 가속비(2D-64:7.34×, 3D-32:5.95×, 3D-48:7.32×), 수명주기 미달 `19`건 분리(`달성 쌍 5`건).
 - `E2` | `PASS_SCOPED` | `4.5/5.5·r*` 반올림 점프, 짧은 반복호출 `6.09`차 저하, 고주파 `k=15` RMS `3.43e-03`, 비등방 `1.08e-08`, `m=2000` 표류 `1.38e-13`.
 - `E1` | `PASS_SCOPED` | 정확 유리수 검산: `R<1/6` 보편 불가, `[1/6,0.18377)` 5점만 비음수(`w_2<0`), `[0.18377,1/5)` 7점 `m=1` 비음수, 목표 열거형 분리.
 - `D4` | `PASS_SCOPED` | 18행 전수 `min≥0`·질량표류`<1e-12`, 내부차수 평활 `4.00`·회전 `3.95`(제한기 `0`), 영점접촉 제한기 `0.00e+00`, `select_verified_sphere_route` 거부 가드.
