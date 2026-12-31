@@ -4,20 +4,21 @@
 - 작업트리: `/home/cosmosapjw/worktrees/vigilode-physics-s25-agy-af567c63`
 - 기준 S24 SHA: `75f81d6fe714bf58084f72ff7a03ad4576cca87e` (구현 `1345d60e800def140f6ec0bb0e16f6f61c3e1ee8`)
 - 동시 세션 격리: research/vigilode-physics-s25 (e455b79138e3f093967c5feee401b07f9d18c5b3) was actively held by live session PID 1325928; isolated on research/vigilode-physics-s25-agy-af567c63.
-- 최근 완료 단계: `D1`
-- 현재 최선 결과: FV4 t=1e-4·h²/D min=-2.357e-04 (<0) vs r=1 5.060e-97; 내부 차수(Y32) FV4=4.017 vs r=1=1.991; 평균/중심 차수=1.998; 비음수 M_4>=2Dh² 장벽 확인
-- 직전값 대비 변화: 초기 꼬리 전달(C3) → 구면 FV4 음수/Markov r=1 오차 분리·장벽 증명(D1)
-- 유효범위: SphereGrid(R=1, D=0.5), N_t ∈ {8,16,32,64}, 내부 대역 [π/6, 5π/6]
-- 폐기한 가설: 고정 선형 국소 비음수 생성자로 4차 정확도를 동시에 달성한다는 가설 폐기(j^4>=j^2)
-- 다음 한 가지 실험: `D2`
+- 최근 완료 단계: `D2`
+- 현재 최선 결과: S24 polar 실패 재현: 극환 min=-1.877e-02, 혼합 min=-5.395e-01, 경도 이음부 차=9.755e-02, 셀 평균 차수=1.993; 비가시 alias 3종 잔차 <1e-12 → AliasUnobservableOnGrid
+- 직전값 대비 변화: 구면 FV4 장벽(D1) → S24 polar 5종 실패 재현 및 GuardedPolarGrid 계약 거부(D2)
+- 유효범위: n_mu=16, n_phi=32, lmax=12(셀 평균 n=8,16,32); 비가시 alias 검출 불가 명시
+- 폐기한 가설: 격자 표본 잔차만으로 모든 대역 밖 alias를 검출할 수 있다는 가설 폐기
+- 다음 한 가지 실험: `D3`
 - 다음 실행 명령:
   ```bash
-  python3 research/vigilode_physics/s25/steps/D2/check.py
+  python3 research/vigilode_physics/s25/steps/D3/check.py
   ```
 - 공식 릴리스 상태: `HOLD` (기본 솔버·기존 S24·원본 BRR·holdout 미변경)
 
 ## 누적 이력 (Append-only)
 
+- `D2` | `PASS_SCOPED` | S24 polar 5종 실패 재현(극환 `-1.88e-02`, 혼합 `-5.39e-01`, 평균차수 `1.99`), 비가시 alias 3종 정직 표기, `GuardedPolarGrid` 거부.
 - `D1` | `PASS_SCOPED` | FV4 단시간 음수(`-2.36e-04`), 내부 차수 `FV4=4.02` vs `r=1=1.99`, 평균/중심 차수 `2.00`, `M_4≥2Dh²` 장벽 검증.
 - `C3` | `PASS_SCOPED` | 전 6조건 `γ_cert≥γ_est,expm(L=32)`, 강산란 `ν=10: 2.38e-04`·`ν=100: 2.20e-07`, 지배 시 재적분 단락 거부.
 - `C2` | `PASS_SCOPED` | BRR 개발 3건 감사(`HOLD_AWAITING_PRIOR`), 조건부 `η` 5종(Parseval·Stokes·Sobolev) 일치, GL8 `100·P_8` 잔차 `2.72e-13` vs 실제 `L2=24.254`, 유한표본 거부.

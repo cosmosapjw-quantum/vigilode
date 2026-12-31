@@ -1,0 +1,86 @@
+{
+  "step_id": "D2",
+  "title": "S24 polar 5종 실패 조건 재현, 비가시 alias 정직 표기, GuardedPolarGrid 계약 거부",
+  "parent_sha": "48da79927c2811f027f55f7496121e7c0c16a477",
+  "prev_receipt": {
+    "step_id": "D1",
+    "sha": "48da79927c2811f027f55f7496121e7c0c16a477",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/D1/48da79927c2811f027f55f7496121e7c0c16a477/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "f8fdf5490f3c24e7f7d4f24f6d2dd56cd52f3e7e4636b1ec7ca424513c4f9507",
+    "push_tsv_line": "D1\tresearch/vigilode-physics-s25-agy-af567c63\t48da79927c2811f027f55f7496121e7c0c16a477\te2178e72ca25b65147df75389096eb66b74ad41a\t48da79927c2811f027f55f7496121e7c0c16a477"
+  },
+  "question": "S24 polar 경로의 극환 펄스·경도 이음부·대역 밖/alias·혼합장·셀 평균 실패를 재현하고, 비가시 alias를 검출 가능하다고 약속하지 않는 입력 계약을 구현할 수 있는가?",
+  "competing_hypotheses": [
+    "H0: S24 polar 경로가 표본 잔차만으로 모든 대역 밖 alias를 검출하고 비음수/평균 입력을 안전하게 처리한다.",
+    "H1: 극환·혼합장은 음수가 되고, 경도 이음부·셀 평균은 조용한 오차를 만들며, P_N/cos(Nθ)/cos((M+m)φ)는 잔차 <1e-12인 비가시 alias다."
+  ],
+  "varied_variable": "입력 실패 모드 5종 (극환 펄스, 경도 이음부, 가시/비가시 alias, 혼합장, 셀 평균)",
+  "fixed_inputs": {
+    "n_mu": 16,
+    "n_phi": 32,
+    "lmax": 12
+  },
+  "error_norm_and_unit": "최소값 및 L∞ 재구성/참값 잔차 (무차원)",
+  "decision_criterion": "극환·혼합 음수, 가시 대역밖 잔차>0.1, 비가시 alias 3종 잔차<1e-12 및 정직 표기, 셀 평균 차수~2.0, GuardedPolarGrid 거부 통과",
+  "failure_branch": "비가시 alias가 검출된다고 잘못 표기되거나 GuardedPolarGrid 거부 실패 시 수정",
+  "command": "python3 research/vigilode_physics/s25/steps/D2/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 208482762752,
+    "hdd_free_bytes": 574802890752,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "141d6538b1d86b92255b0c46e896bbc3fe897df56e515bc7ece2bfb6d313553e",
+    "crates/rodas5p-integrators/examples/physics_s25/d2_polar_contract.rs": "15f8cef8fedb7b92020dfe36df64aaca371347709d0e723e911a8d80626a245d",
+    "research/vigilode_physics/s25/steps/D2/check.py": "f4b81e436165857dae2b4226e870c3a91279ee1fb33a54689227a484d0491f6d",
+    "research/vigilode_physics/s25/steps/D2/polar_failure_modes.csv": "be5add4feb47c3e95700efdb3396450412d348b30418051f51b11556035af58a"
+  },
+  "input_sha256": {},
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/D2/d2_polar_failures.csv",
+      "rel_from_backup": "raw/D2/d2_polar_failures.csv",
+      "bytes": 1180,
+      "sha256": "be5add4feb47c3e95700efdb3396450412d348b30418051f51b11556035af58a"
+    }
+  ],
+  "before": {
+    "polar_input_contract_guarded": false
+  },
+  "after": {
+    "polar_pulse_min": -0.01876874088092007,
+    "seam_mismatch_err": 0.09754516100806468,
+    "oob_l14_residual": 0.2931488363431713,
+    "alias_gl_p16_res": 1.6379745521099553e-16,
+    "alias_mid_cos16_res": 1.7601604273127985e-15,
+    "alias_az_cos33_res": 8.326672684688674e-15,
+    "mixed_min": -0.5394768836612296,
+    "cell_avg_l2_order_32_64": 1.9928921125426338,
+    "cell_avg_linf_order_32_64": 1.8981026552037796
+  },
+  "independent_oracle": {
+    "method": "Exact Legendre/cosine node-vanishing identities and exact cell-average antiderivative",
+    "alias_unobservable_honestly_flagged": true
+  },
+  "root_cause_class": "model",
+  "tests": {
+    "rust": "test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+    "python": "Ran 4 tests in 0.008s | OK"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "S24 polar(비수정 미러) 5종 실패 재현, 비가시 alias 3종 정직 표기, GuardedPolarGrid 오용 거부 계약 검증",
+  "next_id": "D3",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T04:56:47+00:00"
+}
