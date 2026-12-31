@@ -56,3 +56,25 @@
 1. **BRR 실입력 `η` 사전조건 확보(`C2` 후속)**: 실제 초기 조건 생성기에서 Sobolev/에너지 상한 `S_m` 또는 `I_max`를 내보내는 스키마 계약을 추가해 `HOLD_AWAITING_PRIOR` 해소 가능성을 판정한다.
 2. **기울어진(tilted) Bianchi I 및 공간 비균질 파수(`B2`/`B5` 후속)**: `k_⊥ != 0`(`m != 0` 방위각 결합) 최소 2차/4차 행렬을 독립 2D 구적 미분과 대조해 적용 범위를 확장한다.
 3. **구면 극환 차수 저하 없는 비위경도 격자 후보(`D4` 후속)**: cubed-sphere 또는 icosahedral/HEALPix 면 플럭스 FCT 후보를 동일 6장족으로 비교한다.
+
+## 5. 업그레이드 수학 모듈 기반 3대 문제 확장 해결 (`G1`–`G3`)
+
+`MathHarness 3.2.2`(원장 87건 `verify strict=true` 통과), `Lean 4.36.0`(순수 코어 10/10 정리 + Mathlib 커널 3건, `sorry` 0건), `Wolfram/xAct`(`xTensor`, `xCoba` CAS 기호 검증 W1–W3 잔차 0)를 결합해 3대 핵심 문제를 `G1`–`G3`로 구현·검증하였다.
+
+| ID | 문제 및 핵심 결과 | 코드/근거 | 판정 | 원격 커밋 |
+| --- | --- | --- | --- | --- |
+| `G1` | 시간 의존 Bianchi I 2-블록 감쇠 Metzler + 수반 폐쇄 상계: `osc_shear_nu25`에서 `B4` 대비 T1 `119.34×`·T2 `49.18M×` 협소화(`true=2.378e-12 ≤ T2=3.628e-12`), `expm(L=40)` 6조건 전수 sound | [g1_bianchi_damped_closure.rs](../../../crates/rodas5p-integrators/examples/physics_s25/g1_bianchi_damped_closure.rs), [s25_upgraded_theorems.lean](formal/s25_upgraded_theorems.lean), [steps/G1/result.json](steps/G1/result.json) | `PASS_SCOPED` | `48cb22a68` |
+| `G2` | `SphereFctSspRk104`(2-pass Zalesak + 볼록 10단 4차 SSP): 시간차수 `4.10`(`30` vs `177` 스텝), `32→64` 내부차수 `smooth_pos=4.372`·`rotated_smooth=3.987`, `18/18`행 `min≥0`·`\|표류\|≤7.674e-13`·평활 제한기 `0.0` | [g2_sphere_fct_rk4.rs](../../../crates/rodas5p-integrators/examples/physics_s25/g2_sphere_fct_rk4.rs), [steps/G2/result.json](steps/G2/result.json) | `PASS_SCOPED` | `01f872f60` |
+| `G3` | 실제 BRR `REC v2`(126노트, `c8f397c2...`) + boosted Planck(`β_max=0.091367`, `M3b_corr=64/7`) 3영역 판정: `z=10,000→1,100`(`τ=1342.01`) `L=8` 관측오차 `≤8.83e-19`(`expm` 12쌍 전수 sound); `cp22`(`z=795`) Parseval 대역만 유계; `z=20` REI `HOLD_AWAITING_ANGULAR_PRIOR` | [g3_brr_real_tail_bounds.rs](../../../crates/rodas5p-integrators/examples/physics_s25/g3_brr_real_tail_bounds.rs), [steps/G3/result.json](steps/G3/result.json) | `PASS_SCOPED` | *(push.tsv 참조)* |
+
+### 정식 증명 원장 상태 (`MathHarness 3.2.2`, `ledger_status`만 보고)
+- `M1a` (`C22edd4ec02`): `PROVED_EXACT_CERTIFICATE` (`identity`), `defined_where: ["(2 * l + 1) * (2 * l + 3) != 0", "(2 * l - 1) * (2 * l + 1) != 0"]`
+- `M1b` (`C154b0f8ae0`): `PROVED_EXACT_CERTIFICATE` (`identity`), `defined_where: ["(2 * l + 1) * (2 * l + 3) != 0", "(2 * l - 1) * (2 * l + 1) != 0"]`
+- `M1c` (`Cb00ab214b1`): `PROVED_FORMAL_KERNEL` (Lean 4.36.0 `mh_b00ab214b16055bc`, 표준 공리)
+- `M1c_pos` (`C78ec2aa55c`): `PROVED_EXACT_CERTIFICATE` (`sos_deep`)
+- `M2a` (`C215340cb4c`): `PROVED_FORMAL_KERNEL` (Lean 4.36.0 `mh_215340cb4c5c3202`, 표준 공리)
+- `M2b` (`C57356e8fd3`): `PROVED_FORMAL_KERNEL` (Lean 4.36.0 `mh_57356e8fd345a6b3`, 표준 공리)
+- `M3a_corr` (`C534225e8c9`): `PROVED_EXACT_CERTIFICATE` (`identity`)
+- `M3b_corr` (`C60c355a037-16c224`): `PROVED_EXACT_CERTIFICATE` (`clear_denominators[sos, sos]`), `defined_where: ["1 - beta^2 != 0", "7 * (1 - beta^2) * (3 + beta^2)^2 != 0"]`
+- `M3b` 초안 (`C1689b187dc`): `REFUTED_EXACT` (초안 `64/63` 오기를 반례 `beta = 353552/932911`로 검출 → `64/7` `M3b_corr`로 정정)
+- `Wolfram/xAct` W1–W3 결과는 CAS 기호 근거로만 기록하며 증명 상태로 표기하지 않는다.

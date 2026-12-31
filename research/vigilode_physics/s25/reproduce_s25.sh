@@ -59,6 +59,7 @@ def check_finite(obj, loc="$"):
 order = [
     "S0", "A1", "A2", "A3", "B1", "B2", "B3", "B4", "B5",
     "C1", "C2", "C3", "D1", "D2", "D3", "D4", "E1", "E2", "E3", "F1", "F2",
+    "G1", "G2", "G3",
 ]
 count = 0
 for sid in order:
@@ -97,8 +98,11 @@ if [[ "$MODE" == "native" ]]; then
   export CARGO_INCREMENTAL=0
   (
     cd "$ROOT"
-    if command -v git >/dev/null && git research status >/dev/null 2>&1; then
+    if command -v git >/dev/null && git research admit 4000000000 >/dev/null 2>&1; then
       CARGO=(git research cargo)
+    elif command -v git >/dev/null && git research status >/dev/null 2>&1; then
+      export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63}"
+      CARGO=(git research run 0 500000000 -- cargo +stable)
     else
       CARGO=(cargo)
     fi

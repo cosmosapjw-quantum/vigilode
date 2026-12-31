@@ -1,0 +1,133 @@
+{
+  "step_id": "G3",
+  "parent_sha": "01f872f60ce4e1fa084bbff470a6cb46cf74a4f6",
+  "verdict": "PASS_SCOPED",
+  "all_sound": true,
+  "rec_v2_sha256": "c8f397c2ccfdd7901db71f60ecb1a835c85e8a803463107827dc38fb6e2c230e",
+  "rec_v2_knots": 126,
+  "tau_1e4_to_1100": 1342.00931158,
+  "tau_795_to_20": 0.040957859999934954,
+  "brr43_cp22_sha256": "f956a3566fa63004259027b9c7f1d1388df52d294beec33d3d4e3495dd78edd0",
+  "oracle_checks": [
+    {
+      "cutoff_l": 2,
+      "sigma_tilde": 0.0,
+      "oracle_expm_gain_L20": 3.833279269559229e-11,
+      "certified_gain": 0.0002806566732472,
+      "sound": true
+    },
+    {
+      "cutoff_l": 4,
+      "sigma_tilde": 0.0,
+      "oracle_expm_gain_L20": 2.9220506599592493e-18,
+      "certified_gain": 2.167078957829e-11,
+      "sound": true
+    },
+    {
+      "cutoff_l": 6,
+      "sigma_tilde": 0.0,
+      "oracle_expm_gain_L20": 2.261849369901069e-25,
+      "certified_gain": 1.664931778319e-18,
+      "sound": true
+    },
+    {
+      "cutoff_l": 8,
+      "sigma_tilde": 0.0,
+      "oracle_expm_gain_L20": 1.755966611006172e-32,
+      "certified_gain": 1.279192777867e-25,
+      "sound": true
+    },
+    {
+      "cutoff_l": 2,
+      "sigma_tilde": 0.01,
+      "oracle_expm_gain_L20": 1.0692610421725638e-09,
+      "certified_gain": 0.0002806685885104,
+      "sound": true
+    },
+    {
+      "cutoff_l": 4,
+      "sigma_tilde": 0.01,
+      "oracle_expm_gain_L20": 6.4945751025644795e-15,
+      "certified_gain": 1.85183395124e-09,
+      "sound": true
+    },
+    {
+      "cutoff_l": 6,
+      "sigma_tilde": 0.01,
+      "oracle_expm_gain_L20": 6.67571167686309e-20,
+      "certified_gain": 1.953071721676e-14,
+      "sound": true
+    },
+    {
+      "cutoff_l": 8,
+      "sigma_tilde": 0.01,
+      "oracle_expm_gain_L20": 9.634317343559421e-25,
+      "certified_gain": 2.877726118332e-19,
+      "sound": true
+    },
+    {
+      "cutoff_l": 2,
+      "sigma_tilde": 0.1,
+      "oracle_expm_gain_L20": 1.0376835756845605e-08,
+      "certified_gain": 0.0002816463549099,
+      "sound": true
+    },
+    {
+      "cutoff_l": 4,
+      "sigma_tilde": 0.1,
+      "oracle_expm_gain_L20": 6.374112617602863e-13,
+      "certified_gain": 2.508031200687e-08,
+      "sound": true
+    },
+    {
+      "cutoff_l": 6,
+      "sigma_tilde": 0.1,
+      "oracle_expm_gain_L20": 6.626153802673998e-17,
+      "certified_gain": 2.616165887549e-12,
+      "sound": true
+    },
+    {
+      "cutoff_l": 8,
+      "sigma_tilde": 0.1,
+      "oracle_expm_gain_L20": 9.67173984618845e-21,
+      "certified_gain": 3.812890598614e-16,
+      "sound": true
+    }
+  ],
+  "formal_evidence": {
+    "mathharness_claims": {
+      "M3a_corr": {
+        "claim_id": "C534225e8c9",
+        "ledger_status": "PROVED_EXACT_CERTIFICATE"
+      },
+      "M3b_corr": {
+        "claim_id": "C60c355a037-16c224",
+        "ledger_status": "PROVED_EXACT_CERTIFICATE",
+        "defined_where": [
+          "1 - beta^2 != 0",
+          "7 * (1 - beta^2) * (3 + beta^2)^2 != 0"
+        ]
+      },
+      "M3b_draft_refuted": {
+        "claim_id": "C1689b187dc",
+        "ledger_status": "REFUTED_EXACT",
+        "counterexample": {
+          "beta": "353552/932911"
+        },
+        "note": "Draft 64/63 typo caught by MathHarness; corrected to 64/7 in M3b_corr."
+      }
+    },
+    "lean4_theorems": [
+      "boosted_planck_tail_cancellation",
+      "parseval_tail_nonneg"
+    ],
+    "wolfram_w3": "W3_relTailSq = 576*beta^6 / (7*(1-beta^2)*(3+beta^2)^2)"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/g3_brr_real_tail_bounds.rs": "2acbe6db09a1ae359018b28e698df93d8adc5509e8258b575cba429ffec0b692",
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "1f0f9652c082b9481a635141a69e937656cd7482545f92790cd591511ed2b7e3",
+    "crates/rodas5p-integrators/examples/physics_s25/f1_integration_gate.rs": "a82416d19ed9945ffd25f6314d1a95d954ebbd1d6bfc5bfbdfd35b00f38f8524",
+    "research/vigilode_physics/s25/reproduce_s25.sh": "3177d9b556b63e29e450fec03fd8c773ace3be56cb3a43a213abd50e0f3beb35"
+  },
+  "next_step": "COMPLETE_HOLD_RELEASE"
+}

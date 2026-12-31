@@ -38,6 +38,10 @@ use crate::g1_bianchi_damped_closure::{
     DampedClosureError, certify_timedep_bianchi_closure, choose_timedep_bianchi_l,
 };
 use crate::g2_sphere_fct_rk4::SphereFctSspRk104;
+use crate::g3_brr_real_tail_bounds::{
+    BRR43_CP22_SHA256, BrrInputRegime, BrrTailVerdict, REC_V2_KNOTS, REC_V2_SHA256,
+    assess_brr_tail_regime, brr_beta_max,
+};
 
 pub struct GateCheck {
     pub id: &'static str,
@@ -353,6 +357,36 @@ pub fn run_all_checks() -> Vec<GateCheck> {
             g2_rep.inner.min_val >= 0.0,
             g2_rep.inner.mass_drift.abs() < 1e-12
         ),
+    });
+
+    // G3: real BRR REC v2 / boosted Planck / BRR43 checkpoint / z=20 REI seam regimes
+    let g3_early = assess_brr_tail_regime(BrrInputRegime::EarlyThermalBoostedCauchy {
+        beta_max: brr_beta_max(),
+        sigma_tilde: 1e-2,
+        cutoff_l: 8,
+    })
+    .ok()
+    .map(|v| {
+        matches!(
+            v,
+            BrrTailVerdict::CertifiedEarlyDamped {
+                certified_obs_err_l,
+                ..
+            } if certified_obs_err_l < 1e-16
+        )
+    })
+    .unwrap_or(false);
+    let g3_rei = assess_brr_tail_regime(BrrInputRegime::LateRecReiMacroSeam {
+        x_e: REC_V2_KNOTS[125].x_e,
+    })
+    .ok()
+    .map(|v| v.as_tag() == "HOLD_AWAITING_ANGULAR_PRIOR")
+    .unwrap_or(false);
+    let g3_pins = REC_V2_SHA256.len() == 64 && BRR43_CP22_SHA256.len() == 64;
+    out.push(GateCheck {
+        id: "G3_brr_real_tail_regimes",
+        passed: g3_early && g3_rei && g3_pins,
+        detail: format!("early_damped={g3_early};rei_hold={g3_rei};pins={g3_pins}"),
     });
 
     out

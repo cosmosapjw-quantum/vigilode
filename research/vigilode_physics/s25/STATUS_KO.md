@@ -4,20 +4,21 @@
 - 작업트리: `/home/cosmosapjw/worktrees/vigilode-physics-s25-agy-af567c63`
 - 기준 S24 SHA: `75f81d6fe714bf58084f72ff7a03ad4576cca87e` (구현 `1345d60e800def140f6ec0bb0e16f6f61c3e1ee8`)
 - 동시 세션 격리: research/vigilode-physics-s25 (e455b79138e3f093967c5feee401b07f9d18c5b3) was actively held by live session PID 1325928; isolated on research/vigilode-physics-s25-agy-af567c63.
-- 최근 완료 단계: `G2`
-- 현재 최선 결과: `G2` 완료(`PASS_SCOPED`) — `SphereFctSspRk104` 시간차수 `4.10`(`30` vs `177` 스텝), 시공간 `32→64` 내부차수 `smooth_pos=4.372`·`rotated_smooth=3.987`, `18/18`행 `min≥0`·`|표류|≤7.674e-13`·평활 제한기 `0.0`
-- 직전값 대비 변화: `G1` 감쇠 다중극 결합 폐쇄 상계 → `G2` 4차 시공간 볼록 SSP 구면 FCT 연산자
+- 최근 완료 단계: `G3`
+- 현재 최선 결과: `G1`–`G3` 업그레이드 수학 모듈 해결 완료(`PASS_SCOPED`, 누적 24단계 `S0..F2`, `G1..G3` 검증 완료) — `MathHarness 3.2.2`(원장 87건 `verify strict=true`), `Lean 4.36.0`(10/10 정리, `sorry` 0), `Wolfram/xAct`(W1–W3 잔차 0), 실제 `REC v2` 126노트(`z=10,000→1,100`, `τ=1342.01`)에서 `L≥8` 초기 꼬리 관측오차 `<1e-18` 인증
+- 직전값 대비 변화: `G2` 4차 시공간 볼록 SSP 구면 FCT → `G3` 실제 BRR 3영역 초기 꼬리 인증 및 최종 인계
 - 유효범위: 선택형 research/vigilode-physics-s25-agy-af567c63 연구 브랜치 한정(기본 솔버·S24·BRR 원본 무수정)
-- 폐기한 가설: S24 thomson choose 경계 정확성(A1), 미지의 η 0 가정(C1), 유한표본 꼬리 인증(C2), 비음수 4차 국소 생성자(D1), R<1/6 비음수 4차 열핵(E1), 짧은 반복호출 8차 주장(E2), boost 꼬리 유리상계 초안 `64/63`(`M3b` `REFUTED_EXACT` → `64/7`로 정정)
-- 다음 한 가지 실험: `G3` (실제 BRR 입력 기반 초기 고차 모멘트 불확실성 `η` 제한 및 최종 인계)
+- 폐기한 가설: S24 thomson choose 경계 정확성(A1), 미지의 η 0 가정(C1), 유한표본 꼬리 인증(C2), 비음수 4차 국소 생성자(D1), R<1/6 비음수 4차 열핵(E1), 짧은 반복호출 8차 주장(E2), boost 꼬리 유리상계 초안 `64/63`(`M3b` `REFUTED_EXACT` `C1689b187dc` → `64/7` `C60c355a037-16c224`로 정정)
+- 다음 한 가지 실험: `COMPLETE_HOLD_RELEASE`
 - 다음 실행 명령:
   ```bash
-  bash research/vigilode_physics/s25/reproduce_s25.sh
+  bash research/vigilode_physics/s25/reproduce_s25.sh --native
   ```
 - 공식 릴리스 상태: `HOLD` (기본 솔버·기존 S24·원본 BRR·holdout 미변경)
 
 ## 누적 이력 (Append-only)
 
+- `G3` | `PASS_SCOPED` | 실제 BRR 3영역 `η` 제한: `REC v2` 126노트(`c8f397c2...`, `τ(1e4→1100)=1342.01`) + boosted Planck `M3a/M3b_corr`(`64/7`)으로 `z=1e4` `L=8` 관측오차 `≤8.83e-19`(`expm` 12쌍 전수 sound); `cp22`(`z=795`) Parseval 대역만 유계, `z=20` REI `HOLD_AWAITING_ANGULAR_PRIOR`.
 - `G2` | `PASS_SCOPED` | `SphereFctSspRk104`(2-pass Zalesak, 무클리핑/무재정규화): 시간차수 `4.10`(`30` vs `177` 스텝), `32→64` 내부차수 `smooth_pos=4.372`·`rotated_smooth=3.987`, `18/18`행 `min≥0`·`|표류|≤7.674e-13`, `MathHarness` `M2a/M2b`·`Lean 4.36.0` 검증.
 - `G1` | `PASS_SCOPED` | 시간 의존 Bianchi I 2-블록 감쇠 Metzler+수반 상계: 6조건 전수 `true ≤ T2 ≤ T1 < B4_ref`(`osc_shear_nu25` T1 `119.3×`·T2 `49.2M×` 협소화), `MathHarness` `M1a/M1b/M1c/M1c_pos`·`Lean 4.36.0` 검증.
 
