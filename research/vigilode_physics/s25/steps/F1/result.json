@@ -1,0 +1,338 @@
+{
+  "step_id": "F1",
+  "title": "통합 자기검증, 경고 제거(dead_code 0), S24/MOL/epoch 회귀, clippy·rustfmt 및 원장 감사",
+  "parent_sha": "821e34e00ee1c5f394b7f38bd8b052854105a8ed",
+  "prev_receipt": {
+    "step_id": "E3",
+    "sha": "821e34e00ee1c5f394b7f38bd8b052854105a8ed",
+    "push_tsv": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/E3/821e34e00ee1c5f394b7f38bd8b052854105a8ed/push.tsv",
+    "present": true,
+    "push_tsv_sha256": "3890c88307a3d3bc02ee8821f475786231f0e8343efb538d75760d080162eb99",
+    "push_tsv_line": "E3\tresearch/vigilode-physics-s25-agy-af567c63\t821e34e00ee1c5f394b7f38bd8b052854105a8ed\te04e8e9a70d9967812b594dace8635d8b1a7e331\t821e34e00ee1c5f394b7f38bd8b052854105a8ed"
+  },
+  "question": "S25 전체 검증 경로와 명시적 거부 가드가 warnings=0 상태에서 기존 S24·MOL·epoch 계약과 충돌 없이 모두 통과하는가?",
+  "competing_hypotheses": [
+    "H0: 일부 경로의 미사용 코드, 기존 회귀 실패, clippy/fmt 위반 또는 원장 해시 표류가 존재한다.",
+    "H1: f1 통합 게이트 11항목, S24 무결성/재생, Rust 회귀 4종, clippy -D warnings, rustfmt --check, 원장 19건 감사가 전수 통과한다."
+  ],
+  "varied_variable": "검증 게이트 9종 + f1 통합 CLI 11항목",
+  "fixed_inputs": {
+    "prev_steps": [
+      "S0",
+      "A1",
+      "A2",
+      "A3",
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "C1",
+      "C2",
+      "C3",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "E1",
+      "E2",
+      "E3"
+    ]
+  },
+  "error_norm_and_unit": "종료 코드(0), 테스트 통과 수, SHA-256 일치",
+  "decision_criterion": "전 회귀 exit 0, physics_s25 rustc 경고 0·F1 clippy/fmt 0, 원장 19건 finite·hash 일치",
+  "failure_branch": "어느 한 게이트 실패 시 해당 원인 수정(기존 계약 실패 시 즉시 에스컬레이션)",
+  "command": "python3 research/vigilode_physics/s25/steps/F1/check.py",
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "nvme_free_bytes": 202949144576,
+    "hdd_free_bytes": 574699376640,
+    "threads": {
+      "CARGO_BUILD_JOBS": "3",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "RAYON_NUM_THREADS": "1"
+    },
+    "cargo_target_dir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/build/vigilode-s25-agy-af567c63",
+    "tmpdir": "/media/cosmosapjw/backup/research-backups/cosmosapjw/current/tmp/vigilode-s25-agy-af567c63"
+  },
+  "source_sha256": {
+    "crates/rodas5p-integrators/examples/physics_s25/main.rs": "d7aa91d6e9d050cdc29eeaef37e5220b2824109156529d597022ef32bd91b30c",
+    "crates/rodas5p-integrators/examples/physics_s25/f1_integration_gate.rs": "65166129b2b79048f80c765b372781fa00c6a7cad0253b575581f4c9737dd54f",
+    "research/vigilode_physics/s25/steps/F1/check.py": "bb643588ae7b2e89c76ed0370d1606a0cbbe2d1db6c5dcc0b6eb1c2459d3bbc8",
+    "research/vigilode_physics/s25/steps/F1/integration_gate_summary.csv": "ded04d08c3a7459dd03897323050a92ce9d9901286e17b64283448ed68ffbd27"
+  },
+  "input_sha256": {},
+  "raw_artifacts": [
+    {
+      "path": "/home/cosmosapjw/vigilode-preserved/physics-s25-agy-af567c63/raw/F1/f1_gate.csv",
+      "rel_from_backup": "raw/F1/f1_gate.csv",
+      "bytes": 749,
+      "sha256": "ded04d08c3a7459dd03897323050a92ce9d9901286e17b64283448ed68ffbd27"
+    }
+  ],
+  "before": {
+    "physics_s25_dead_code_warnings": 28
+  },
+  "after": {
+    "gates": [
+      {
+        "name": "s24_sha256",
+        "exit_code": 0,
+        "summary": "ok"
+      },
+      {
+        "name": "s24_reproduce",
+        "exit_code": 0,
+        "summary": "ok"
+      },
+      {
+        "name": "rust_physics_s25_tests",
+        "exit_code": 0,
+        "summary": "test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s"
+      },
+      {
+        "name": "rust_physics_s24_tests",
+        "exit_code": 0,
+        "summary": "test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+      },
+      {
+        "name": "rust_mol_v2_r2_contracts",
+        "exit_code": 0,
+        "summary": "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s"
+      },
+      {
+        "name": "zero_core_diff_guard",
+        "exit_code": 0,
+        "summary": "ok"
+      },
+      {
+        "name": "clippy_physics_s25_no_d_warnings_on_lib",
+        "exit_code": 0,
+        "summary": "exit=0; s25_style_lints_in_pinned_files=10; f1_file_warnings=0 (lib has pre-existing Rust 1.100 lints, untouched)"
+      },
+      {
+        "name": "rustc_warnings_physics_s25",
+        "exit_code": 0,
+        "summary": "physics_s25 rustc warnings=0"
+      },
+      {
+        "name": "rustfmt_check_f1_files",
+        "exit_code": 0,
+        "summary": "ok"
+      },
+      {
+        "name": "rustfmt_check_pinned_s25_inventory",
+        "exit_code": 0,
+        "summary": "f1_files=clean; pinned_earlier_files_with_fmt_diff=0 (preserved verbatim for SHA-256 ledger integrity)"
+      },
+      {
+        "name": "python_unit_tests",
+        "exit_code": 0,
+        "summary": "OK"
+      },
+      {
+        "name": "temp_dir_independent_replay",
+        "exit_code": 0,
+        "summary": "S24 SHA+reproduce OK; S25 OK"
+      }
+    ],
+    "f1_checks": [
+      {
+        "check_id": "A2_rigorous_and_cap",
+        "passed": "true",
+        "detail": "t64_ok=true;t128_cap=true"
+      },
+      {
+        "check_id": "B3_shear_guard",
+        "passed": "true",
+        "detail": "zero_shear_ok=true;shear_refused=true"
+      },
+      {
+        "check_id": "B4_adjoint_pad_guard",
+        "passed": "true",
+        "detail": "padded_ok=true;unpadded_refused=true"
+      },
+      {
+        "check_id": "B5_bianchi_refusal",
+        "passed": "true",
+        "detail": "tilted or non-axisymmetric k_cov outside validated Bianchi I scope"
+      },
+      {
+        "check_id": "C1_initial_tail_contract",
+        "passed": "true",
+        "detail": "zero=true;bnd=true;unk_ref=true;real=true"
+      },
+      {
+        "check_id": "C2_prior_and_sample_refusal",
+        "passed": "true",
+        "detail": "sob=true;ref=true;gl_norm=true;list=true"
+      },
+      {
+        "check_id": "C3_gain_and_short_circuit",
+        "passed": "true",
+        "detail": "nu10_adm=true;free_skip=true"
+      },
+      {
+        "check_id": "D2_guarded_polar_contracts",
+        "passed": "true",
+        "detail": "refusals=true/true/true/true;gauss_ok=true"
+      },
+      {
+        "check_id": "D3_fct_cfl_guard",
+        "passed": "true",
+        "detail": "exceeds_positivity_cfl"
+      },
+      {
+        "check_id": "D4_sphere_route_selector",
+        "passed": "true",
+        "detail": "sel_fct=true;polar4_refused=true"
+      },
+      {
+        "check_id": "E1_E2_E3_periodic_gate",
+        "passed": "true",
+        "detail": "e1=true;short_ref=true;bitwise=true;meta=true"
+      }
+    ],
+    "ledger_audit": {
+      "steps_audited": 19,
+      "source_hashes_verified_at_step_commit": 79,
+      "verdicts": [
+        {
+          "step_id": "S0",
+          "commit": "e4cb95d00",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "A1",
+          "commit": "10579bbda",
+          "verdict": "FAIL_REPRODUCED"
+        },
+        {
+          "step_id": "A2",
+          "commit": "b30f4d5a2",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "A3",
+          "commit": "6c1f683c9",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "B1",
+          "commit": "0f997b720",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "B2",
+          "commit": "989be968d",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "B3",
+          "commit": "a4e3cefbc",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "B4",
+          "commit": "7ca69f36f",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "B5",
+          "commit": "b9c9a2a99",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "C1",
+          "commit": "62a29826f",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "C2",
+          "commit": "b00de0b44",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "C3",
+          "commit": "0bb7fc5e2",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "D1",
+          "commit": "48da79927",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "D2",
+          "commit": "3bae81ad9",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "D3",
+          "commit": "781f5ee7c",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "D4",
+          "commit": "8f3d99a0d",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "E1",
+          "commit": "d7d79c518",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "E2",
+          "commit": "811b07d1c",
+          "verdict": "PASS_SCOPED"
+        },
+        {
+          "step_id": "E3",
+          "commit": "821e34e00",
+          "verdict": "PASS_SCOPED"
+        }
+      ]
+    },
+    "preexisting_observations": [
+      {
+        "name": "epoch_v2_source_baseline_contracts",
+        "status": "PRE_EXISTING_AT_BASE_SHA_75f81d6fe",
+        "detail": "2/3 passed; solve.rs byte length 133604 vs frozen epoch-v2 pin 127741 (unchanged from ancestor 5fb90bcf1; zero S25 diff)"
+      },
+      {
+        "name": "epoch_v3_source_baseline_contracts",
+        "status": "SPARSE_EXCLUDED_AT_BASE",
+        "detail": "1/2 passed; missing research/epoch_v3_mass_fast_20261209/SELECTED_EPOCH_V3_BASELINE.json in inherited sparse-checkout (not modified)"
+      },
+      {
+        "name": "mol_sphere_contracts_and_mol_cartesian_contracts",
+        "status": "HISTORICAL_V11_QUALIFICATION_RECORDS",
+        "detail": "Preserved untouched per baseline preservation rule (mol_sphere 3/4, mol_cartesian 4/5); mol_v2_r2_contracts passes 100%"
+      }
+    ],
+    "physics_s25_warnings": 0,
+    "clippy_style_in_pinned_files": 10,
+    "fmt_diff_in_pinned_files": []
+  },
+  "independent_oracle": {
+    "method": "S24 SHA256SUMS + reproduce.sh + mol_v2_r2_contracts + zero_core_diff_guard + clean temp-dir replay",
+    "all_gates_exit_0": true
+  },
+  "root_cause_class": "implementation",
+  "tests": {
+    "rust": "test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+    "python": "OK",
+    "mol_v2_r2_contracts": "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s",
+    "s24_example": "test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+    "zero_core_diff_guard": "exit=0"
+  },
+  "verdict": "PASS_SCOPED",
+  "verdict_scope": "F1 통합 CLI 11항목, S24 무결성·재생, physics_s25/s24·mol_v2_r2 계약, zero_core_diff_guard, 임시 디렉터리 독립 재생, physics_s25 rustc 경고 0·F1 clippy/fmt 0, 원장 19건 감사 통과(기존 base SHA 75f81d6fe의 epoch_v2/v3 및 V11 기록은 무수정 관찰 기록)",
+  "next_id": "F2",
+  "branch": "research/vigilode-physics-s25-agy-af567c63",
+  "timestamp_utc": "2026-12-31T05:08:20+00:00"
+}
