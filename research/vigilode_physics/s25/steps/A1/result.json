@@ -1,0 +1,436 @@
+{
+ "schema": "vigilode.s25.step.v1",
+ "title_ko": "S24 차수 선택기의 판정 경계 정확 검산",
+ "question_ko": "thomson.rs::choose가 배정밀도로 인증한 차수의 정확한 상계가 예산을 넘는 일이 있는가? 통과하는 차수를 버리는 일은 얼마나 잦은가?",
+ "hypotheses_ko": [
+  "반올림은 안전한 쪽으로만 작용해 거짓 인증이 없다.",
+  "예산이 정확한 상계 바로 옆일 때만 틀리고, 그 폭은 연산 횟수에서 나오는 한계 안이다.",
+  "νT 분기나 입력 검사의 결함 때문에 경계에서 먼 입력도 틀린다.",
+  "T→0에서 상계가 실제 오차에 닿으므로 거짓 인증이면 실제 절단 오차도 예산을 넘는다."
+ ],
+ "variable_ko": "상계를 계산하는 산술. 같은 입력 비트에서 Rust의 배정밀도 판정을 유리수 판정과 비교한다.",
+ "fixed_ko": "S24 선택기 소스, 상계 공식, 지원 범위, 빌드 프로필, 난수 시드.",
+ "norm_ko": "초과량은 정확한 상계에서 예산을 뺀 값이며 예산의 ulp나 예산에 대한 상대값으로 적는다. 실제 절단 오차는 정규화한 저차 네 좌표의 2-노름이다.",
+ "criterion_ko": "정확한 상계가 예산을 넘는 인증이 하나라도 있으면 엄밀한 인증이라는 주장을 기각한다. 모든 답이 연산 횟수에서 증명한 반올림 한계 안에 있어야 원인을 부동소수점으로 본다. 경험적 허용오차는 두지 않았다.",
+ "on_failure_ko": "한계를 벗어난 답이 나오면 반올림이 아닌 결함으로 보고 기록하지 않는다. 거짓 인증은 반례로 남기고 A2에서 고친다.",
+ "reference_ko": "같은 입력 비트로 계산한 유리수 상계. 작은 반례는 Rust 시험 안에서 정수로 다시 비교한다. 실제 절단 오차는 mpmath 급수로 구하고 lib25.precise와 대조했다.",
+ "change_ko": "S24 선택기를 그대로 컴파일해 답을 비트로 출력하는 Rust 예제 physics_s25와, 그 결함을 남긴 고정 비트 시험을 추가했다. 원장의 숫자 검사와 S24 폴더 검사에 있던 빈틈도 막았다. 선택기는 고치지 않았다.",
+ "failures_ko": {
+  "A1-term": "항의 반올림 누적. T={after.example.time.t}, ν=0, M=1, 예산 {after.example.time.budget!r}에서 L={after.example.time.answer}를 인증하지만 정확한 상계가 예산보다 {after.example.time.excess_ulp:.2f} ulp 커서 L={after.example.time.exact_order}이 필요하다. 찾은 가장 큰 상대 초과는 L={after.example.largest.answer}의 {after.extreme.relative:.1e}다.",
+  "A1-sum": "마지막 덧셈의 반올림. η가 예산 {after.example.sum.budget} 바로 아래의 배정밀도 수이고 T={after.example.sum.t:.4g}이면 정확한 합이 예산보다 {after.example.sum.excess_ulp:.2f} ulp 큰데도 L={after.example.sum.answer}를 인증한다. 누락 성분을 절단 오차 방향으로 고르면 실제 오차도 예산을 {after.slack.attained_ulp:.2f} ulp 넘는다.",
+  "A1-report": "보고한 path, damp, total은 상한이 아니다. S24 표의 입력 {before.inputs}건 중 {before.low}건은 표에 적힌 상계가 S24가 넘긴 노름으로 정확히 계산한 값보다 상대 {before.low_relative:.2e}까지 작다. 경계를 겨냥하지 않은 입력의 {after.ordinary_low_percent:.0f}%에서 정확한 값보다 작은 것이 있고, T={after.example.zero.t:.3g}에서는 양수인 상계를 0으로 보고한다.",
+  "A1-caller": "S24가 넘기는 노름 sqrt(1+q²/5)는 정확한 값보다 상대 {after.caller.worst_u:.2f}·2^-53까지 작았다. q=1, T={after.example.caller.t}, 예산 {after.example.caller.budget!r}에서는 이 노름의 상계를 정확히 비교해도 L={after.example.caller.exact_order}가 통과하지만 정확한 노름으로는 L={after.caller.exact_order}이 필요하다.",
+  "A1-refusal": "통과하는 차수를 버린다. T={after.example.raised.t}, 예산 {after.example.raised.budget!r}에서는 L={after.example.raised.exact_order} 대신 L={after.example.raised.answer}을 고르고, T={after.example.refused.t:g}, 예산 {after.example.refused.budget!r}에서는 L={after.example.refused.exact_order}가 통과하는데 자원 상한이라며 거부한다."
+ },
+ "resolved": [],
+ "corrections_ko": [
+  "S0가 작은 기준값에 적은 한계는 verify.py의 것뿐이다. reproduce.sh는 다시 계산한 표를 절대 허용오차 {after.s0.table_atol:g}로도 대조하며, 작은 값 {after.s0.small}개 중 {after.s0.tighter}개에서는 이쪽이 더 엄격하다. refinement는 대조하는 표에 없고, 표의 temporal을 거쳐 간접으로 {after.s0.refinement:.2e} 이하로 묶인다. 이 단계의 게시 전 첫 판은 이것도 직접 대조된다고 셌다. 8차 주기 모드를 뺀 나머지의 한계는 값의 {before.s0.ratio:.1f}배가 아니라 {after.s0.ratio:.2f}배 이상이다. 값의 변화를 판정하려면 별도 허용오차가 필요하다는 결론은 같다.",
+  "S0의 세 상한은 실제보다 작다. 행렬지수의 반올림은 {before.s0.rounding:.1e}가 아니라 {after.s0.rounding:.2e} 이하, 절단 오차의 반올림은 {before.s0.closure_rounding:.1e}가 아니라 {after.s0.closure_rounding:.2e} 이하다. S24 표의 상계와 노름까지 정확히 계산한 상계의 상대차는 {before.s0.bound_rel_gap:.1e}가 아니라 {after.s0.bound_rel_gap:.2e} 이하다.",
+  "게시 전 첫 판의 lib25.example은 어디서 불러도 S25 작업트리의 Rust 코드를 빌드했다. 다른 작업트리나 복원본에서 재생하면 그곳의 Rust 코드를 시험하지 않고도 통과했을 것이다. 이제 자기 작업트리를 빌드한다. 이 단계의 값은 S25 작업트리에서 구했으므로 그대로다.",
+  "게시 전 첫 판은 S24 표의 입력 {before.inputs}건이 모두 맞다고 적었다. 맞는 것은 차수이고, 표에 적힌 상계는 {before.low}건에서 정확한 값보다 작다(A1-report).",
+  "게시 전 첫 판은 시험에 남긴 반례를 모두 가장 작은 반례라고 불렀다. 감쇠 항에는 더 간단한 입력이 있어 바꾸었다. 이제 이 말은 뜻을 정해 확인한 time과 damping에만 쓴다.",
+  "게시 전 첫 판은 S24 예제의 기존 시험이 통과했다고 적었지만 기록에는 그중 thomson.rs의 시험만 있었다. S24 예제의 시험 전체를 실행해 기록에 넣었다."
+ ],
+ "discarded_ko": [
+  "반올림은 안전한 쪽으로만 작용한다는 가설. 모든 차수의 시간 항과 감쇠 항에서 거짓 인증을 찾았다.",
+  "νT 분기나 입력 검사의 결함이라는 가설. νT가 1 이하일 때 생략한 감쇠 항은 시간 항의 두 배 이상이고, 모든 답이 증명한 반올림 한계 안에 있다.",
+  "거짓 인증이면 실제 절단 오차도 예산을 넘는다는 가설. 초기 누락이 없으면 상계의 여유가 반올림이 감추는 양의 {after.slack.margin:.1f}배 이상이다."
+ ],
+ "evidence": {
+  "proof": "정확한 상계가 예산에서 상대 {after.extreme.proved:.2e}보다 멀리 떨어진 차수는 잘못 인증되거나 버려지지 않는다. νT 분기는 최적화일 뿐이고 νT의 반올림은 판정을 바꾸지 못한다. 인증한 차수의 절단 오차와 초기 누락의 합이 예산을 넘는 양은 {after.slack.proved_ulp:.3f} ulp 이하이며, 누락이 없으면 넘지 않는다. 증명은 NOTE_KO.md에 손으로 적었고 기계 검증은 하지 않았다.",
+  "independent_numerics": "답 {after.cases.judged}건을 유리수로 판정했다. 작용소 노름 {after.sharp.rows}건은 기준 차수를 바꿔도 상대 {after.sharp.reference_change:.1e} 이하로만 변하고, 한 열은 다른 기저의 정수 급수와 상대 {after.sharp.basis_gap:.1e} 이내로 같다.",
+  "implementation_regression": "S24 선택기의 반례를 고정 비트 시험으로 남겼다. S24 예제의 기존 시험과 적분기 계약 시험도 통과했다.",
+  "real_input": "없음. 실제 BRR 입력을 쓰지 않았다."
+ },
+ "verdict": "FAIL_REPRODUCED",
+ "scope_ko": "choose의 상계 계산과 비교만 다룬다. 비율은 여기서 정한 표본 분포의 값이고 최대 초과량은 탐색에서 찾은 값이다. 시간 적분 오차와 실제 입력은 다루지 않았다.",
+ "headline_ko": "S24 선택기는 배정밀도에서 엄밀한 인증이 아니다. 인증한 차수의 정확한 상계가 예산을 상대 {after.extreme.relative:.1e} 또는 {after.extreme.ulp:.0f} ulp까지 넘는 입력을 찾았고, 초과는 언제나 상대 {after.extreme.proved:.2e} 이하다. 실제 절단 오차는 초기 누락이 없으면 예산을 넘지 않고, 누락이 있으면 그 기여를 합해도 {after.slack.proved_ulp:.3f} ulp까지만 넘는다.",
+ "delta_ko": "S24 입력 {before.inputs}건에서 틀린 판정 {before.wrong}건 → 정확한 상계 바로 아래 예산에서 거짓 인증 시간 항 {after.next.time.rate:.1%}, 감쇠 항 {after.next.damping.rate:.1%}, 초기 누락이 있는 입력 {after.next.missing.rate:.1%}. 경계를 겨냥하지 않은 입력 {after.cases.ordinary}건에서는 거짓 인증 {after.outcomes.ordinary.under}건.",
+ "next": {
+  "id": "A2",
+  "experiment_ko": "증명한 반올림 한계로 대부분을 판정하고 모호한 구간만 정확히 비교하는 선택기를 만든다. 이 단계의 반례와 경계 표본에서 거짓 인증과 잘못된 거부가 사라지는지 확인한다. 아래 스크립트는 A2에서 작성한다.",
+  "command": "python3 research/vigilode_physics/s25/steps/A2/check.py"
+ },
+ "id": "A1",
+ "before": {
+  "inputs": 24,
+  "wrong": 0,
+  "low": 8,
+  "low_relative": 9.96e-16,
+  "s0": {
+   "rounding": 3.4263159922518154e-14,
+   "closure_rounding": 8.608859535573615e-14,
+   "bound_rel_gap": 8.881784197001252e-16,
+   "ratio": 126.84958903291464
+  }
+ },
+ "after": {
+  "cases": {
+   "picked": 259,
+   "aimed": 120000,
+   "ordinary": 20000,
+   "boundaries": 2500,
+   "extreme": 126,
+   "judged": 140385
+  },
+  "outcomes": {
+   "picked": {
+    "under": 31,
+    "over": 37,
+    "low": 68,
+    "agree": 96,
+    "guard": 7,
+    "invalid": 20
+   },
+   "aimed": {
+    "under": 8165,
+    "over": 5973,
+    "low": 69858,
+    "agree": 35074,
+    "guard": 930,
+    "invalid": 0
+   },
+   "ordinary": {
+    "under": 0,
+    "over": 0,
+    "low": 7482,
+    "agree": 12518,
+    "guard": 0,
+    "invalid": 0
+   }
+  },
+  "next": {
+   "time": {
+    "family": "time",
+    "side": "exceeded",
+    "distance_ulp": "0",
+    "under": 1226,
+    "over": 0,
+    "guard": 0,
+    "cases": 2500,
+    "rate": 0.4904,
+    "low": 0.47,
+    "high": 0.511,
+    "worst_excess_ulp": 0.9996205477569022
+   },
+   "damping": {
+    "family": "damping",
+    "side": "exceeded",
+    "distance_ulp": "0",
+    "under": 1092,
+    "over": 0,
+    "guard": 0,
+    "cases": 2500,
+    "rate": 0.4368,
+    "low": 0.417,
+    "high": 0.457,
+    "worst_excess_ulp": 0.9990189499793447
+   },
+   "missing": {
+    "family": "missing",
+    "side": "exceeded",
+    "distance_ulp": "0",
+    "under": 1251,
+    "over": 0,
+    "guard": 0,
+    "cases": 2500,
+    "rate": 0.5004,
+    "low": 0.48,
+    "high": 0.521,
+    "worst_excess_ulp": 0.9640409109667495
+   }
+  },
+  "fit": {
+   "time": {
+    "family": "time",
+    "side": "kept",
+    "distance_ulp": "0",
+    "under": 0,
+    "over": 1049,
+    "guard": 0,
+    "cases": 2500,
+    "rate": 0.4196,
+    "low": 0.4,
+    "high": 0.44,
+    "worst_excess_ulp": ""
+   },
+   "damping": {
+    "family": "damping",
+    "side": "kept",
+    "distance_ulp": "0",
+    "under": 0,
+    "over": 1129,
+    "guard": 0,
+    "cases": 2500,
+    "rate": 0.4516,
+    "low": 0.431,
+    "high": 0.472,
+    "worst_excess_ulp": ""
+   },
+   "missing": {
+    "family": "missing",
+    "side": "kept",
+    "distance_ulp": "0",
+    "under": 0,
+    "over": 23,
+    "guard": 0,
+    "cases": 2500,
+    "rate": 0.0092,
+    "low": 0.00584,
+    "high": 0.0138,
+    "worst_excess_ulp": ""
+   }
+  },
+  "raised_refused": 94,
+  "confidence_percent": 95,
+  "ordinary_wrong": {
+   "under": 0,
+   "over": 0,
+   "guard": 0,
+   "cases": 20000,
+   "rate": 0.0,
+   "low": 0.0,
+   "high": 0.000185
+  },
+  "ordinary_low_percent": 37.41,
+  "extreme": {
+   "relative": 6.7653105116650205e-15,
+   "ulp": 57.10556379172739,
+   "proved": 4.14e-14
+  },
+  "example": {
+   "time": {
+    "group": "example time",
+    "t": 2.25,
+    "nu": 0.0,
+    "norm0": 1.0,
+    "missing": 0.0,
+    "budget": 0.650892857142857,
+    "answer": 2,
+    "exact_order": 3,
+    "outcome": "under",
+    "excess_ulp": 0.8285714285714286,
+    "low_ulp": 0.8285714285714286
+   },
+   "damping": {
+    "group": "example damping",
+    "t": 1.0,
+    "nu": 5.0,
+    "norm0": 1.0,
+    "missing": 0.0,
+    "budget": 0.05142857142857143,
+    "answer": 2,
+    "exact_order": 3,
+    "outcome": "under",
+    "excess_ulp": 0.13142857142857142,
+    "low_ulp": 0.13142857142857142
+   },
+   "sum": {
+    "group": "example sum",
+    "t": 4.0978193283081055e-08,
+    "nu": 0.0,
+    "norm0": 1.0,
+    "missing": 0.9999999999999999,
+    "budget": 1.0,
+    "answer": 2,
+    "exact_order": 3,
+    "outcome": "under",
+    "excess_ulp": 0.47232142857142856,
+    "low_ulp": 0.47232142857142856
+   },
+   "largest": {
+    "group": "example largest",
+    "t": 65.08211458184161,
+    "nu": 0.0,
+    "norm0": 3.147413585080879,
+    "missing": 0.0,
+    "budget": 6.275017677334808e-10,
+    "answer": 54,
+    "exact_order": 55,
+    "outcome": "under",
+    "excess_ulp": 41.05748361033839,
+    "low_ulp": 41.05748361033839
+   },
+   "zero": {
+    "group": "example zero",
+    "t": 1.1113793747425387e-162,
+    "nu": 0.0,
+    "norm0": 1.0,
+    "missing": 0.0,
+    "budget": 1e-13,
+    "answer": 2,
+    "exact_order": 2,
+    "outcome": "low",
+    "excess_ulp": -7922816251426434.0,
+    "low_ulp": 1.25819721261724e-296
+   },
+   "caller": {
+    "group": "example caller",
+    "t": 1.25,
+    "nu": 0.0,
+    "norm0": 1.0954451150103321,
+    "missing": 0.0,
+    "budget": 0.22006709899761137,
+    "answer": 2,
+    "exact_order": 2,
+    "outcome": "agree",
+    "excess_ulp": -0.07142857142857142,
+    "low_ulp": -0.07142857142857142
+   },
+   "raised": {
+    "group": "example raised",
+    "t": 2.75,
+    "nu": 0.0,
+    "norm0": 1.0,
+    "missing": 0.0,
+    "budget": 0.9723214285714287,
+    "answer": 3,
+    "exact_order": 2,
+    "outcome": "over",
+    "excess_ulp": -7356166610735801.0,
+    "low_ulp": -0.48435374149659866
+   },
+   "refused": {
+    "group": "example refused",
+    "t": 80.0,
+    "nu": 0.0,
+    "norm0": 1.0,
+    "missing": 0.0,
+    "budget": 3.356659779691729e-10,
+    "answer": "refused",
+    "exact_order": 64,
+    "outcome": "over",
+    "excess_ulp": "",
+    "low_ulp": ""
+   }
+  },
+  "caller": {
+   "samples": 30001,
+   "worst_u": 1.4478783660030943,
+   "limit_u": 2.5,
+   "exact_order": 3
+  },
+  "sharp": {
+   "rows": 67,
+   "digits": 40,
+   "early": {
+    "L": 2,
+    "nu": 0.0,
+    "t": 1e-08,
+    "reference_order": 22,
+    "reference_change": 0.0,
+    "basis_gap": 2.973771567447244e-40,
+    "error_over_bound": 1.0,
+    "slack": 5.740740740740741e-18,
+    "expected_small_t": 5.740740740740741e-18,
+    "proved_slack": 1.1904761589791509e-18
+   },
+   "free": {
+    "L2": 0.9443932961178741,
+    "L3": 0.9596681643607826,
+    "L5": 0.9751039750142256,
+    "L8": 0.9843447364444172
+   },
+   "reference_change": 2.5e-24,
+   "basis_gap": 4.5e-40
+  },
+  "slack": {
+   "leak": 0.35,
+   "horizon": 4.4e-07,
+   "margin": 3.6,
+   "attained_ulp": 0.47232142857142845,
+   "proved_ulp": 0.854
+  },
+  "s0": {
+   "rounding": 3.43e-14,
+   "closure_rounding": 8.61e-14,
+   "bound_rel_gap": 9.06e-16,
+   "table_atol": 1e-10,
+   "small": 9,
+   "tighter": 4,
+   "refinement": 2.06e-10,
+   "ratio": 1.26
+  }
+ },
+ "tests": {
+  "python3 research/vigilode_physics/s25/test_tools.py": {
+   "passed": 76,
+   "failed": 0
+  },
+  "cargo test --offline --locked --profile measurement -p rodas5p-integrators --example physics_s25 -- --test-threads=1": {
+   "passed": 13,
+   "failed": 0
+  },
+  "cargo test --offline --locked --profile measurement -p rodas5p-integrators --example physics_s24 -- --test-threads=1": {
+   "passed": 15,
+   "failed": 0
+  },
+  "cargo test --offline --locked --profile measurement -p rodas5p-integrators --test mol_v2_r2_contracts -- --test-threads=1": {
+   "passed": 13,
+   "failed": 0
+  }
+ },
+ "raw": [
+  {
+   "path": "raw/A1/cases.txt",
+   "sha256": "822b640165b506d8e8a4d2fd331cc48cba5fec772b6d5a36b274817e789e9039"
+  },
+  {
+   "path": "raw/A1/cargo_test.log",
+   "sha256": "cc9ec4ebeee7abced4a4ccad8eecd66552d363c6799731683ad53d4f1cf88e19"
+  }
+ ],
+ "sources": {
+  "research/vigilode_physics/s25/lib25.py": "a77665cba1b6b818570522ae426a524055ae20706237a52bbfe4f1b18344a13f",
+  "research/vigilode_physics/s25/ledger.py": "15f0b724e5e3c412a387f0ae2e7c1fa91109e0d48d53708054120cc224ce7278",
+  "research/vigilode_physics/s25/test_tools.py": "cc0a4ef8a1ce47b074d5bcc59f9fb54f71388f3d60a34a99fb9c580ece41df72",
+  "research/vigilode_physics/s25/steps/A1/check.py": "7a055e1b9785b4a3a0a8fca3346503d4329df85b304083838e591fb6cf89efe6",
+  "research/vigilode_physics/s25/steps/A1/NOTE_KO.md": "59852331de82d53ffa3138cdd7cc30facdf9e65c9e7b90ac4a0b8d5efea7de51",
+  "research/vigilode_physics/s25/README_KO.md": "77047096918a1f687bc770143800b5981b307b4fb58d923040ffc2b4a3e1ff85",
+  "crates/rodas5p-integrators/examples/physics_s25/main.rs": "81ec9670fa16b340181f0fc5680b2b79cc34d2935f837a048113d13e169652a4",
+  "crates/rodas5p-integrators/examples/physics_s25/audit.rs": "250a4ef6ab60c521c8eaf825aff0ad17ea13f3cdeb87a05817ed2abf187995a6"
+ },
+ "inputs": {
+  "crates/rodas5p-integrators/examples/physics_s24/thomson.rs": "1772c6b979dc359fc80bb613336cebca84ec759cdc7ced448215a9ad34f88489",
+  "research/vigilode_physics/20261231_s24/TRANSPORT.md": "034b42c91f9d33455167217cba97b1d897a5e2a9160f681cd74428c3e29597fb",
+  "research/vigilode_physics/20261231_s24/results/SHA256SUMS": "05514f990fee5a6f1551f38489b0e204e1d2953e6103256045c4bb9b5078ed61",
+  "research/vigilode_physics/s25/steps/S0/result.json": "47133f81190d46cf27ac919a7660b77190029c6199bce0f79dcb91dc27c6c7f6",
+  "research/vigilode_physics/s25/steps/S0/references.csv": "2864c5f2a7c1f30fb66aeb699a6dbc8c8cad481a61f2fc37e5618268aeed00a2",
+  "research/vigilode_physics/s25/steps/S0/tables.csv": "4f6dcbb92a47f7a5a3ff6c8d0ee6db36b08627725c03afc190f63c3c5ced75a7"
+ },
+ "environment": {
+  "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+  "kernel": "7.0.0-56-generic",
+  "python": "3.12.3",
+  "numpy": "2.4.2",
+  "scipy": "1.17.0",
+  "mpmath": "1.3.0",
+  "blas": "scipy-openblas 0.3.31.dev",
+  "blas_threads": 1,
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+ },
+ "commands": [
+  "python3 research/vigilode_physics/s25/steps/A1/check.py",
+  "python3 research/vigilode_physics/s25/test_tools.py",
+  "cargo test --offline --locked --profile measurement -p rodas5p-integrators --example physics_s25 -- --test-threads=1",
+  "cargo test --offline --locked --profile measurement -p rodas5p-integrators --example physics_s24 -- --test-threads=1",
+  "cargo test --offline --locked --profile measurement -p rodas5p-integrators --test mol_v2_r2_contracts -- --test-threads=1",
+  "python3 research/vigilode_physics/s25/ledger.py",
+  "python3 research/vigilode_physics/s25/ledger.py --check"
+ ],
+ "tables": {
+  "research/vigilode_physics/s25/steps/A1/boundary.csv": "14c1dea8171b76d384e9d486c8c4bbbc68fce799312b73e40180c655c3d2c0e8",
+  "research/vigilode_physics/s25/steps/A1/sweep.csv": "dea9904a7509a4b293cbb295e1f645ce37d62ea0baa67391f7a885446e1672d8",
+  "research/vigilode_physics/s25/steps/A1/limits.csv": "599ca92fcf166982b319703541568a65cff223de405a538ffd824254c560ed71",
+  "research/vigilode_physics/s25/steps/A1/sharpness.csv": "e7fbb987fd1c3c808e774f83c23c508973cd44f3392c2958558d5a08457bdce3"
+ },
+ "parent_sha": "e455b79138e3f093967c5feee401b07f9d18c5b3",
+ "previous_receipt": {
+  "id": "S0",
+  "sha": "e455b79138e3f093967c5feee401b07f9d18c5b3",
+  "tree": "73889d168c0794710ff4b539ccadda16b7d0e911",
+  "remote": "e455b79138e3f093967c5feee401b07f9d18c5b3",
+  "receipt": "S0/e455b79138e3f093967c5feee401b07f9d18c5b3/push.tsv",
+  "sha256": "e9b2b7ca06b8e0dda68d780d071be4112fb212b4923ca2307d03ba911159a9ea"
+ }
+}

@@ -36,11 +36,12 @@ EVIDENCE = {"proof", "independent_numerics", "implementation_regression", "real_
 RECEIPT = {"id", "sha", "tree", "remote", "receipt", "sha256"}
 NEXT = {"id", "experiment_ko", "command"}
 STEP = re.compile(r"([SA-F])(\d+)([a-z]?)")
-NUMBER = re.compile(  # heuristic: "L=2", an order such as "8차", versions and hashes are names
+COUNTER = r"(?:[개건행칸점회장배벌종번쌍곳줄열초분%]|조건|가지|단계|시간|자리|(?:[kKMGT]i?B|ms|s)\b)"
+NUMBER = re.compile(  # heuristic: "L=2 행", an order such as "8차", versions and hashes are names
     r"(?<![\w.])(?:"
     r"\d*\.\d+(?:[eE][-+\u2212]?\d+)?(?!\d|\.\d)|\d+[eE](?:[-+\u2212]\d+|\d+(?!\w))"  # decimals, also before a unit
     r"|10\^(?:\{[-+\u2212]?\d+\}|[-+\u2212]?\d+)"  # powers of ten
-    r"|(?<!=)\d+(?=\s?(?:[개건행칸점회장배벌종번쌍곳줄열초분%]|조건|가지|단계|시간|자리|(?:[kKMGT]i?B|ms|s)\b)))",  # counts
+    rf"|\d+(?={COUNTER})|(?<!=)\d+(?=\s{COUNTER}))",  # counts, also directly after "=" as in "p=7배"
     re.ASCII)
 
 

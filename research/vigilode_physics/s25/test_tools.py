@@ -125,8 +125,8 @@ REFUSED = {  # one defect -> text that must appear in the refusal
     "placeholder_unknown": (put(delta_ko="{after.other:.1e}"), "delta_ko: placeholder"),
     "placeholder_null": (put(delta_ko="{after.note}"), "delta_ko: placeholder"),
     "number_typed": (put(scope_ko="error 3.40e\u221214"), "scope_ko: literal number"),
-    "count_typed": (put(scope_ko="표 8개, 12배, 30%, 24조건, 2벌, 표 48 개, 6MB"),
-                    "scope_ko: literal number 8, 12, 30, 24, 2, 48, 6"),
+    "count_typed": (put(scope_ko="표 8개, 12배, 30%, 24조건, 2벌, 표 48 개, 6MB, p=7배"),
+                    "scope_ko: literal number 8, 12, 30, 24, 2, 48, 6, 7"),
     "number_with_unit_typed": (put(scope_ko="1.5s, 3.2GB, 2.1e-9rad, .5, 10^-14"),
                                "scope_ko: literal number 1.5, 3.2, 2.1e-9, .5, 10^-14"),
     "number_typed_for_next_step": (put(next={"id": "B1", "experiment_ko": "1.5", "command": "true"}),
@@ -345,6 +345,11 @@ class Library(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "S24 files differ"):
                     check(base)
                 base = w.git("rev-parse", "HEAD")
+            w.write(".git/info/exclude", "*.pyc\n")
+            w.write("s24/stray.pyc", "a file that Git ignores")
+            with self.assertRaisesRegex(SystemExit, "stray.pyc"):
+                check(base)
+            (w.repo / "s24/stray.pyc").unlink()
             w.write("s24/results/t.csv", "y")
             with self.assertRaisesRegex(SystemExit, "differs from its manifest"):
                 check(w.commit())
@@ -372,6 +377,29 @@ class Library(unittest.TestCase):
     def test_missing_source_is_named(self):
         with self.assertRaisesRegex(SystemExit, "absent.py is missing"):
             lib.hashes([lib.HERE / "ledger.py", lib.HERE / "absent.py"])
+
+    def test_bit_patterns_round_trip(self):
+        for x in (0., -0., 5e-324, 1/3, -1.5, float("inf")):
+            self.assertEqual(lib.bits(lib.value(lib.bits(x))), lib.bits(x))
+        self.assertEqual((lib.bits(1.), lib.bits(-0.)), ("3ff0000000000000", "8000000000000000"))
+
+    def test_another_checkout_builds_its_own_rust_code(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(lib, "REPO", Path(folder)):
+            stand_in = Path(folder) / "cargo"
+            stand_in.write_text("#!/bin/sh\npwd\n")
+            stand_in.chmod(0o755)
+            with mock.patch.dict(os.environ, PATH=f"{folder}:{os.environ['PATH']}"):
+                self.assertEqual(lib.cargo("run"), f"{Path(folder).resolve()}\n")
+
+    def test_missing_answer_of_the_rust_example_is_refused(self):
+        with mock.patch.object(lib, "cargo", return_value="only one\n"), self.assertRaises(SystemExit) as stop:
+            lib.example("mode", [(1.,), (2.,)])
+        self.assertIn("1 answers to 2 cases", str(stop.exception))
+
+    def test_stated_bounds_are_rounded_outward(self):
+        for x, below, above in ((3.42631599e-14, 3.42e-14, 3.43e-14), (.00184, .00184, .00184), (0., 0., 0.), (371.2, 371., 372.)):
+            self.assertEqual((lib.at_least(x), lib.at_most(x)), (below, above))
+        self.assertEqual((lib.at_least(3.68, 2), lib.at_most(3.62, 2)), (3.6, 3.7))
 
     def test_note_numbers_need_a_record(self):
         record = {"before": {"printed": "2.5e-3"}, "after": {"gap": 3.397282455352979e-14, "ok": True, "rows": [12], "x": 6.8}}

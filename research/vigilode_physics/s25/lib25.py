@@ -16,7 +16,9 @@ import io
 import json
 import platform
 import re
-from decimal import Decimal, InvalidOperation, localcontext
+import struct
+import subprocess
+from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal, InvalidOperation, localcontext
 from fractions import Fraction
 from functools import lru_cache
 from importlib.metadata import version
@@ -32,6 +34,8 @@ from ledger import BASE, BK, REPO, S25
 HERE = REPO / S25
 S24 = HERE.parent / "20261231_s24"
 S24_CODE = REPO / "crates/rodas5p-integrators/examples/physics_s24"
+CARGO = Path("/home/cosmosapjw/.claude/plugins/data/statsclaw-synced/workspace/vigilode/runs/vigilode-s25-20261231/bin/cargo25")
+CARGO_CHECKOUT = Path("/home/cosmosapjw/worktrees/vigilode-physics-s25")  # cargo25 builds this one, wherever it is called
 REPLAY = "--replay" in sys.argv[1:]
 sys.path.insert(0, str(S24))
 from jones import oracle4  # noqa: E402,F401  independent angular reference, re-exported for the steps
@@ -46,10 +50,11 @@ def require(ok, why):
 # S24 inputs
 
 def check_s24():
-    """S24 evidence and example sources equal the base commit, stored results equal their manifest."""
+    """S24 evidence and example sources equal the base commit without any added file, not even one that Git ignores.
+    The stored results equal their manifest."""
     paths = [str(p.relative_to(REPO)) for p in (S24, S24_CODE)]
     changed = [ledger.git(REPO, *command, "--", *paths)
-               for command in (("diff", "--name-only", BASE), ("status", "--porcelain=v1"))]
+               for command in (("diff", "--name-only", BASE), ("status", "--porcelain=v1", "--ignored"))]
     require(changed == [b"", b""], f"S24 files differ from {BASE[:9]}: {changed}")
     manifest = [line.split() for line in (S24 / "results/SHA256SUMS").read_text().splitlines()]
     for sha, name in manifest:
@@ -143,6 +148,38 @@ def precise(L, nu, t, q, digits=40):
             for sign, n, at in ((1, 1, 0), (1, 3, 1), (-1, 5, 2), (-1, 30, e + 2))]
 
 
+# Rust example of S25
+
+def cargo(command, *target, text=None):
+    """Standard output of a cargo command for one target of rodas5p-integrators, built from the sources in REPO.
+
+    cargo25 is cargo with the resource limits of this host, but it always builds CARGO_CHECKOUT. Another checkout runs
+    plain cargo, which writes to its own target directory or to CARGO_TARGET_DIR."""
+    program = CARGO if REPO == CARGO_CHECKOUT and CARGO.exists() else "cargo"
+    done = subprocess.run([program, command, "--offline", "--locked", "--profile", "measurement",
+                           "-p", "rodas5p-integrators", *target], cwd=REPO, input=text, capture_output=True, text=True)
+    require(done.returncode == 0, f"cargo {command} {' '.join(target)}\n{done.stdout[-3000:]}{done.stderr[-3000:]}")
+    return done.stdout
+
+
+def example(mode, cases):
+    """Answers of `physics_s25 <mode>`, one line for each case. A case is a sequence of floats, sent as bit patterns."""
+    text = "".join(" ".join(map(bits, case)) + "\n" for case in cases)
+    out = cargo("run", "--example", "physics_s25", "--", mode, text=text).splitlines()
+    require(len(out) == len(cases), f"{mode}: {len(out)} answers to {len(cases)} cases")
+    return out
+
+
+def bits(x):
+    """Bit pattern of a binary64 number in hexadecimal."""
+    return struct.pack(">d", x).hex()
+
+
+def value(word):
+    """Binary64 number of a bit pattern."""
+    return struct.unpack(">d", bytes.fromhex(word))[0]
+
+
 # Records
 
 def hashes(paths):
@@ -186,6 +223,21 @@ def raw(step, name, text=None):
     return {"path": str(path.relative_to(BK)), "sha256": ledger.digest(ledger.read(path))}
 
 
+def run_tests(step, *targets):
+    """Test counts for the record from test_tools.py and cargo targets such as "--test name", and the raw entry of the
+    cargo output."""
+    unit = subprocess.run([sys.executable, HERE / "test_tools.py"], capture_output=True, text=True)
+    require(unit.returncode == 0, f"test_tools.py: {unit.stderr[-2000:]}")
+    counts = {f"python3 {S25}/test_tools.py": {"passed": int(re.search(r"Ran (\d+) tests", unit.stderr)[1]), "failed": 0}}
+    log = ""
+    for target in targets:
+        out = cargo("test", *target.split(), "--", "--test-threads=1")
+        command = f"cargo test --offline --locked --profile measurement -p rodas5p-integrators {target} -- --test-threads=1"
+        counts[command] = dict(zip(("passed", "failed"), map(int, re.search(r"(\d+) passed; (\d+) failed", out).groups())))
+        log += f"$ {command}\n{out}\n"
+    return counts, raw(step, "cargo_test.log", log)
+
+
 def csv_text(rows):
     """CSV with LF line ends. Floats keep their shortest exact decimal form."""
     out = io.StringIO()
@@ -193,6 +245,16 @@ def csv_text(rows):
     writer.writeheader()
     writer.writerows(rows)
     return out.getvalue()
+
+
+def at_most(x, digits=3):
+    """x as it is stated when it bounds something from above: rounded up to that many significant digits."""
+    return float(Context(prec=digits, rounding=ROUND_CEILING).create_decimal(repr(float(x))))
+
+
+def at_least(x, digits=3):
+    """The same for a bound from below, rounded down."""
+    return float(Context(prec=digits, rounding=ROUND_FLOOR).create_decimal(repr(float(x))))
 
 
 def loose_numbers(text, record):
