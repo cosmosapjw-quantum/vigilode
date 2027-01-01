@@ -21,6 +21,7 @@ mod f1_integration_gate;
 mod g1_bianchi_damped_closure;
 mod g2_sphere_fct_rk4;
 mod g3_brr_real_tail_bounds;
+mod rec_band;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -48,9 +49,10 @@ fn main() {
         "g1" => g1_bianchi_damped_closure::run_cli(),
         "g2" => g2_sphere_fct_rk4::run_cli(),
         "g3" => g3_brr_real_tail_bounds::run_cli(),
+        "rec-band" => rec_band::run_cli(),
         _ => {
             eprintln!(
-                "expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2 | c3 | d1 | d2 | d3 | d4 | e1 | e2 | e3 | f1 | g1 | g2 | g3"
+                "expected subcommand: a1 | a2 | a3 | b1 | b2 | b3 | b4 | b5 | c1 | c2 | c3 | d1 | d2 | d3 | d4 | e1 | e2 | e3 | f1 | g1 | g2 | g3 | rec-band NEW_OUTPUT_DIRECTORY"
             );
             std::process::exit(2);
         }
